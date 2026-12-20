@@ -42,3 +42,11 @@ export type Movement = {
 };
 
 export type NewMovement = Omit<Movement, 'id'>;
+
+/** Lo que se edita de una cuenta. `currentBalance` en pesos enteros ≥ 0 (decisión 0014). */
+export type AccountInput = {
+  name: string;
+  kind: string;
+  ink: AccountInk;
+  currentBalance: number;
+};

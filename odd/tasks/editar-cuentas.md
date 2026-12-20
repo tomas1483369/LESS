@@ -49,9 +49,11 @@ Sin saldos reales, el dashboard y la billetera no sirven para decidir. Es lo que
   - Risk: alto (cálculo de dinero) → commit propio.
   - Evidencia (2026-12-20): **RED** con `npx jest src/domain`: 4 fallan («signedPesosToMinor / openingBalanceFor is not a function») y 8 pasan. La prueba «rechaza lo que no son pesos enteros» pasaba en RED por accidente, porque llamar a una función inexistente también lanza; con el código real valida el rango. **GREEN**: 16/16. typecheck y `eslint --no-cache --max-warnings 0` pasan.
   - Commit: el de T1.
-- [ ] **T2**: store: `addAccount`, `updateAccount`, `archiveAccount` (solo sin movimientos), con el mapeo del saldo inicial con signo.
+- [x] **T2**: store: `addAccount`, `updateAccount`, `archiveAccount` (solo sin movimientos), con el mapeo del saldo inicial con signo.
   - Aceptación: typecheck, lint y Jest pasan.
   - Risk: none
+  - Evidencia (2026-12-20): `AccountInput` en types. En el store: `addAccount` (saldo inicial = saldo actual, `sort_order` al final), `updateAccount` (`openingBalanceFor`), `movementCountOf` y `archiveAccount` (false si tiene movimientos; borrado lógico). El mapper lee el saldo inicial con signo: RED observado («amount_minor inválido: -20000000»), luego GREEN. Jest 17/17; typecheck y `eslint --no-cache --max-warnings 0` pasan.
+  - Commit: el de T2.
 - [ ] **T3**: pantallas: rutas `cuenta/[id]` y `cuenta/nueva` con el formulario; filas de Billetera tocables; «Nueva cuenta».
   - Aceptación: typecheck, `eslint --no-cache --max-warnings 0` y doctor pasan.
   - Risk: none
@@ -67,7 +69,7 @@ Sin saldos reales, el dashboard y la billetera no sirven para decidir. Es lo que
 
 ## Siguiente paso
 
-T2: las operaciones de cuentas en el store.
+T3: las pantallas de editar y crear cuenta.
 
 ## Log
 

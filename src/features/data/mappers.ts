@@ -2,12 +2,12 @@
 import type { IconName } from '@/design/components/Icon';
 import type { AccountInk, CategoryTone } from '@/design/tokens';
 import type { AccountRow, CategoryRow, MovementRow } from '@/db/schema';
-import { pesosFromMinor, pesosToMinor } from '@/domain/ledger';
+import { pesosFromMinor, pesosToMinor, signedPesosFromMinor } from '@/domain/ledger';
 
 import type { Account, Category, Movement, NewMovement } from './types';
 
 export function rowToAccount(r: AccountRow): Account {
-  return { id: r.id, name: r.name, kind: r.kind, ink: r.ink as AccountInk, openingBalance: pesosFromMinor(r.openingBalanceMinor) };
+  return { id: r.id, name: r.name, kind: r.kind, ink: r.ink as AccountInk, openingBalance: signedPesosFromMinor(r.openingBalanceMinor) };
 }
 
 export function rowToCategory(r: CategoryRow): Category {
