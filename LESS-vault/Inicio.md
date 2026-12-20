@@ -40,6 +40,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0009 Dirección visual Billete colombiano]]
 - [[0010 Navegar movimientos por mes]]
 - [[0011 Flujo de registro con categorías primero]]
+- [[0012 Logo Sello del menos]]
 
 ## Relación con el código
 
