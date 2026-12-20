@@ -1,36 +1,5 @@
-// Copia de seguridad cifrada de LESS (decisión 0017). No depende de React Native:
-// el azar seguro se inyecta (`randomBytes`), para poder probarlo con Node.
-import { gcm } from '@noble/ciphers/aes.js';
-import { bytesToHex, bytesToUtf8, hexToBytes, utf8ToBytes } from '@noble/ciphers/utils.js';
-import { pbkdf2Async } from '@noble/hashes/pbkdf2.js';
-import { sha256 } from '@noble/hashes/sha2.js';
-
-export type BackupTables = {
-  accounts: unknown[];
-  categories: unknown[];
-  movements: unknown[];
-  transfers: unknown[];
-};
-
-export type BackupFile = {
-  format: 'less-backup';
-  version: 1;
-  createdAt: string;
-  appVersion: string;
-  counts: Record<keyof BackupTables, number>;
-  /** SHA-256 de `tables` serializadas: se verifica antes de restaurar. */
-  sha256: string;
-  tables: BackupTables;
-};
-
-type Envelope = {
-  format: 'less-backup-encrypted';
-  version: 1;
-  kdf: { name: 'PBKDF2-SHA256'; iterations: number; salt: string };
-  cipher: { name: 'AES-256-GCM'; nonce: string };
-  /** Hex del texto cifrado (incluye la etiqueta de autenticación de GCM). */
-  data: string;
-};
+// Reglas de la copia de seguridad de LESS (decisión 0017, revisada): la copia es una base
+// SQLCipher cifrada con la contraseña del usuario. Aquí solo hay lógica pura, sin React Native.
 
 export type BackupErrorCode = 'not-a-backup' | 'unsupported-version' | 'wrong-password' | 'corrupt' | 'weak-password';
 
@@ -45,101 +14,44 @@ export class BackupError extends Error {
 }
 
 export const MIN_PASSWORD_LENGTH = 8;
-/** Iteraciones por defecto de PBKDF2; quedan escritas en el archivo. */
-export const DEFAULT_ITERATIONS = 200_000;
+/** Versión del formato de la copia; se guarda en la tabla de metadatos. */
+export const BACKUP_FORMAT_VERSION = 2;
+export const BACKUP_FORMAT = 'less-backup';
 
-const TABLE_KEYS: (keyof BackupTables)[] = ['accounts', 'categories', 'movements', 'transfers'];
+/** Tablas de datos que se copian y se restauran, en orden de inserción (las referenciadas primero). */
+export const BACKUP_TABLES = ['categories', 'accounts', 'movements', 'transfers'] as const;
 
-function checksum(tables: BackupTables): string {
-  return bytesToHex(sha256(utf8ToBytes(JSON.stringify(tables))));
-}
-
-export function buildBackup(tables: BackupTables, meta: { createdAt: string; appVersion: string }): BackupFile {
-  return {
-    format: 'less-backup',
-    version: 1,
-    createdAt: meta.createdAt,
-    appVersion: meta.appVersion,
-    counts: {
-      accounts: tables.accounts.length,
-      categories: tables.categories.length,
-      movements: tables.movements.length,
-      transfers: tables.transfers.length,
-    },
-    sha256: checksum(tables),
-    tables,
-  };
-}
-
-async function deriveKey(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
-  return pbkdf2Async(sha256, utf8ToBytes(password.normalize('NFC')), salt, { c: iterations, dkLen: 32 });
-}
-
-export async function encryptBackup(
-  file: BackupFile,
-  password: string,
-  opts: { randomBytes: (n: number) => Uint8Array; iterations?: number },
-): Promise<string> {
+export function assertBackupPassword(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {
     throw new BackupError('weak-password', `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`);
   }
-  const iterations = opts.iterations ?? DEFAULT_ITERATIONS;
-  const salt = opts.randomBytes(16);
-  const nonce = opts.randomBytes(12);
-  const key = await deriveKey(password, salt, iterations);
-  const data = gcm(key, nonce).encrypt(utf8ToBytes(JSON.stringify(file)));
-  const envelope: Envelope = {
-    format: 'less-backup-encrypted',
-    version: 1,
-    kdf: { name: 'PBKDF2-SHA256', iterations, salt: bytesToHex(salt) },
-    cipher: { name: 'AES-256-GCM', nonce: bytesToHex(nonce) },
-    data: bytesToHex(data),
-  };
-  return JSON.stringify(envelope);
 }
 
-function parseEnvelope(text: string): Envelope {
-  let env: unknown;
-  try {
-    env = JSON.parse(text);
-  } catch {
+/**
+ * Texto como literal SQL entre comillas simples. Se usa para `ATTACH … KEY`, que no acepta
+ * parámetros; las comillas se duplican y se rechaza el carácter nulo.
+ */
+export function sqlStringLiteral(value: string): string {
+  if (value.includes('\u0000')) throw new BackupError('corrupt', 'Texto no válido');
+  return `'${value.replace(/'/g, "''")}'`;
+}
+
+export type BackupMeta = { createdAt: string; appVersion: string };
+
+/** Valida la fila de metadatos de una copia. */
+export function readBackupMeta(row: unknown): BackupMeta {
+  const r = row as { format?: unknown; version?: unknown; created_at?: unknown; app_version?: unknown } | null;
+  if (!r || r.format !== BACKUP_FORMAT || typeof r.created_at !== 'string') {
     throw new BackupError('not-a-backup', 'El archivo no es una copia de seguridad de LESS');
   }
-  const e = env as Partial<Envelope> | null;
-  if (!e || e.format !== 'less-backup-encrypted') {
-    throw new BackupError('not-a-backup', 'El archivo no es una copia de seguridad de LESS');
-  }
-  if (e.version !== 1 || e.kdf?.name !== 'PBKDF2-SHA256' || e.cipher?.name !== 'AES-256-GCM') {
+  if (typeof r.version !== 'number' || r.version > BACKUP_FORMAT_VERSION) {
     throw new BackupError('unsupported-version', 'Esta copia es de una versión de LESS más nueva');
   }
-  if (typeof e.data !== 'string' || typeof e.kdf.salt !== 'string' || typeof e.cipher.nonce !== 'string') {
-    throw new BackupError('corrupt', 'El archivo está dañado');
-  }
-  return e as Envelope;
+  return { createdAt: r.created_at, appVersion: typeof r.app_version === 'string' ? r.app_version : 'desconocida' };
 }
 
-/** Descifra y valida. Falla con `BackupError` si la contraseña no es la correcta o el archivo está alterado. */
-export async function decryptBackup(text: string, password: string): Promise<BackupFile> {
-  const env = parseEnvelope(text);
-  let plain: Uint8Array;
-  try {
-    const key = await deriveKey(password, hexToBytes(env.kdf.salt), env.kdf.iterations);
-    plain = gcm(key, hexToBytes(env.cipher.nonce)).decrypt(hexToBytes(env.data));
-  } catch {
-    // GCM no distingue «contraseña incorrecta» de «archivo alterado»: la causa más probable es la contraseña.
-    throw new BackupError('wrong-password', 'La contraseña no es correcta o el archivo fue modificado');
-  }
-  let file: BackupFile;
-  try {
-    file = JSON.parse(bytesToUtf8(plain)) as BackupFile;
-  } catch {
-    throw new BackupError('corrupt', 'El archivo está dañado');
-  }
-  if (file.format !== 'less-backup' || file.version !== 1 || !file.tables || TABLE_KEYS.some((k) => !Array.isArray(file.tables[k]))) {
-    throw new BackupError('corrupt', 'El archivo está dañado');
-  }
-  if (checksum(file.tables) !== file.sha256) {
-    throw new BackupError('corrupt', 'El contenido no coincide con su verificación');
-  }
-  return file;
+/** Columnas presentes en la tabla de la copia y en la de este teléfono (por si el esquema cambió entre versiones). */
+export function sharedColumns(current: readonly string[], backup: readonly string[]): string[] {
+  const inBackup = new Set(backup);
+  return current.filter((c) => inBackup.has(c));
 }

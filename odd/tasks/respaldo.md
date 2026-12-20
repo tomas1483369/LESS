@@ -71,4 +71,11 @@ T5: instalar la build `ea9b4f79` y verificar en el A56 (incluida la duración de
 
 ## Log
 
+- 2026-12-20, T5: **en el A56, el cifrado con @noble quedó «Cifrando…» demasiado tiempo** (PBKDF2 con 200 000 iteraciones en JS sobre Hermes, en modo desarrollo). Corrección: el respaldo pasa a **SQLCipher nativo**, sin build nueva (SQLCipher ya está en la build):
+  - `src/db/backup.ts`: `ATTACH … KEY`, `sqlcipher_export` y la tabla `less_backup_meta`; para restaurar, adjuntar → validar → transacción con las columnas comunes.
+  - `src/domain/backup.ts` queda con reglas puras y sus pruebas (RED «is not a function» → GREEN, 38/38): literal SQL, contraseña mínima, metadatos y columnas comunes.
+  - Se quitaron @noble y su patrón de Jest, y `exportTables`/`replaceAllData` (reemplazados por `exportBackup`/`readBackup`/`restoreBackup`).
+  - La pantalla muestra cuántos segundos tardó.
+  - Decisión 0017 revisada.
+
 - 2026-12-20: el usuario: «ok sigamos». La copia de seguridad era el siguiente paso propuesto → [[0017 Formato de la copia de seguridad]].

@@ -1,5 +1,4 @@
 import Constants from 'expo-constants';
-import * as Crypto from 'expo-crypto';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { useRouter } from 'expo-router';
@@ -14,14 +13,8 @@ import { Icon } from '@/design/components/Icon';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { fontFamily, radius, space, typeScale } from '@/design/tokens';
-import {
-  BackupError,
-  buildBackup,
-  decryptBackup,
-  encryptBackup,
-  MIN_PASSWORD_LENGTH,
-  type BackupFile,
-} from '@/domain/backup';
+import { fileUriToPath, type BackupSummary } from '@/db/backup';
+import { BackupError, MIN_PASSWORD_LENGTH } from '@/domain/backup';
 import { localISODate } from '@/domain/dates';
 import { useDataStore } from '@/features/data/store';
 
@@ -39,18 +32,18 @@ export function BackupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { exportTables, replaceAllData } = useDataStore();
+  const { exportBackup, readBackup, restoreBackup } = useDataStore();
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState<Status>(null);
 
-  const [pickedText, setPickedText] = useState<string | null>(null);
+  const [pickedPath, setPickedPath] = useState<string | null>(null);
   const [pickedName, setPickedName] = useState('');
   const [restorePassword, setRestorePassword] = useState('');
   const [opening, setOpening] = useState(false);
-  const [opened, setOpened] = useState<BackupFile | null>(null);
+  const [opened, setOpened] = useState<BackupSummary | null>(null);
   const [restoreStatus, setRestoreStatus] = useState<Status>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -63,20 +56,19 @@ export function BackupScreen() {
     setExporting(true);
     setExportStatus({ tone: 'muted', text: 'Cifrando tus datos… puede tardar unos segundos.' });
     try {
-      const file = buildBackup(exportTables(), {
-        createdAt: new Date().toISOString(),
-        appVersion: Constants.expoConfig?.version ?? 'desconocida',
-      });
-      const text = await encryptBackup(file, password, { randomBytes: (n) => Crypto.getRandomBytes(n) });
+      // Dejar que se pinte «Cifrando…» antes del trabajo nativo (bloquea el hilo de JS unos segundos).
+      await new Promise((r) => setTimeout(r, 50));
       const out = new File(Paths.cache, `LESS-respaldo-${localISODate()}.less`);
-      out.create({ overwrite: true });
-      await out.write(text);
+      if (out.exists) out.delete();
+      const started = Date.now();
+      const summary = exportBackup(fileUriToPath(out.uri), password, Constants.expoConfig?.version ?? 'desconocida');
+      const seconds = ((Date.now() - started) / 1000).toFixed(1);
       await Sharing.shareAsync(out.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Guardar copia de LESS' });
       setPassword('');
       setConfirm('');
       setExportStatus({
         tone: 'income',
-        text: `Copia lista: ${file.counts.movements} movimientos y ${file.counts.accounts} cuentas. Guárdala en Drive y no olvides la contraseña.`,
+        text: `Copia lista en ${seconds} s: ${summary.counts.movements} movimientos y ${summary.counts.accounts} cuentas. Guárdala en Drive y no olvides la contraseña.`,
       });
     } catch (e) {
       setExportStatus({ tone: 'error', text: errorText(e) });
@@ -91,22 +83,18 @@ export function BackupScreen() {
     const res = await DocumentPicker.getDocumentAsync({ type: '*/*', copyToCacheDirectory: true });
     if (res.canceled) return;
     const asset = res.assets[0];
-    try {
-      setPickedText(await new File(asset.uri).text());
-      setPickedName(asset.name);
-    } catch {
-      setRestoreStatus({ tone: 'error', text: 'No se pudo leer el archivo.' });
-    }
+    setPickedPath(fileUriToPath(asset.uri));
+    setPickedName(asset.name);
   };
 
   const openBackup = async () => {
-    if (!pickedText) return;
+    if (!pickedPath) return;
     Keyboard.dismiss();
     setOpening(true);
     setRestoreStatus({ tone: 'muted', text: 'Abriendo la copia…' });
     try {
-      const file = await decryptBackup(pickedText, restorePassword);
-      setOpened(file);
+      await new Promise((r) => setTimeout(r, 50));
+      setOpened(readBackup(pickedPath, restorePassword));
       setRestoreStatus(null);
     } catch (e) {
       setRestoreStatus({ tone: 'error', text: errorText(e) });
@@ -116,11 +104,11 @@ export function BackupScreen() {
   };
 
   const restore = () => {
-    if (!opened) return;
+    if (!opened || !pickedPath) return;
     try {
-      replaceAllData(opened.tables);
+      restoreBackup(pickedPath, restorePassword);
       setOpened(null);
-      setPickedText(null);
+      setPickedPath(null);
       setRestorePassword('');
       setRestoreStatus({ tone: 'income', text: 'Listo: tus datos se restauraron desde la copia.' });
     } catch {
@@ -207,9 +195,9 @@ export function BackupScreen() {
           Reemplaza todos los datos de este teléfono por los de la copia.
         </Text>
         <View style={styles.pick}>
-          <TextButton label={pickedText ? `Archivo: ${pickedName}` : 'Elegir archivo de copia'} onPress={pick} />
+          <TextButton label={pickedPath ? `Archivo: ${pickedName}` : 'Elegir archivo de copia'} onPress={pick} />
         </View>
-        {pickedText && !opened ? (
+        {pickedPath && !opened ? (
           <>
             <View style={[styles.box, field]}>
               <Text variant="caption" tone="muted">

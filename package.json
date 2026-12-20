@@ -6,8 +6,6 @@
     "@expo-google-fonts/geist": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
     "@jest/globals": "30.5.2",
-    "@noble/ciphers": "^2.5.0",
-    "@noble/hashes": "^2.5.1",
     "@types/jest": "30.0.0",
     "babel-preset-expo": "~58.0.0",
     "drizzle-kit": "0.31.11",
@@ -62,7 +60,7 @@
   "jest": {
     "preset": "jest-expo",
     "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|@noble/.*)"
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg)"
     ]
   }
 }

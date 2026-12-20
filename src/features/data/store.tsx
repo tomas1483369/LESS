@@ -17,7 +17,12 @@ import {
   transfers as transfersTable,
 } from '@/db/schema';
 import { seedIfEmpty } from '@/db/seed';
-import type { BackupTables } from '@/domain/backup';
+import {
+  exportEncryptedBackup,
+  readBackupSummary,
+  restoreEncryptedBackup,
+  type BackupSummary,
+} from '@/db/backup';
 import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
 import {
@@ -63,13 +68,12 @@ type DataStore = {
   movementCountOf: (accountId: string) => number;
   /** Archiva una cuenta sin movimientos. Devuelve false si tiene movimientos. */
   archiveAccount: (id: string) => boolean;
-  /** Todas las filas de todas las tablas (incluidos los borrados lógicos), para la copia de seguridad. */
-  exportTables: () => BackupTables;
-  /**
-   * Reemplaza todos los datos por los de una copia (decisión 0017), en una sola transacción:
-   * si algo falla, no cambia nada. Después recarga las pantallas.
-   */
-  replaceAllData: (tables: BackupTables) => void;
+  /** Copia cifrada completa en `path` (decisión 0017). */
+  exportBackup: (path: string, password: string, appVersion: string) => BackupSummary;
+  /** Resumen de una copia sin tocar los datos; falla con la contraseña incorrecta. */
+  readBackup: (path: string, password: string) => BackupSummary;
+  /** Reemplaza todos los datos por los de la copia (todo o nada) y recarga las pantallas. */
+  restoreBackup: (path: string, password: string) => BackupSummary;
 };
 
 const DataStoreContext = createContext<DataStore | null>(null);
@@ -309,39 +313,20 @@ function LiveStore({
     [db],
   );
 
-  const exportTables = useCallback(
-    (): BackupTables => ({
-      accounts: db.select().from(accountsTable).all(),
-      categories: db.select().from(categoriesTable).all(),
-      movements: db.select().from(movementsTable).all(),
-      transfers: db.select().from(transfersTable).all(),
-    }),
-    [db],
+  const exportBackup = useCallback(
+    (path: string, password: string, appVersion: string) => exportEncryptedBackup(sqlite, path, password, appVersion),
+    [sqlite],
   );
 
-  const replaceAllData = useCallback(
-    (tables: BackupTables) => {
-      const CHUNK = 300;
-      const insertAll = (table: typeof accountsTable | typeof categoriesTable | typeof movementsTable | typeof transfersTable, rows: unknown[]) => {
-        for (let i = 0; i < rows.length; i += CHUNK) {
-          // Las filas vienen de una copia de LESS verificada (GCM + SHA-256), con la forma de su tabla.
-          db.insert(table).values(rows.slice(i, i + CHUNK) as never).run();
-        }
-      };
-      sqlite.withTransactionSync(() => {
-        // Primero lo que referencia a otras tablas.
-        db.delete(transfersTable).run();
-        db.delete(movementsTable).run();
-        db.delete(accountsTable).run();
-        db.delete(categoriesTable).run();
-        insertAll(categoriesTable, tables.categories);
-        insertAll(accountsTable, tables.accounts);
-        insertAll(movementsTable, tables.movements);
-        insertAll(transfersTable, tables.transfers);
-      });
+  const readBackup = useCallback((path: string, password: string) => readBackupSummary(sqlite, path, password), [sqlite]);
+
+  const restoreBackup = useCallback(
+    (path: string, password: string) => {
+      const summary = restoreEncryptedBackup(sqlite, path, password);
       onReplaced();
+      return summary;
     },
-    [db, sqlite, onReplaced],
+    [sqlite, onReplaced],
   );
 
   const value = useMemo<DataStore>(
@@ -365,8 +350,9 @@ function LiveStore({
       updateAccount,
       movementCountOf,
       archiveAccount,
-      exportTables,
-      replaceAllData,
+      exportBackup,
+      readBackup,
+      restoreBackup,
     }),
     [
       accounts,
@@ -387,8 +373,9 @@ function LiveStore({
       updateAccount,
       movementCountOf,
       archiveAccount,
-      exportTables,
-      replaceAllData,
+      exportBackup,
+      readBackup,
+      restoreBackup,
     ],
   );
 
