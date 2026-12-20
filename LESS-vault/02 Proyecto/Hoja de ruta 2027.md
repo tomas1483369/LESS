@@ -10,7 +10,7 @@ Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de ene
 
 | # | Qué | Estado |
 |---|---|---|
-| 1 | Copia de seguridad cifrada ([[0017 Formato de la copia de seguridad]]) | Programada; falta probarla en el A56 |
+| 1 | Copia de seguridad cifrada ([[0017 Formato de la copia de seguridad]]) | ✅ Hecha (2026-12-20) |
 | 2 | Editar categorías (íconos, colores, crear, archivar, favoritas) | Pendiente |
 | 3 | Bloqueo con huella | Pendiente |
 | 4 | Revisión general de punta a punta | Pendiente |

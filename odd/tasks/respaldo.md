@@ -59,7 +59,11 @@ Hoy, si el teléfono se pierde o se cambia, se pierden todos los datos.
     - **Restaurar**: elegir el archivo (DocumentPicker) → contraseña → «Abrir copia» → resumen (fecha y conteos) → `ConfirmSheet` destructivo → `replaceAllData`. Los errores salen con su mensaje (contraseña incorrecta, no es una copia, dañado).
     - En Más, «Copia de seguridad» pasa de «próximamente» a una fila tocable.
     - typecheck y `eslint --no-cache --max-warnings 0` pasan.
-- [ ] **T5**: verificar en el A56: exportar, guardar en Drive, cambiar datos, restaurar y ver los datos originales; probar una contraseña incorrecta.
+- [x] **T5**: verificar en el A56: exportar, guardar en Drive, cambiar datos, restaurar y ver los datos originales; probar una contraseña incorrecta.
+  - Evidencia (2026-12-20):
+    - Build `ea9b4f79` instalada; la app abre sin errores nuevos en Metro y la pantalla «Copia de seguridad» se muestra (captura).
+    - El **usuario probó** en el A56 crear la copia, guardarla, restaurarla y la contraseña incorrecta, con la versión SQLCipher: «sí funciona bien».
+    - El primer intento, con @noble, se quedó cifrando; ver el Log.
 
 ## Progreso
 
@@ -67,7 +71,7 @@ Hoy, si el teléfono se pierde o se cambia, se pierden todos los datos.
 
 ## Siguiente paso
 
-T5: instalar la build `ea9b4f79` y verificar en el A56 (incluida la duración del cifrado con 200 000 iteraciones).
+Feature cerrada; se integra en develop y se sube. Siguiente en la hoja de ruta: editar categorías.
 
 ## Log
 
