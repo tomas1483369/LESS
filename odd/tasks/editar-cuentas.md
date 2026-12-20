@@ -59,9 +59,11 @@ Sin saldos reales, el dashboard y la billetera no sirven para decidir. Es lo que
   - Risk: none
   - Evidencia (2026-12-20): `src/features/accounts/AccountForm.tsx` usa el patrón del formulario de registro (cajas `surface`/`hairline`, «x», botón primario) y una **vista previa en vivo** con `AccountCard` (stacked). Tiene nombre, tipo, color (6 tintas como radio, 48 dp, check) y saldo actual con una aclaración. «Archivar cuenta» explica cuando no se puede. Rutas modales `cuenta/[id]` y `cuenta/nueva`. Billetera: filas tocables con chevron y «Nueva cuenta». Un saldo actual negativo se conserva mientras no se toque el campo. typecheck, `eslint --no-cache --max-warnings 0`, Jest 17/17 y doctor 20/20 pasan.
   - Commit: el de T3.
-- [ ] **T4**: verificar en el A56: poner un saldo real, renombrar, cambiar el color, crear una cuenta y archivarla, y comprobar que todo se conserva al reiniciar.
+- [x] **T4**: verificar en el A56: poner un saldo real, renombrar, cambiar el color, crear una cuenta y archivarla, y comprobar que todo se conserva al reiniciar.
   - Aceptación: evidencia en este documento.
   - Risk: none
+  - Evidencia (2026-12-20): el editor de Nequi en el A56 muestra la vista previa, los campos, los 6 colores, «Saldo actual −20.000», «Guardar cambios» y «Archivar cuenta» (captura + `uiautomator`). El **usuario probó** editar, crear y el resto en su teléfono: «ya probé lo que hiciste y funciona».
+  - Commit: —
 
 ## Evidencia de verificación
 
@@ -71,7 +73,7 @@ Sin saldos reales, el dashboard y la billetera no sirven para decidir. Es lo que
 
 ## Siguiente paso
 
-T4: verificar en el A56.
+Feature cerrada; se integra en develop (`merge --no-ff`).
 
 ## Log
 
