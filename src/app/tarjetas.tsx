@@ -21,6 +21,7 @@ const samples: Record<string, { name: string; kind: string; balance: number; ink
 };
 const families = cardArtFamilies.map((f) => ({ title: f.family, keys: f.keys, ...samples[f.family] }));
 
+
 export default function CardShowcase() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -44,7 +45,7 @@ export default function CardShowcase() {
               <View key={key} style={styles.variant}>
                 <Text variant="label" tone="muted">
                   {f.keys.length > 1 ? `${i + 1}. ` : ''}
-                  {cardArts[key].label}
+                  {cardArts[key].family} · {cardArts[key].label}
                 </Text>
                 <AccountCard name={f.name} kind={f.kind} balance={f.balance} ink={f.ink} art={key} size="full" />
                 <View style={styles.small}>
