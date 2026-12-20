@@ -60,11 +60,13 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
   - Risk: none
   - Evidencia (2026-12-20): el contador `spike.launches` de MMKV muestra 1 en la primera apertura y **2** tras `am force-stop` y reabrir.
   - Commit: `899b23d`.
-- [ ] **T5**: medir FlatList con unos 5 000 movimientos leídos de la base cifrada con `useLiveQuery`.
+- [x] **T5**: medir FlatList con unos 5 000 movimientos leídos de la base cifrada con `useLiveQuery`.
   - Aceptación: un scroll fluido medido en el A56 (monitor de rendimiento o captura de FPS); queda anotado si hace falta FlashList.
   - Risk: none
-  - Evidencia:
-  - Commit: pendiente
+  - Evidencia (2026-12-20, en **modo desarrollo**, que es el peor caso: JS sin optimizar y con herramientas de depuración): siembra de 4 999 filas en una transacción (`withTransactionSync`, lotes de 500) en **813 ms**. Lista de 5 000 movimientos (FlatList con `getItemLayout`, filas memoizadas, `useLiveQuery` ordenada por fecha). Scroll con 25 flings rápidos + 10 swipes (`adb shell input swipe`) y `dumpsys gfxinfo` sobre 2 556 frames a **120 Hz**: p50 **5 ms**, p90 11 ms, p95 13 ms, p99 19 ms; janky 7,47 %; missed vsync 0. Una captura en pleno fling no muestra zonas en blanco.
+  - Conclusión: **FlatList alcanza; FlashList no hace falta por ahora**. Medir de nuevo en una build de release cuando exista la lista real.
+  - **Hallazgo:** tras la inserción masiva dentro de `withTransactionSync`, `useLiveQuery` **no se refrescó** (la UI siguió mostrando 1 fila hasta reabrir la app; los datos sí quedaron confirmados: 5 000 al reabrir). Con un insert suelto (T3) sí se refrescaba. Investigarlo en la feature de movimientos (cómo emite eventos el change listener dentro de transacciones) o refrescar a mano tras las operaciones masivas (importar CSV, restaurar respaldo).
+  - Commit: el de T5.
 - [ ] **T6**: cerrar la prueba de compatibilidad y registrar los resultados en el vault (decisión 0007 o una nota nueva).
   - Aceptación: cada punto queda con una conclusión (funciona / no funciona / alternativa) y el código de prueba queda eliminado o aislado.
   - Risk: none
@@ -83,11 +85,12 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
 - 2026-12-19: se crea el documento y la rama.
 - 2026-12-20: T1 hecha. T2 a medias: la build de desarrollo quedó corriendo en EAS; el usuario apagó el PC por la noche.
 - 2026-12-20: T2 hecha. LESS abre en el A56 conectado a Metro.
+- 2026-12-20: T5 hecha (FlatList alcanza; hallazgo sobre useLiveQuery y transacciones).
 - 2026-12-20: T3 y T4 hechas y verificadas en el A56. Código de T3 y T4 en el commit `899b23d`. Build de desarrollo nueva `03dc4a99-9b66-4d73-a7f0-b53012bc69a8` (con SQLCipher y MMKV) en curso; falta verificar en el A56.
 
 ## Siguiente paso
 
-T5: sembrar unos 5 000 movimientos en la base cifrada y medir el scroll de FlatList con `useLiveQuery` en el A56. Es solo JS, no requiere build nueva.
+T6: cerrar la prueba de compatibilidad, registrar los resultados en el vault y aislar o eliminar el código de prueba.
 
 ## Log
 
