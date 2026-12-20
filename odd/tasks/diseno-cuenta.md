@@ -50,8 +50,9 @@ Los 20 diseños existen (sesión de diseño), pero la cuenta no guarda ninguna e
     - `AccountStack` pasa `art`.
     - ESLint ignora `.expo/*` (tipos generados).
     - typecheck, `eslint --no-cache --max-warnings 0`, Jest 20/20 y doctor 20/20 pasan.
-- [ ] **T4**: verificar en el A56: elegir un diseño, verlo en Billetera e Inicio, y que se conserve al reiniciar.
+- [x] **T4**: verificar en el A56: elegir un diseño, verlo en Billetera e Inicio, y que se conserve al reiniciar.
   - Risk: none
+  - Evidencia (2026-12-20): después de recargar, la app abre en el A56 con la migración 0001 aplicada (sin pantalla de error) y las tarjetas muestran el diseño por nombre (captura). El **usuario eligió diseños y confirmó** que cambian y se conservan al reiniciar: «sí se conservan».
 
 ## Progreso
 
@@ -59,7 +60,7 @@ Los 20 diseños existen (sesión de diseño), pero la cuenta no guarda ninguna e
 
 ## Siguiente paso
 
-T4: verificar en el A56 (Metro + reabrir la app; la migración 0001 se aplica sola).
+Feature cerrada; se integra en develop y se sube (pedido del usuario).
 
 ## Log
 
