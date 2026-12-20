@@ -82,7 +82,6 @@ export default function HomeScreen() {
               selected={stacked}
               onPress={() => setStacked((s) => !s)}
             />
-            <TextButton label="Billetera" onPress={() => router.navigate('/billetera')} />
           </View>
         </View>
 
