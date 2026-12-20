@@ -36,9 +36,15 @@ Hoy, si el teléfono se pierde o se cambia, se pierden todos los datos.
 
 ## Tareas
 
-- [ ] **T1**: dependencias + build de desarrollo en EAS (en paralelo al código).
-- [ ] **T2**: dominio con TDD: armar y validar el respaldo (versión, checksum) y cifrar o descifrar (AES-GCM + PBKDF2). Una contraseña incorrecta o un archivo alterado deben fallar.
+- [x] **T1**: dependencias + build de desarrollo en EAS (en paralelo al código).
+  - Evidencia: `expo install` de expo-file-system, expo-sharing, expo-document-picker y @noble/ciphers + @noble/hashes; doctor 20/20; build `ea9b4f79-98e0-436c-8ca8-812ac5d2cb26` lanzada.
+- [x] **T2**: dominio con TDD: armar y validar el respaldo (versión, checksum) y cifrar o descifrar (AES-GCM + PBKDF2). Una contraseña incorrecta o un archivo alterado deben fallar.
   - Risk: alto (integridad de los datos del usuario) → commit propio.
+  - Evidencia (2026-12-20):
+    - **RED** con «Cannot find module '../backup'» (6 pruebas). Luego hubo que agregar `@noble/.*` a `transformIgnorePatterns` de Jest, porque es ESM.
+    - **GREEN**: 37/37. Cubren ida y vuelta, contraseña incorrecta (`wrong-password`), archivo alterado (se cambia el último byte del cifrado → `BackupError`), archivo ajeno o que no es JSON (`not-a-backup`) y contraseña corta (`weak-password`, mínimo 8).
+    - El azar se inyecta; en las pruebas se usa `randomBytes` de noble.
+    - typecheck y lint pasan.
 - [ ] **T3**: datos: leer todas las tablas y reemplazarlas en una transacción, con refresco forzado de las pantallas.
   - Risk: alto (reemplaza todos los datos) → commit propio.
 - [ ] **T4**: pantalla «Copia de seguridad» (exportar y restaurar) + entrada en Más.
@@ -50,7 +56,7 @@ Hoy, si el teléfono se pierde o se cambia, se pierden todos los datos.
 
 ## Siguiente paso
 
-T1.
+T3: leer y reemplazar todas las tablas.
 
 ## Log
 
