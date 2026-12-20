@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Switch,
   TextInput,
@@ -14,17 +13,34 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton, PrimaryButton } from '@/design/components/Buttons';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
+import { DatePickerSheet } from '@/design/components/DatePickerSheet';
 import { Icon } from '@/design/components/Icon';
 import { PickerSheet } from '@/design/components/PickerSheet';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { accountInks, fontFamily, radius, space, touchTarget, typeScale } from '@/design/tokens';
+import { monthShort } from '@/domain/dates';
 import { formatCOPDigits } from '@/domain/money';
 import { localISODate, useDemoStore } from '@/features/demo/store';
 
 export type MovementType = 'expense' | 'income';
 
 const MAX_DIGITS = 10;
+const WEEKDAYS_SHORT = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+
+type Quick = 'hoy' | 'ayer' | 'manana';
+const QUICK: { id: Quick; label: string; offset: number }[] = [
+  { id: 'hoy', label: 'Hoy', offset: 0 },
+  { id: 'ayer', label: 'Ayer', offset: -1 },
+  { id: 'manana', label: 'Mañana', offset: 1 },
+];
+
+function startOfToday(offset = 0): Date {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + offset);
+  return d;
+}
 
 function nowTime(): string {
   const d = new Date();
@@ -34,15 +50,19 @@ function nowTime(): string {
 /** «1:43 p. m.». */
 function timeLabel(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number);
-  const suffix = h < 12 ? 'a. m.' : 'p. m.';
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
+  return `${h12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+}
+
+/** «sáb 20 dic 2026». */
+function dateLabel(d: Date): string {
+  return `${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()} ${monthShort(d.getMonth())} ${d.getFullYear()}`;
 }
 
 /**
- * Formulario de registro. Llega con el tipo fijo (gasto o ingreso) y la categoría
- * elegida en la lista o en un atajo. Orden: categoría · valor, COP y pagado ·
- * día y hora · nombre · «Más» con la nota. Fecha, hora y moneda se ponen solas.
+ * Formulario de registro. Llega con el tipo fijo y la categoría elegida.
+ * Rejilla: categoría · valor con COP · cuenta y pagado · fecha y atajo de día ·
+ * nombre · nota, que ocupa el resto hasta Guardar. Fecha, hora y moneda se ponen solas.
  */
 export function CaptureForm({ type }: { type: MovementType }) {
   const router = useRouter();
@@ -58,22 +78,21 @@ export function CaptureForm({ type }: { type: MovementType }) {
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [digits, setDigits] = useState('');
   const [paid, setPaid] = useState(true);
-  const [day, setDay] = useState<'hoy' | 'ayer'>('hoy');
+  const [date, setDate] = useState(() => startOfToday());
   const [time] = useState(nowTime);
   const [name, setName] = useState('');
   const [note, setNote] = useState('');
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [sheet, setSheet] = useState<'category' | 'account' | null>(null);
+  const [sheet, setSheet] = useState<'category' | 'account' | 'date' | null>(null);
+  const [quickOpen, setQuickOpen] = useState(false);
 
   const category = typeCategories.find((c) => c.id === categoryId);
   const account = accounts.find((a) => a.id === accountId);
   const amount = Number(digits || '0');
   const isExpense = type === 'expense';
+  const quick = QUICK.find((q) => startOfToday(q.offset).getTime() === date.getTime());
 
   const save = () => {
     if (amount <= 0 || !category) return;
-    const date = new Date();
-    if (day === 'ayer') date.setDate(date.getDate() - 1);
     addMovement({
       type,
       amount,
@@ -88,7 +107,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
     router.back();
   };
 
-  const fieldStyle = { backgroundColor: colors.surface, borderColor: colors.hairline };
+  const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
@@ -100,34 +119,31 @@ export function CaptureForm({ type }: { type: MovementType }) {
         <View style={styles.headerSpacer} />
       </View>
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <View style={styles.body}>
           {/* Categoría */}
           <Pressable
             onPress={() => setSheet('category')}
             accessibilityRole="button"
             accessibilityLabel={`Categoría: ${category?.name ?? 'sin elegir'}. Cambiar`}
-            style={({ pressed }) => [styles.categoryRow, fieldStyle, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.box, styles.categoryRow, field, pressed && styles.pressed]}
           >
-            {category ? <CategoryBadge icon={category.icon} tone={category.tone} size={44} /> : null}
+            {category ? <CategoryBadge icon={category.icon} tone={category.tone} size={40} /> : null}
             <View style={styles.flex}>
               <Text variant="caption" tone="muted">
                 Categoría
               </Text>
               <Text variant="heading">{category?.name ?? 'Elegir'}</Text>
             </View>
-            <Text variant="label" tone="muted">
-              Cambiar
-            </Text>
             <Icon name="chevron-right" size={18} color={colors.inkMuted} />
           </Pressable>
 
-          {/* Valor · COP · Pagado */}
-          <View style={styles.amountRow}>
-            <View style={[styles.amountField, fieldStyle]}>
+          {/* Valor · COP */}
+          <View style={[styles.box, styles.amountBox, field]}>
+            <Text variant="caption" tone="muted">
+              Valor
+            </Text>
+            <View style={styles.amountLine}>
               <Text variant="title" tone="muted">
                 $
               </Text>
@@ -142,13 +158,34 @@ export function CaptureForm({ type }: { type: MovementType }) {
                 maxFontSizeMultiplier={1.2}
                 style={[styles.amountInput, { color: isExpense ? colors.ink : colors.income }]}
               />
-              <View style={[styles.currency, { backgroundColor: colors.ground }]}>
-                <Text variant="caption" weight="bold">
+              <View style={[styles.currency, { backgroundColor: colors.ground, borderColor: colors.hairline }]}>
+                <Text variant="label" weight="bold">
                   COP
                 </Text>
               </View>
             </View>
-            <View style={styles.paid}>
+          </View>
+
+          {/* Cuenta · Pagado */}
+          <View style={styles.pair}>
+            <Pressable
+              onPress={() => setSheet('account')}
+              accessibilityRole="button"
+              accessibilityLabel={`Cuenta: ${account?.name}. Cambiar`}
+              style={({ pressed }) => [styles.box, styles.cell, field, pressed && styles.pressed]}
+            >
+              <Text variant="caption" tone="muted">
+                Cuenta
+              </Text>
+              <View style={styles.inline}>
+                {account ? <View style={[styles.ink, { backgroundColor: accountInks[account.ink] }]} /> : null}
+                <Text variant="body" numberOfLines={1} style={styles.flex}>
+                  {account?.name}
+                </Text>
+                <Icon name="chevron-down" size={16} color={colors.inkMuted} />
+              </View>
+            </Pressable>
+            <View style={[styles.box, styles.cell, styles.paidCell, field]}>
               <Text variant="caption" tone="muted">
                 {isExpense ? 'Pagado' : 'Recibido'}
               </Text>
@@ -162,94 +199,99 @@ export function CaptureForm({ type }: { type: MovementType }) {
             </View>
           </View>
 
-          {/* Día y hora */}
-          <View style={styles.whenRow}>
-            <View style={[styles.segment, fieldStyle]}>
-              {(['hoy', 'ayer'] as const).map((d) => {
-                const on = day === d;
-                return (
-                  <Pressable
-                    key={d}
-                    onPress={() => setDay(d)}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
-                    style={[styles.segmentItem, on && { backgroundColor: colors.action }]}
-                  >
-                    <Text variant="label" weight="bold" color={on ? colors.onAction : colors.inkMuted}>
-                      {d === 'hoy' ? 'Hoy' : 'Ayer'}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            <View style={styles.time}>
-              <Icon name="clock" size={16} color={colors.inkMuted} />
-              <Text variant="label" tone="muted" tabular>
-                {timeLabel(time)}
+          {/* Fecha · Hoy/Ayer/Mañana */}
+          <View style={[styles.pair, styles.raised]}>
+            <Pressable
+              onPress={() => setSheet('date')}
+              accessibilityRole="button"
+              accessibilityLabel={`Fecha: ${dateLabel(date)}, ${timeLabel(time)}. Cambiar`}
+              style={({ pressed }) => [styles.box, styles.cell, styles.dateCell, field, pressed && styles.pressed]}
+            >
+              <Text variant="caption" tone="muted">
+                Fecha
               </Text>
+              <View style={styles.inline}>
+                <Icon name="calendar" size={16} color={colors.inkMuted} />
+                <Text variant="body" numberOfLines={1} style={styles.flex}>
+                  {dateLabel(date)}
+                </Text>
+                <Text variant="caption" tone="muted" tabular>
+                  {timeLabel(time)}
+                </Text>
+              </View>
+            </Pressable>
+            <View>
+              <Pressable
+                onPress={() => setQuickOpen((o) => !o)}
+                accessibilityRole="button"
+                accessibilityLabel="Elegir hoy, ayer o mañana"
+                accessibilityState={{ expanded: quickOpen }}
+                style={({ pressed }) => [styles.quick, { backgroundColor: colors.action }, pressed && styles.pressed]}
+              >
+                <Text variant="label" weight="bold" color={colors.onAction}>
+                  {quick?.label ?? 'Fecha'}
+                </Text>
+                <Icon name={quickOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.onAction} />
+              </Pressable>
+              {quickOpen ? (
+                <View style={[styles.menu, { backgroundColor: colors.surfaceRaised, borderColor: colors.hairline }]}>
+                  {QUICK.map((q) => (
+                    <Pressable
+                      key={q.id}
+                      onPress={() => {
+                        setDate(startOfToday(q.offset));
+                        setQuickOpen(false);
+                      }}
+                      accessibilityRole="button"
+                      accessibilityState={{ selected: quick?.id === q.id }}
+                      android_ripple={{ color: colors.hairline }}
+                      style={styles.menuItem}
+                    >
+                      <Text variant="body" weight={quick?.id === q.id ? 'bold' : 'medium'}>
+                        {q.label}
+                      </Text>
+                      {quick?.id === q.id ? <Icon name="check" size={16} /> : null}
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
             </View>
           </View>
 
           {/* Nombre */}
-          <Text variant="caption" tone="muted" style={styles.label}>
-            Nombre
-          </Text>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            placeholder={isExpense ? '¿Qué fue? Ej.: almuerzo corrientazo' : '¿De qué fue? Ej.: pago quincena'}
-            placeholderTextColor={colors.inkMuted}
-            accessibilityLabel="Nombre"
-            maxLength={60}
-            returnKeyType="done"
-            style={[styles.input, fieldStyle, { color: colors.ink }]}
-          />
-
-          {/* Cuenta */}
-          <Pressable
-            onPress={() => setSheet('account')}
-            accessibilityRole="button"
-            accessibilityLabel={`Cuenta: ${account?.name}. Cambiar`}
-            style={({ pressed }) => [styles.accountRow, fieldStyle, pressed && styles.pressed]}
-          >
-            <Text variant="caption" tone="muted" style={styles.accountLabel}>
-              Cuenta
+          <View style={[styles.box, styles.textBox, field]}>
+            <Text variant="caption" tone="muted">
+              Nombre
             </Text>
-            {account ? <View style={[styles.ink, { backgroundColor: accountInks[account.ink] }]} /> : null}
-            <Text variant="body" style={styles.flex}>
-              {account?.name}
-            </Text>
-            <Icon name="chevron-right" size={18} color={colors.inkMuted} />
-          </Pressable>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder={isExpense ? '¿Qué fue? Ej.: almuerzo corrientazo' : '¿De qué fue? Ej.: pago quincena'}
+              placeholderTextColor={colors.inkMuted}
+              accessibilityLabel="Nombre"
+              maxLength={60}
+              returnKeyType="next"
+              style={[styles.input, { color: colors.ink }]}
+            />
+          </View>
 
-          {/* Más */}
-          <Pressable
-            onPress={() => setMoreOpen((o) => !o)}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: moreOpen }}
-            style={styles.more}
-          >
-            <Text variant="label">{moreOpen ? 'Menos' : 'Más'}</Text>
-            <Icon name={moreOpen ? 'chevron-up' : 'chevron-down'} size={18} />
-          </Pressable>
-          {moreOpen ? (
-            <>
-              <Text variant="caption" tone="muted" style={styles.label}>
-                Nota
-              </Text>
-              <TextInput
-                value={note}
-                onChangeText={setNote}
-                placeholder="Opcional"
-                placeholderTextColor={colors.inkMuted}
-                accessibilityLabel="Nota"
-                multiline
-                maxLength={200}
-                style={[styles.input, styles.noteInput, fieldStyle, { color: colors.ink }]}
-              />
-            </>
-          ) : null}
-        </ScrollView>
+          {/* Nota: ocupa el resto */}
+          <View style={[styles.box, styles.textBox, styles.noteBox, field]}>
+            <Text variant="caption" tone="muted">
+              Nota
+            </Text>
+            <TextInput
+              value={note}
+              onChangeText={setNote}
+              placeholder="Opcional"
+              placeholderTextColor={colors.inkMuted}
+              accessibilityLabel="Nota"
+              multiline
+              maxLength={300}
+              style={[styles.input, styles.noteInput, { color: colors.ink }]}
+            />
+          </View>
+        </View>
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
           <PrimaryButton
@@ -285,6 +327,12 @@ export function CaptureForm({ type }: { type: MovementType }) {
         onSelect={setAccountId}
         onClose={() => setSheet(null)}
       />
+      <DatePickerSheet
+        visible={sheet === 'date'}
+        value={date}
+        onChange={setDate}
+        onClose={() => setSheet(null)}
+      />
     </View>
   );
 }
@@ -301,88 +349,76 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   headerSpacer: { width: 40 },
-  content: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xl },
+  body: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.md },
+  box: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   categoryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    minHeight: 72,
+    minHeight: 64,
     paddingHorizontal: space.md,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
   },
-  amountRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
-  amountField: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    minHeight: 72,
-    paddingLeft: space.lg,
-    paddingRight: space.sm,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
+  amountBox: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs },
+  amountLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   amountInput: {
     flex: 1,
     fontFamily: fontFamily.extrabold,
     fontSize: typeScale.amount.fontSize + 6,
     letterSpacing: typeScale.amount.letterSpacing,
     fontVariant: ['tabular-nums'],
-    paddingVertical: 0,
+    paddingVertical: space.xs,
   },
-  currency: { borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs },
-  paid: { alignItems: 'center', gap: space.xxs, minWidth: 64 },
-  whenRow: {
+  currency: {
+    borderRadius: radius.sm,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: space.sm + 2,
+    paddingVertical: space.xs,
+  },
+  pair: { flexDirection: 'row', gap: space.md },
+  raised: { zIndex: 2 },
+  cell: { flex: 1, minHeight: 60, paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xxs },
+  paidCell: { flex: 0, minWidth: 96, alignItems: 'flex-start' },
+  dateCell: { flex: 1 },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  ink: { width: 12, height: 12, borderRadius: 3 },
+  inkLarge: { width: 40, height: 26, borderRadius: 6 },
+  quick: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.xs,
+    minHeight: 60,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.lg,
+  },
+  menu: {
+    position: 'absolute',
+    top: 64,
+    right: 0,
+    minWidth: 150,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: space.xs,
+    shadowColor: '#000',
+    shadowOpacity: 0.16,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+  },
+  menuItem: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space.md,
-  },
-  segment: {
-    flexDirection: 'row',
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 3,
-  },
-  segmentItem: {
-    minHeight: 38,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    justifyContent: 'center',
-  },
-  time: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, paddingRight: space.xs },
-  label: { marginTop: space.lg, marginBottom: space.xs + 2, paddingLeft: space.xs },
-  input: {
-    minHeight: touchTarget + 4,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: space.lg,
-    fontFamily: fontFamily.medium,
-    fontSize: typeScale.body.fontSize,
-  },
-  noteInput: { minHeight: 88, paddingTop: space.md, textAlignVertical: 'top' },
-  accountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: touchTarget + 4,
-    marginTop: space.md,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  accountLabel: { width: 52 },
-  ink: { width: 12, height: 12, borderRadius: 3 },
-  inkLarge: { width: 40, height: 26, borderRadius: 6 },
-  more: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'center',
-    gap: space.xs,
     minHeight: touchTarget,
     paddingHorizontal: space.lg,
-    marginTop: space.sm,
   },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.sm },
+  textBox: { paddingHorizontal: space.lg, paddingTop: space.sm },
+  input: {
+    fontFamily: fontFamily.medium,
+    fontSize: typeScale.body.fontSize,
+    minHeight: 40,
+    paddingVertical: space.xs,
+  },
+  noteBox: { flex: 1, minHeight: 96 },
+  noteInput: { flex: 1, textAlignVertical: 'top' },
+  footer: { paddingHorizontal: space.lg, paddingTop: space.md },
 });
