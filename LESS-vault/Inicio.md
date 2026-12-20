@@ -39,6 +39,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0008 Integrar ramas con merge commit]]
 - [[0009 Dirección visual Billete colombiano]]
 - [[0010 Navegar movimientos por mes]]
+- [[0011 Flujo de registro con categorías primero]]
 
 ## Relación con el código
 

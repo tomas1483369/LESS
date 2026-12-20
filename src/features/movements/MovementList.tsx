@@ -35,13 +35,15 @@ export function MovementList({ movements, accounts, categories }: Props) {
             return (
               <MovementRow
                 key={m.id}
-                title={m.note || category?.name || 'Movimiento'}
+                title={m.name || category?.name || 'Movimiento'}
                 categoryName={category?.name ?? 'Sin categoría'}
                 categoryIcon={category?.icon ?? 'circle'}
+                categoryTone={category?.tone ?? 'pizarra'}
                 accountName={account?.name ?? 'Cuenta'}
                 accountInk={account?.ink ?? 'acero'}
                 type={m.type}
                 amount={m.amount}
+                paid={m.paid}
               />
             );
           })}

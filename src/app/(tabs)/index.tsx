@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHero } from '@/design/components/BalanceHero';
 import { TextButton } from '@/design/components/Buttons';
-import { CaptureMenu } from '@/design/components/CaptureMenu';
 import { Icon } from '@/design/components/Icon';
 import { MonthPicker } from '@/design/components/MonthPicker';
 import { Snackbar } from '@/design/components/Snackbar';
@@ -23,6 +22,7 @@ import {
 } from '@/domain/dates';
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
+import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDemoStore } from '@/features/demo/store';
 import { MovementList } from '@/features/movements/MovementList';
 
@@ -47,8 +47,9 @@ export default function HomeScreen() {
   }
 
   const monthly = store.movements.filter((m) => isInYearMonth(m.date, month));
-  const monthIncome = monthly.filter((m) => m.type === 'income').reduce((s, m) => s + m.amount, 0);
-  const monthExpense = monthly.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
+  const monthlyPaid = monthly.filter((m) => m.paid);
+  const monthIncome = monthlyPaid.filter((m) => m.type === 'income').reduce((s, m) => s + m.amount, 0);
+  const monthExpense = monthlyPaid.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
   const sorted = [...monthly].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const shown = isCurrent ? sorted.slice(0, RECENT_COUNT) : sorted;
   const monthsWithData = new Set(
@@ -144,12 +145,7 @@ export default function HomeScreen() {
         onClose={() => setPickerOpen(false)}
       />
 
-      <CaptureMenu
-        bottom={space.xl}
-        onSelect={(kind) =>
-          router.push(kind === 'expense' ? '/registrar/gasto' : '/registrar/ingreso')
-        }
-      />
+      <CaptureLauncher bottom={space.xl} />
 
       {justAdded ? (
         <Snackbar

@@ -1,19 +1,17 @@
-import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { CaptureMenu } from '@/design/components/CaptureMenu';
 import { MovementRow } from '@/design/components/MovementRow';
 import { ScreenHeader } from '@/design/components/ScreenHeader';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { space } from '@/design/tokens';
 import { dayLabel } from '@/domain/dates';
+import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDemoStore, type Movement } from '@/features/demo/store';
 
 type Item = { kind: 'day'; key: string; date: string } | { kind: 'movement'; key: string; m: Movement };
 
 export default function MovementsScreen() {
-  const router = useRouter();
   const { colors } = useTheme();
   const { movements, accounts, categories } = useDemoStore();
 
@@ -55,23 +53,20 @@ export default function MovementsScreen() {
           const category = categories.find((c) => c.id === item.m.categoryId);
           return (
             <MovementRow
-              title={item.m.note || category?.name || 'Movimiento'}
+              title={item.m.name || category?.name || 'Movimiento'}
               categoryName={category?.name ?? 'Sin categoría'}
               categoryIcon={category?.icon ?? 'circle'}
+              categoryTone={category?.tone ?? 'pizarra'}
               accountName={account?.name ?? 'Cuenta'}
               accountInk={account?.ink ?? 'acero'}
               type={item.m.type}
               amount={item.m.amount}
+              paid={item.m.paid}
             />
           );
         }}
       />
-      <CaptureMenu
-        bottom={space.xl}
-        onSelect={(kind) =>
-          router.push(kind === 'expense' ? '/registrar/gasto' : '/registrar/ingreso')
-        }
-      />
+      <CaptureLauncher bottom={space.xl} />
     </View>
   );
 }

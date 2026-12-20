@@ -82,6 +82,23 @@ export const accountInks = {
 
 export type AccountInk = keyof typeof accountInks;
 
+/**
+ * Tonos de categoría: un fondo suave y un ícono oscuro del mismo tono.
+ * Son tonales a propósito, para no confundirse con las tintas sólidas de las cuentas.
+ */
+export const categoryTones = {
+  lila: { light: { bg: '#E6E0F5', fg: '#4B3A86' }, dark: { bg: '#3A3158', fg: '#D9D0F5' } },
+  durazno: { light: { bg: '#F8DDCB', fg: '#8E4417' }, dark: { bg: '#4E3324', fg: '#F6CFB3' } },
+  cielo: { light: { bg: '#D7E6F2', fg: '#2F5878' }, dark: { bg: '#24384A', fg: '#C3DBEE' } },
+  arena: { light: { bg: '#EADFC9', fg: '#6E5420' }, dark: { bg: '#433826', fg: '#E8D9B8' } },
+  rosa: { light: { bg: '#F5D6DA', fg: '#8E2B3A' }, dark: { bg: '#4D2A31', fg: '#F2C5CC' } },
+  menta: { light: { bg: '#D3EBE7', fg: '#1C5E58' }, dark: { bg: '#1F403C', fg: '#BFE3DD' } },
+  hoja: { light: { bg: '#D5EBDD', fg: '#22603F' }, dark: { bg: '#21402E', fg: '#C0E3CD' } },
+  pizarra: { light: { bg: '#E3E6EA', fg: '#3E4654' }, dark: { bg: '#2E333C', fg: '#D3D8DF' } },
+} as const;
+
+export type CategoryTone = keyof typeof categoryTones;
+
 /** Escala de espaciado en dp, base 4. */
 export const space = {
   xxs: 2,
