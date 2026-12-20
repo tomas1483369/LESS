@@ -171,12 +171,13 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   empty: { alignItems: 'center', gap: space.xs, paddingVertical: space.xxl },
+  // Encabezado «Cuentas» pegado al saldo, con un aire parecido al que hay entre las tarjetas y los movimientos.
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space.xl,
-    marginBottom: space.sm,
+    marginTop: space.sm,
+    marginBottom: space.xxs,
     paddingLeft: space.xs,
     minHeight: 40,
   },
