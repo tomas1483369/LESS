@@ -84,6 +84,8 @@ El orden acordado en [[Identidad visual]] es: 1) identidad y design system → 2
 
 ## Siguiente paso
 
+**2026-12-20 (cierre de sesión):** falta verificar en el A56 la pila, el flujo de registro, el selector de mes y el modo oscuro; nueva development build para ver el ícono; revisión final de Impeccable y DESIGN.md.
+
 T5: capturas en el A56 (pila, registro, modo oscuro), revisión final y DESIGN.md. Requiere que el usuario deje el teléfono libre.
 
 ## Log
@@ -97,3 +99,4 @@ T5: capturas en el A56 (pila, registro, modo oscuro), revisión final y DESIGN.m
 - 2026-12-20 — Pantalla en blanco al volver a entrar: el A56 se había desconectado del USB (adb sin dispositivos) y la development build no podía pedir el código a Metro. Pendiente confirmarlo al reabrir.
 - 2026-12-20 — Selector de mes en el Inicio («dic 2026 ▾» + hoja con 12 meses), decisión 0010. Ajustes previos del autor: pila compacta por defecto, sin fila de tarjetas ni ícono de vista, avatar a la derecha y fecha a la izquierda, sin «Disponible en N cuentas».
 - 2026-12-20 — Registro rehecho tras ver Budge (decisión 0011): atajos de favoritas en el «+», lista de categorías con color, formulario categoría → valor/COP/pagado → día y hora → nombre → cuenta → nota; pagado/pendiente en cada fila. Las 3 propuestas de Impeccable fueron rechazadas.
+- 2026-12-20 — Ajustes del autor: ícono de reloj para pendiente; «+» solo con Gasto/Ingreso; lista corta de 5 categorías recientes + «Otra categoría»; selector de mes también en Movimientos; formulario sin scroll con campo de fecha (calendario propio) y menú Hoy/Ayer/Mañana, nota que llena la pantalla; logo Sello del menos (decisión 0012).
