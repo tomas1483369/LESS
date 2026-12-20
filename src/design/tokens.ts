@@ -1,0 +1,144 @@
+// Tokens del design system de LESS — dirección «Billete colombiano».
+// Superficies neutras de papel polímero y una tinta por cuenta, como las denominaciones.
+// Los componentes leen siempre los roles de `useTheme()`, nunca un hex suelto.
+
+export type ColorScheme = 'light' | 'dark';
+
+export type Palette = {
+  /** Fondo de la app (papel polímero). */
+  ground: string;
+  /** Superficie de campo (saldo, hojas, barra). */
+  surface: string;
+  /** Superficie que sube un nivel (controles sobre `surface`). */
+  surfaceRaised: string;
+  /** Texto y tinta principal. */
+  ink: string;
+  /** Texto secundario; cumple 4.5:1 sobre `ground` y `surface`. */
+  inkMuted: string;
+  /** Líneas divisorias finas. */
+  hairline: string;
+  /** Acción principal (botón «+», Guardar). */
+  action: string;
+  onAction: string;
+  /** Píldora de la pestaña activa y selección. */
+  selected: string;
+  onSelected: string;
+  /** Ingresos. Los gastos van en `ink`: LESS informa, no regaña. */
+  income: string;
+  error: string;
+  /** Anillos de guilloche. */
+  guilloche: string;
+  scrim: string;
+};
+
+export const palettes: Record<ColorScheme, Palette> = {
+  light: {
+    ground: '#EEF1EC',
+    surface: '#F7F8F4',
+    surfaceRaised: '#FFFFFF',
+    ink: '#2A2F3A',
+    inkMuted: '#5C6270',
+    hairline: '#DCE0D8',
+    action: '#2A2F3A',
+    onAction: '#FFFFFF',
+    selected: '#DCD4F0',
+    onSelected: '#2A2F3A',
+    income: '#2B7555',
+    error: '#B3261E',
+    guilloche: 'rgba(94, 67, 163, 0.13)',
+    scrim: 'rgba(21, 23, 28, 0.4)',
+  },
+  dark: {
+    ground: '#15171C',
+    surface: '#1D2027',
+    surfaceRaised: '#272B33',
+    ink: '#ECEEF0',
+    inkMuted: '#A4A9B4',
+    hairline: '#2F343D',
+    action: '#ECEEF0',
+    onAction: '#15171C',
+    selected: '#3B3259',
+    onSelected: '#ECEEF0',
+    income: '#6CC49A',
+    error: '#F2B8B5',
+    guilloche: 'rgba(180, 160, 235, 0.12)',
+    scrim: 'rgba(0, 0, 0, 0.55)',
+  },
+};
+
+/**
+ * Tintas de cuenta, tomadas de los billetes colombianos. Cada cuenta tiene una
+ * y solo una; ese color significa esa cuenta en toda la app y nada más.
+ * Todas sostienen texto blanco con contraste ≥ 4.5:1.
+ */
+export const accountInks = {
+  violeta: '#5E43A3',
+  naranja: '#AD501A',
+  rojo: '#AE3340',
+  ocre: '#86641F',
+  acero: '#3D6585',
+  turquesa: '#1F6B6B',
+} as const;
+
+export type AccountInk = keyof typeof accountInks;
+
+/** Escala de espaciado en dp, base 4. */
+export const space = {
+  xxs: 2,
+  xs: 4,
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+  xxxl: 32,
+} as const;
+
+export const radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  xl: 20,
+  xxl: 24,
+  pill: 999,
+} as const;
+
+export const fontFamily = {
+  regular: 'Geist_400Regular',
+  medium: 'Geist_500Medium',
+  semibold: 'Geist_600SemiBold',
+  bold: 'Geist_700Bold',
+  extrabold: 'Geist_800ExtraBold',
+} as const;
+
+export type FontWeightName = keyof typeof fontFamily;
+
+/**
+ * Escala tipográfica (sp; sigue el tamaño de letra del sistema).
+ * `numeral` es la cifra de billete del saldo total.
+ */
+export const typeScale = {
+  numeral: { fontSize: 52, lineHeight: 56, letterSpacing: -2, weight: 'extrabold' },
+  amount: { fontSize: 28, lineHeight: 34, letterSpacing: -0.8, weight: 'extrabold' },
+  title: { fontSize: 22, lineHeight: 28, letterSpacing: -0.4, weight: 'bold' },
+  heading: { fontSize: 17, lineHeight: 22, letterSpacing: -0.2, weight: 'bold' },
+  body: { fontSize: 15, lineHeight: 20, letterSpacing: 0, weight: 'semibold' },
+  bodyRegular: { fontSize: 15, lineHeight: 21, letterSpacing: 0, weight: 'regular' },
+  label: { fontSize: 13, lineHeight: 18, letterSpacing: 0, weight: 'semibold' },
+  caption: { fontSize: 12, lineHeight: 16, letterSpacing: 0.1, weight: 'medium' },
+} as const satisfies Record<
+  string,
+  { fontSize: number; lineHeight: number; letterSpacing: number; weight: FontWeightName }
+>;
+
+export type TypeRole = keyof typeof typeScale;
+
+/** Tamaño mínimo de toque: 48 dp (Android) cubre los 44 pt de iOS. */
+export const touchTarget = 48;
+
+/** Duraciones de movimiento (ms). Cortas: la app carga directo a la tarea. */
+export const motion = {
+  fast: 150,
+  base: 220,
+  spring: { damping: 22, stiffness: 240, mass: 0.9 },
+} as const;
