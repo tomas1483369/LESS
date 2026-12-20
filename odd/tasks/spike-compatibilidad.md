@@ -83,12 +83,16 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
 - 2026-12-19: se crea el documento y la rama.
 - 2026-12-20: T1 hecha. T2 a medias: la build de desarrollo quedó corriendo en EAS; el usuario apagó el PC por la noche.
 - 2026-12-20: T2 hecha. LESS abre en el A56 conectado a Metro.
+- 2026-12-20: código de T3 y T4 en el commit `899b23d`. Build de desarrollo nueva `03dc4a99-9b66-4d73-a7f0-b53012bc69a8` (con SQLCipher y MMKV) en curso; falta verificar en el A56.
 
 ## Siguiente paso
 
-T3: expo-sqlite con SQLCipher + Drizzle + migración + clave en SecureStore. Requiere una build de desarrollo nueva (cambia la configuración nativa).
+Cuando termine la build `03dc4a99…`: instalarla en el A56, abrir la pantalla del spike y verificar cipher_version, migraciones, filas y el contador de MMKV (reabriendo la app); luego revisar con `adb run-as` que el archivo `less.db` no empiece por «SQLite format 3».
 
 ## Log
+
+- 2026-12-20, T3: **Drizzle 0.45.4 / drizzle-kit 0.31.11 (estables)**, no la 1.0.0-rc.6 que usa la documentación de Drizzle: para una app financiera se prefiere la línea estable; se revisa cuando la 1.0 salga estable. Clave: 32 bytes con `expo-crypto.getRandomBytes` en hex (raw key `PRAGMA key = "x'…'"`), guardada en SecureStore (`less.db.key.v1`). `openEncryptedDatabase` **lanza un error si `PRAGMA cipher_version` viene vacío** (la doc de Expo avisa que sin SQLCipher el `PRAGMA key` se ignora en silencio). Migraciones en `src/db/migrations` (babel inline-import + Metro `sql`). npm 11 bloquea los postinstall de esbuild (de drizzle-kit); `drizzle-kit generate` funcionó igual, así que no se aprobaron.
+- 2026-12-20, T3 y T4: los módulos nativos de T3 y T4 van **en una sola build** para no compilar dos veces. MMKV 4 (`createMMKV`, Nitro Modules) solo para UI.
 
 - 2026-12-20, T2: el login interactivo (`! eas login`) falla porque no hay TTY; se usó `eas login --device` (aprobación en el navegador + código). `npx expo install` sí funciona desde PowerShell; el fallo es solo de Git Bash. El identificador `com.tmontoya.less` lo eligió el usuario («aunque de momento no publicaré nada en Play Store»).
 
