@@ -17,6 +17,8 @@ Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de ene
 | 5 | Versión independiente (sin PC) | Pendiente |
 | 6 | Arranque limpio: borrar los datos de prueba, saldos reales y primera copia | 31 dic o 1 ene |
 
+**En paralelo (sesión de diseño):** versiones de franja de las tarjetas para el Inicio (`00 Inbox/Versión de franja de las tarjetas.md`). El usuario las hace en la otra sesión (2026-12-20).
+
 **Opcional:** actualizaciones por internet (EAS Update).
 
 **Después del 1 de enero:** analítica y gráficas, presupuestos, metas y Pausa. La importación de Budge quedó descartada.
