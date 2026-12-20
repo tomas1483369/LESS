@@ -95,3 +95,4 @@ T5: capturas en el A56 (pila, registro, modo oscuro), revisión final y DESIGN.m
 - 2026-12-20 — La verificación en el A56 se pausó: el usuario estaba usando el teléfono y una captura tomó otra app (se borró).
 - 2026-12-20 — Cambio pedido por el usuario: el registro con selector Gasto/Ingreso no le gustó. Ahora «+» abre dos atajos y cada uno lleva a su propia pantalla.
 - 2026-12-20 — Pantalla en blanco al volver a entrar: el A56 se había desconectado del USB (adb sin dispositivos) y la development build no podía pedir el código a Metro. Pendiente confirmarlo al reabrir.
+- 2026-12-20 — Selector de mes en el Inicio («dic 2026 ▾» + hoja con 12 meses), decisión 0010. Ajustes previos del autor: pila compacta por defecto, sin fila de tarjetas ni ícono de vista, avatar a la derecha y fecha a la izquierda, sin «Disponible en N cuentas».

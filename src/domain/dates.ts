@@ -32,8 +32,61 @@ export function dayLabel(iso: string, today: Date = new Date()): string {
   return longDate(parseLocalISODate(iso));
 }
 
-/** ¿La fecha local `YYYY-MM-DD` cae en el mes de `today`? */
-export function isSameMonth(iso: string, today: Date = new Date()): boolean {
-  const d = parseLocalISODate(iso);
-  return d.getFullYear() === today.getFullYear() && d.getMonth() === today.getMonth();
+/** Un mes del calendario. `month` va de 0 (enero) a 11 (diciembre). */
+export type YearMonth = { year: number; month: number };
+
+const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MONTHS_LONG = [
+  'enero',
+  'febrero',
+  'marzo',
+  'abril',
+  'mayo',
+  'junio',
+  'julio',
+  'agosto',
+  'septiembre',
+  'octubre',
+  'noviembre',
+  'diciembre',
+];
+
+export function currentYearMonth(today: Date = new Date()): YearMonth {
+  return { year: today.getFullYear(), month: today.getMonth() };
+}
+
+/** «dic». */
+export function monthShort(month: number): string {
+  return MONTHS_SHORT[month];
+}
+
+/** «diciembre». */
+export function monthLong(month: number): string {
+  return MONTHS_LONG[month];
+}
+
+/** «dic 2026». */
+export function yearMonthLabel({ year, month }: YearMonth): string {
+  return `${MONTHS_SHORT[month]} ${year}`;
+}
+
+export function sameYearMonth(a: YearMonth, b: YearMonth): boolean {
+  return a.year === b.year && a.month === b.month;
+}
+
+/** ¿`a` es posterior a `b`? */
+export function isAfterYearMonth(a: YearMonth, b: YearMonth): boolean {
+  return a.year > b.year || (a.year === b.year && a.month > b.month);
+}
+
+/** ¿La fecha local `YYYY-MM-DD` cae en ese mes? */
+export function isInYearMonth(iso: string, ym: YearMonth): boolean {
+  const [y, m] = iso.split('-').map(Number);
+  return y === ym.year && m - 1 === ym.month;
+}
+
+/** El mes al que pertenece una fecha local `YYYY-MM-DD`. */
+export function yearMonthOf(iso: string): YearMonth {
+  const [y, m] = iso.split('-').map(Number);
+  return { year: y, month: m - 1 };
 }

@@ -11,10 +11,12 @@ type BalanceHeroProps = {
   total: number;
   monthIncome: number;
   monthExpense: number;
+  /** Periodo de los totales: «del mes» o «de noviembre». */
+  period?: string;
 };
 
 /** Campo del saldo total: la cifra se lee como el numeral de un billete. */
-export function BalanceHero({ total, monthIncome, monthExpense }: BalanceHeroProps) {
+export function BalanceHero({ total, monthIncome, monthExpense, period = 'del mes' }: BalanceHeroProps) {
   const { colors } = useTheme();
   const negative = total < 0;
 
@@ -22,7 +24,7 @@ export function BalanceHero({ total, monthIncome, monthExpense }: BalanceHeroPro
     <View
       style={[styles.field, { backgroundColor: colors.surface, borderColor: colors.hairline }]}
       accessible
-      accessibilityLabel={`Saldo total ${formatCOP(total)}. Este mes: ingresos ${formatCOP(monthIncome)}, gastos ${formatCOP(monthExpense)}.`}
+      accessibilityLabel={`Saldo total ${formatCOP(total)}. Ingresos ${period}: ${formatCOP(monthIncome)}. Gastos ${period}: ${formatCOP(monthExpense)}.`}
     >
       <Guilloche cx={330} cy={30} rings={18} step={8} color={colors.guilloche} />
       <Guilloche cx={-10} cy={210} rings={12} step={11} color={colors.guilloche} />
@@ -46,7 +48,7 @@ export function BalanceHero({ total, monthIncome, monthExpense }: BalanceHeroPro
       <View style={[styles.split, { borderTopColor: colors.hairline }]}>
         <View style={styles.splitCell}>
           <Text variant="caption" tone="muted">
-            Ingresos del mes
+            Ingresos {period}
           </Text>
           <Text variant="body" weight="bold" tone="income" tabular>
             {formatCOP(monthIncome, 'always')}
@@ -54,7 +56,7 @@ export function BalanceHero({ total, monthIncome, monthExpense }: BalanceHeroPro
         </View>
         <View style={styles.splitCell}>
           <Text variant="caption" tone="muted">
-            Gastos del mes
+            Gastos {period}
           </Text>
           <Text variant="body" weight="bold" tabular>
             {formatCOP(-monthExpense)}

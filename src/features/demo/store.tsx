@@ -35,8 +35,8 @@ export type Movement = {
 };
 
 export const accounts: Account[] = [
-  { id: 'nequi', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 449_750 },
-  { id: 'bancolombia', name: 'Bancolombia', kind: 'Cuenta de ahorros', ink: 'naranja', openingBalance: 1_620_350 },
+  { id: 'nequi', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 634_750 },
+  { id: 'bancolombia', name: 'Bancolombia', kind: 'Cuenta de ahorros', ink: 'naranja', openingBalance: 370_350 },
   { id: 'efectivo', name: 'Efectivo', kind: 'En la billetera', ink: 'ocre', openingBalance: 208_500 },
 ];
 
@@ -64,6 +64,15 @@ function daysAgo(n: number): string {
   return localISODate(d);
 }
 
+/** Un día del mes anterior, para que haya historia que navegar. */
+function dayOfPreviousMonth(day: number): string {
+  const d = new Date();
+  d.setDate(1);
+  d.setMonth(d.getMonth() - 1);
+  d.setDate(day);
+  return localISODate(d);
+}
+
 const seedMovements: Movement[] = [
   { id: 'm1', type: 'expense', amount: 8_500, accountId: 'efectivo', categoryId: 'mercado', note: 'Tienda de la esquina', date: daysAgo(0) },
   { id: 'm2', type: 'expense', amount: 16_000, accountId: 'nequi', categoryId: 'comida', note: 'Almuerzo', date: daysAgo(0) },
@@ -71,6 +80,9 @@ const seedMovements: Movement[] = [
   { id: 'm4', type: 'income', amount: 2_600_000, accountId: 'bancolombia', categoryId: 'salario', note: 'Salario', date: daysAgo(1) },
   { id: 'm5', type: 'expense', amount: 1_350_000, accountId: 'bancolombia', categoryId: 'hogar', note: 'Arriendo', date: daysAgo(1) },
   { id: 'm6', type: 'expense', amount: 18_500, accountId: 'nequi', categoryId: 'ocio', note: 'Cine', date: daysAgo(3) },
+  { id: 'p1', type: 'income', amount: 2_600_000, accountId: 'bancolombia', categoryId: 'salario', note: 'Salario', date: dayOfPreviousMonth(28) },
+  { id: 'p2', type: 'expense', amount: 185_000, accountId: 'nequi', categoryId: 'mercado', note: 'Mercado del mes', date: dayOfPreviousMonth(16) },
+  { id: 'p3', type: 'expense', amount: 1_350_000, accountId: 'bancolombia', categoryId: 'hogar', note: 'Arriendo', date: dayOfPreviousMonth(1) },
 ];
 
 type NewMovement = Omit<Movement, 'id'>;

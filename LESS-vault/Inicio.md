@@ -38,6 +38,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0007 Stack tecnológico]]
 - [[0008 Integrar ramas con merge commit]]
 - [[0009 Dirección visual Billete colombiano]]
+- [[0010 Navegar movimientos por mes]]
 
 ## Relación con el código
 
