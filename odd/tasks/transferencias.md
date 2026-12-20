@@ -44,8 +44,15 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
     - Mapeos: **RED** («transferToRow / transferPatch is not a function») → **GREEN**: Jest 29/29.
     - Store: live query de transferencias. `balanceOf`, `total` y `updateAccount` (saldo inicial) las incluyen. `movementCountOf` también cuenta las transferencias, así que una cuenta con transferencias no se archiva.
     - typecheck y `eslint --no-cache --max-warnings 0` pasan.
-- [ ] **T3**: el formulario de transferencia + ruta + opción en el «+».
+- [x] **T3**: el formulario de transferencia + ruta + opción en el «+».
   - Risk: none
+  - Evidencia (2026-12-20):
+    - `src/features/transfers/TransferForm.tsx`: De · ⇄ · A (con el saldo de cada cuenta), Valor («No cuenta como gasto ni ingreso»), Fecha (`DatePickerSheet`), Nota, y el mismo dock de Guardar sobre el teclado que el registro.
+    - Valida con `transferProblem`; si origen = destino, avisa «Elige dos cuentas distintas» y desactiva el botón.
+    - Edición con «Eliminar transferencia» y confirmación.
+    - Rutas modales `transferencia/nueva` y `transferencia/[id]`.
+    - `CaptureMenu`: nueva opción «Transferencia» (ícono `repeat`); `CaptureLauncher` la abre.
+    - typecheck y `eslint --no-cache --max-warnings 0` pasan.
 - [ ] **T4**: transferencias en las listas (Inicio y Movimientos), que se pueden tocar para editar.
   - Risk: none
 - [ ] **T5**: verificar en el A56.
@@ -57,7 +64,7 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
 
 ## Siguiente paso
 
-T3: el formulario de transferencia.
+T4: las transferencias en las listas.
 
 ## Log
 

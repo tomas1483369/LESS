@@ -52,7 +52,10 @@ export function CaptureLauncher({ bottom }: Props) {
 
   return (
     <>
-      <CaptureMenu bottom={bottom} onSelect={setListFor} />
+      <CaptureMenu
+        bottom={bottom}
+        onSelect={(kind) => (kind === 'transfer' ? router.push('/transferencia/nueva') : setListFor(kind))}
+      />
       <PickerSheet
         visible={listFor !== null}
         title={listFor === 'income' ? 'Nuevo ingreso' : 'Nuevo gasto'}
