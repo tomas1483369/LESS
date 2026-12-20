@@ -4,6 +4,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Switch,
   TextInput,
@@ -26,8 +27,6 @@ import { localISODate, useDemoStore } from '@/features/demo/store';
 export type MovementType = 'expense' | 'income';
 
 const MAX_DIGITS = 10;
-const WEEKDAYS_SHORT = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-
 type Quick = 'hoy' | 'ayer' | 'manana';
 const QUICK: { id: Quick; label: string; offset: number }[] = [
   { id: 'hoy', label: 'Hoy', offset: 0 },
@@ -54,15 +53,15 @@ function timeLabel(hhmm: string): string {
   return `${h12}:${String(m).padStart(2, '0')} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 }
 
-/** «sáb 20 dic 2026». */
+/** «20 dic 2026», el mismo formato corto del Inicio. */
 function dateLabel(d: Date): string {
-  return `${WEEKDAYS_SHORT[d.getDay()]} ${d.getDate()} ${monthShort(d.getMonth())} ${d.getFullYear()}`;
+  return `${d.getDate()} ${monthShort(d.getMonth())} ${d.getFullYear()}`;
 }
 
 /**
  * Formulario de registro. Llega con el tipo fijo y la categoría elegida.
  * Rejilla: categoría · valor con COP · cuenta y pagado · fecha y atajo de día ·
- * nombre · nota, que ocupa el resto hasta Guardar. Fecha, hora y moneda se ponen solas.
+ * nombre · nota · Guardar, uno tras otro, sin hueco abajo. Fecha, hora y moneda se ponen solas.
  */
 export function CaptureForm({ type }: { type: MovementType }) {
   const router = useRouter();
@@ -120,7 +119,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
       </View>
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <View style={styles.body}>
+        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {/* Categoría */}
           <Pressable
             onPress={() => setSheet('category')}
@@ -276,7 +275,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
           </View>
 
           {/* Nota: ocupa el resto */}
-          <View style={[styles.box, styles.textBox, styles.noteBox, field]}>
+          <View style={[styles.box, styles.textBox, field]}>
             <Text variant="caption" tone="muted">
               Nota
             </Text>
@@ -291,15 +290,15 @@ export function CaptureForm({ type }: { type: MovementType }) {
               style={[styles.input, styles.noteInput, { color: colors.ink }]}
             />
           </View>
-        </View>
 
-        <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
-          <PrimaryButton
-            label={isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
-            onPress={save}
-            disabled={amount <= 0}
-          />
-        </View>
+          <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
+            <PrimaryButton
+              label={isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
+              onPress={save}
+              disabled={amount <= 0}
+            />
+          </View>
+        </ScrollView>
       </KeyboardAvoidingView>
 
       <PickerSheet
@@ -349,7 +348,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   headerSpacer: { width: 40 },
-  body: { flex: 1, paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.md },
+  body: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.md },
   box: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
   categoryRow: {
     flexDirection: 'row',
@@ -418,7 +417,6 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingVertical: space.xs,
   },
-  noteBox: { flex: 1, minHeight: 96 },
-  noteInput: { flex: 1, textAlignVertical: 'top' },
-  footer: { paddingHorizontal: space.lg, paddingTop: space.md },
+  noteInput: { minHeight: 56, textAlignVertical: 'top' },
+  footer: { paddingTop: space.sm },
 });
