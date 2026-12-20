@@ -28,3 +28,6 @@ export function formatCOP(amount: number, sign: SignDisplay = 'auto'): string {
 export function formatCOPDigits(amount: number): string {
   return copDigits.format(Math.abs(Math.round(amount)));
 }
+
+/** Lo que se muestra en lugar de una cifra cuando los montos están ocultos. */
+export const HIDDEN_AMOUNT = '$ ••••••';

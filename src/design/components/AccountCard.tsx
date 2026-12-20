@@ -1,6 +1,6 @@
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { formatCOP } from '@/domain/money';
+import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 
 import { useTheme } from '../theme';
 import { accountInks, radius, space, type AccountInk } from '../tokens';
@@ -18,11 +18,22 @@ type AccountCardProps = {
    * `full`: tarjeta grande de la Billetera.
    */
   size?: 'compact' | 'stacked' | 'full';
+  /** Montos ocultos (el ojito). */
+  hidden?: boolean;
   style?: ViewStyle;
 };
 
 /** Tarjeta de cuenta teñida con su tinta, como la denominación de un billete. */
-export function AccountCard({ name, kind, balance, ink, size = 'compact', style }: AccountCardProps) {
+export function AccountCard({
+  name,
+  kind,
+  balance,
+  ink,
+  size = 'compact',
+  hidden = false,
+  style,
+}: AccountCardProps) {
+  const amount = hidden ? HIDDEN_AMOUNT : formatCOP(balance);
   const { scheme } = useTheme();
   const color = accountInks[ink];
   const full = size === 'full';
@@ -39,7 +50,7 @@ export function AccountCard({ name, kind, balance, ink, size = 'compact', style 
             {name}
           </Text>
           <Text variant="body" weight="extrabold" tone="onInk" tabular numberOfLines={1}>
-            {formatCOP(balance)}
+            {amount}
           </Text>
         </View>
         <Text variant="caption" tone="onInk" style={styles.dim} numberOfLines={1}>
@@ -98,7 +109,7 @@ export function AccountCard({ name, kind, balance, ink, size = 'compact', style 
           numberOfLines={1}
           adjustsFontSizeToFit
         >
-          {formatCOP(balance)}
+          {amount}
         </Text>
       </View>
     </View>

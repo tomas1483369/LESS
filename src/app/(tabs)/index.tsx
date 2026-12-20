@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHero } from '@/design/components/BalanceHero';
-import { TextButton } from '@/design/components/Buttons';
+import { IconButton, TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Snackbar } from '@/design/components/Snackbar';
@@ -24,6 +24,7 @@ import { AccountStack } from '@/features/accounts/AccountStack';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDemoStore } from '@/features/demo/store';
 import { MovementList } from '@/features/movements/MovementList';
+import { useHideBalances } from '@/features/prefs/useHideBalances';
 
 const RECENT_COUNT = 6;
 
@@ -34,6 +35,8 @@ export default function HomeScreen() {
   const store = useDemoStore();
 
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
+  const [accountsCollapsed, setAccountsCollapsed] = useState(false);
+  const [hideBalances, toggleHideBalances] = useHideBalances();
   const isCurrent = sameYearMonth(month, currentYearMonth());
 
   // Al registrar un movimiento se vuelve al mes actual, donde aparece.
@@ -91,15 +94,30 @@ export default function HomeScreen() {
           monthIncome={monthIncome}
           monthExpense={monthExpense}
           period={isCurrent ? 'del mes' : `de ${monthLong(month.month)}`}
+          hidden={hideBalances}
+          onToggleHidden={toggleHideBalances}
+          onOpenStats={() => router.push('/estadisticas')}
         />
 
         <View style={styles.sectionHead}>
           <Text variant="heading" accessibilityRole="header">
             Cuentas
           </Text>
+          <IconButton
+            icon={accountsCollapsed ? 'maximize-2' : 'minimize-2'}
+            label={accountsCollapsed ? 'Expandir tarjetas' : 'Minimizar tarjetas'}
+            selected={accountsCollapsed}
+            onPress={() => setAccountsCollapsed((c) => !c)}
+          />
         </View>
 
-        <AccountStack accounts={store.accounts} balanceOf={store.balanceOf} size="compact" />
+        <AccountStack
+          accounts={store.accounts}
+          balanceOf={store.balanceOf}
+          size="compact"
+          collapsed={accountsCollapsed}
+          hidden={hideBalances}
+        />
 
         <View style={styles.sectionHead}>
           <Text variant="heading" accessibilityRole="header">

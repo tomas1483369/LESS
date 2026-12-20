@@ -43,6 +43,7 @@ export default function RootLayout() {
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}
         >
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="estadisticas" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen
             name="registrar/gasto"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}

@@ -11,7 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { AccountCard, FULL_CARD_HEIGHT, STACKED_CARD_HEIGHT } from '@/design/components/AccountCard';
 import { Text } from '@/design/components/Text';
-import { motion, space } from '@/design/tokens';
+import { motion, radius, space } from '@/design/tokens';
 import { formatCOP } from '@/domain/money';
 import type { Account } from '@/features/demo/store';
 
@@ -34,6 +34,10 @@ type Props = {
   accounts: Account[];
   balanceOf: (id: string) => number;
   size?: StackSize;
+  /** Minimizada: cada tarjeta, la del frente incluida, se ve solo como su franja. */
+  collapsed?: boolean;
+  /** Montos ocultos (el ojito). */
+  hidden?: boolean;
 };
 
 /**
@@ -41,17 +45,24 @@ type Props = {
  * se ve completa. Tocar una tarjeta de atrás la trae al frente; deslizar la del
  * frente hacia abajo la manda al fondo.
  */
-export function AccountStack({ accounts, balanceOf, size = 'full' }: Props) {
+export function AccountStack({ accounts, balanceOf, size = 'full', collapsed = false, hidden = false }: Props) {
   const [order, setOrder] = useState(() => accounts.map((a) => a.id));
   const { peek, card } = sizes[size];
-  const height = (order.length - 1) * peek + card;
+  const target = collapsed ? order.length * peek : (order.length - 1) * peek + card;
+  const height = useSharedValue(target);
+
+  useEffect(() => {
+    height.value = withSpring(target, spring);
+  }, [target, height]);
+
+  const frame = useAnimatedStyle(() => ({ height: height.value }));
 
   const bringToFront = (id: string) => setOrder((prev) => [...prev.filter((x) => x !== id), id]);
   const sendToBack = (id: string) => setOrder((prev) => [id, ...prev.filter((x) => x !== id)]);
 
   return (
     <View>
-      <View style={{ height }}>
+      <Animated.View style={[collapsed && styles.clip, frame]}>
         {accounts.map((account) => {
           const position = order.indexOf(account.id);
           return (
@@ -62,13 +73,15 @@ export function AccountStack({ accounts, balanceOf, size = 'full' }: Props) {
               position={position}
               peek={peek}
               size={size}
+              hidden={hidden}
+              draggable={!collapsed}
               isFront={position === order.length - 1}
               onBringToFront={() => bringToFront(account.id)}
               onSendToBack={() => sendToBack(account.id)}
             />
           );
         })}
-      </View>
+      </Animated.View>
       {size === 'full' ? (
         <Text variant="caption" tone="muted" align="center" style={styles.hint}>
           Toca una tarjeta para verla · desliza hacia abajo para cambiarla
@@ -84,6 +97,8 @@ type StackCardProps = {
   position: number;
   peek: number;
   size: StackSize;
+  hidden: boolean;
+  draggable: boolean;
   isFront: boolean;
   onBringToFront: () => void;
   onSendToBack: () => void;
@@ -95,6 +110,8 @@ function StackCard({
   position,
   peek,
   size,
+  hidden,
+  draggable,
   isFront, onBringToFront, onSendToBack }: StackCardProps) {
   const top = useSharedValue(position * peek);
   const drag = useSharedValue(0);
@@ -104,7 +121,7 @@ function StackCard({
   }, [position, peek, top]);
 
   const pan = usePanGesture({
-    enabled: isFront,
+    enabled: isFront && draggable,
     activeOffsetY: 8,
     failOffsetX: [-16, 16],
     onUpdate: (e) => {
@@ -124,7 +141,7 @@ function StackCard({
     transform: [{ translateY: top.value + drag.value * 0.6 }],
   }));
 
-  const label = `${account.name}, ${account.kind}, saldo ${formatCOP(balance)}`;
+  const label = `${account.name}, ${account.kind}, saldo ${hidden ? 'oculto' : formatCOP(balance)}`;
 
   return (
     <GestureDetector gesture={pan}>
@@ -142,6 +159,7 @@ function StackCard({
             kind={account.kind}
             balance={balance}
             ink={account.ink}
+            hidden={hidden}
             size={size === 'full' ? 'full' : 'stacked'}
           />
         </Pressable>
@@ -151,6 +169,7 @@ function StackCard({
 }
 
 const styles = StyleSheet.create({
+  clip: { overflow: 'hidden', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
   slot: { position: 'absolute', left: 0, right: 0, top: 0 },
   hint: { marginTop: space.md },
 });
