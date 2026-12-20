@@ -20,6 +20,14 @@ Reconocer cada cuenta de un vistazo, como en Google Wallet o Apple Wallet.
 - **Opción A, inspirada en la marca:** colores y patrón de cada banco, sin logos ni arte oficial. Se puede publicar sin problema.
 - **Opción B, imagen propia por cuenta:** el usuario elige una imagen del arte de la tarjeta desde la galería; se guarda solo en el teléfono y se muestra como fondo. Es para uso personal.
 
+## Preferencia del autor (2026-12-20)
+
+Quiere **diseñar tarjetas propias** (no copiar el arte de los bancos). Va a revisar los diseños oficiales como referencia y contar qué le gusta de cada uno; después se le muestran 2 o 3 variantes por cuenta en el A56.
+
+Referencias oficiales:
+- Nequi: https://www.nequi.com.co/personas/paga-con-nequi/tarjeta-nequi (tiene varios diseños que se eligen desde la app).
+- Bancolombia: https://www.bancolombia.com/personas/tarjetas-debito (Clásica, Preferencial y Black).
+
 ## Dudas / riesgos
 
 - Los logos y el arte de tarjeta son marcas de los bancos: usarlos en una app publicada en tiendas requiere permiso.
