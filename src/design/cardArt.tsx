@@ -264,7 +264,7 @@ const WHITE_MUTED = 'rgba(255,255,255,0.8)';
 const NQ = { night: '#22041F', magenta: '#DA0081', magentaDeep: '#B8006B', pink: '#F04DA6' };
 const BC = { yellow: '#FDDA24', ink: '#1B1B1B', violet: '#8459A6', green: '#0E9C72', orange: '#EC7A39', pink: '#F2B3CF', sky: '#59BFE3', black: '#1C1C1E' };
 const NU = { purple: '#820AD1', night: '#2D0A45', lilac: '#C98BF0', pink: '#F7A8D8', white: '#F4EAFB' };
-const DV = { red: '#D7141E', redDeep: '#A50E16', roof: '#7A0A10', paper: '#F6F2EE', ink: '#2A1A1A', hill: '#F3CFCF', hill2: '#EBB4B4' };
+const DV = { red: '#D7141E', redDeep: '#A50E16', roof: '#7A0A10', paper: '#F6F2EE' };
 const EF = {
   sage: '#55654A',
   sageLine: 'rgba(233,226,196,0.6)',
@@ -456,18 +456,18 @@ export const cardArts = {
   },
   'davivienda-colinas': {
     label: 'Davivienda · Colinas',
-    background: () => DV.paper,
-    fg: DV.ink,
-    fgMuted: 'rgba(42,26,26,0.72)',
+    background: () => DV.red,
+    fg: WHITE,
+    fgMuted: WHITE_MUTED,
     Art: ({ h }) => {
       const s = h / 196;
       return (
         <>
-          <View style={{ position: 'absolute', right: -80 * s, bottom: -200 * s, width: 320 * s, height: 280 * s, borderRadius: 160 * s, backgroundColor: DV.hill }} />
-          <View style={{ position: 'absolute', right: 110 * s, bottom: -230 * s, width: 300 * s, height: 280 * s, borderRadius: 150 * s, backgroundColor: DV.hill2 }} />
-          <House right={40 * s} bottom={70 * s} w={30 * s} h={26 * s} s={s} wall={DV.red} roof={DV.roof} detail="#FFFFFF" />
-          <House right={80 * s} bottom={58 * s} w={26 * s} h={22 * s} s={s} wall={DV.red} roof={DV.roof} detail="#FFFFFF" />
-          <House right={14 * s} bottom={44 * s} w={24 * s} h={20 * s} s={s} wall={DV.redDeep} roof={DV.roof} detail="#FFFFFF" />
+          <View style={{ position: 'absolute', right: -80 * s, bottom: -200 * s, width: 320 * s, height: 280 * s, borderRadius: 160 * s, backgroundColor: 'rgba(255,255,255,0.18)' }} />
+          <View style={{ position: 'absolute', right: 110 * s, bottom: -230 * s, width: 300 * s, height: 280 * s, borderRadius: 150 * s, backgroundColor: 'rgba(255,255,255,0.1)' }} />
+          <House right={40 * s} bottom={70 * s} w={30 * s} h={26 * s} s={s} wall="#FFFFFF" roof={DV.roof} detail={DV.red} />
+          <House right={80 * s} bottom={58 * s} w={26 * s} h={22 * s} s={s} wall={DV.paper} roof={DV.roof} detail={DV.red} />
+          <House right={14 * s} bottom={44 * s} w={24 * s} h={20 * s} s={s} wall="#FFFFFF" roof={DV.roof} detail={DV.red} />
         </>
       );
     },
