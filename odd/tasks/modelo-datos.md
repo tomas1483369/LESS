@@ -73,9 +73,19 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
   - Risk: none
   - Evidencia (2026-12-20): 9 archivos de pantallas cambian solo el import (`useDemoStore` → `useDataStore`), más `_layout` (la pantalla de inicio se oculta cuando hay fuentes **y** datos). Se borró `src/features/demo/store.tsx`; `grep features/demo` no da resultados. Se quitó «son de ejemplo» en Más. typecheck, `eslint --no-cache --max-warnings 0`, Jest 11/11, doctor 20/20 y `expo export --platform android` pasan.
   - Commit: el de T4.
-- [ ] **T5**: verificar en el A56 (build `17a5c393…` con el logo nuevo): registrar un gasto y un ingreso, Deshacer, el pendiente no suma, los datos persisten al reiniciar, y el ícono nuevo.
+- [x] **T5**: verificar en el A56 (build `17a5c393…` con el logo nuevo): registrar un gasto y un ingreso, Deshacer, el pendiente no suma, los datos persisten al reiniciar, y el ícono nuevo.
   - Aceptación: capturas y evidencia en este documento.
   - Risk: none
+  - Evidencia (2026-12-20, A56, build `17a5c393`, después de `pm clear`). Se automatizó con `adb shell input` + `uiautomator dump`:
+    - El dev launcher muestra el ícono nuevo (el «Sello del menos» morado).
+    - Primer arranque: Billetera «$ 0 en 3 cuentas» (Nequi, Bancolombia, Efectivo), así que el seed funcionó.
+    - + → Gasto: lista corta con las categorías de la 0013 (Supermercado, Ropa, Casa, Entretenimiento, Transporte, «Otra categoría»). En «Ver todas» aparece Comida.
+    - Gasto Comida $15.000 «Almuerzo», pagado, Nequi → Nequi −$15.000, Gastos del mes $15.000, Saldo total −$15.000.
+    - Ingreso Salario $100.000 en Bancolombia **con Recibido apagado** → la fila dice «pendiente»; Bancolombia sigue en $0 e Ingresos del mes en $0. **Lo pendiente no suma.**
+    - Lista corta después de usar Comida: Comida sale primera (orden por uso reciente).
+    - Deshacer: el aviso «Gasto de $ 7.000 registrado · Deshacer» → tras tocarlo, Gastos del mes no cambia y la fila no aparece. (Un primer intento falló porque el toque llegó después de los 5 s del aviso; fue un error de la prueba, no de la app.)
+    - **Persistencia:** con `am force-stop` + reabrir se conservan los mismos saldos y movimientos.
+  - Commit: el de cierre.
 
 ## Slices / PRs
 
@@ -86,11 +96,23 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
 
 ## Progreso
 
-- 2026-12-20: se crea el documento y la rama. Se lanzó la build `17a5c393-27ba-4ec2-8682-53af0aa1e90c` (develop con el logo «Sello del menos»).
+- 2026-12-20: se crea el documento y la rama.
+- 2026-12-20: T1 a T5 hechas. Feature lista para integrar. Se lanzó la build `17a5c393-27ba-4ec2-8682-53af0aa1e90c` (develop con el logo «Sello del menos»).
 
 ## Siguiente paso
 
-T5: con el teléfono conectado, instalar la build `17a5c393…` (logo nuevo), borrar los datos del spike (`pm clear`) y verificar el registro, Deshacer, los pendientes y la persistencia.
+Feature lista para integrar (`merge --no-ff` a develop, 0008). En el A56 quedaron movimientos de prueba (Almuerzo $15.000, Salario pendiente $100.000, Supermercado $5.000): preguntar al usuario si los borra con `pm clear` antes de empezar a usar la app de verdad.
+
+## Cierre (2026-12-20)
+
+- **Resultado verificado:** LESS guarda cuentas, categorías y movimientos en la base cifrada. Registrar, pendiente, Deshacer y persistencia comprobados en el A56.
+- **Pendiente o fuera de alcance:**
+  - pantallas para crear o editar cuentas y categorías (los saldos iniciales están en $0);
+  - usar `is_favorite` en el «+»;
+  - transferencias;
+  - el refresco de `useLiveQuery` tras inserciones masivas en transacción (afecta a la importación y la restauración, todavía no existen);
+  - los íconos de categoría son provisionales.
+- **Costo de verificación:** Jest 11 pruebas en ~1 s; typecheck + lint + doctor < 1 min; 1 build de EAS para el ícono.
 
 ## Log
 
