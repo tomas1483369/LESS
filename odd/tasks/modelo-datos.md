@@ -58,9 +58,11 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
   - Risk: alto (cálculo de dinero; el usuario no ha definido la lista de ítems de alto riesgo) → commit propio.
   - Evidencia (2026-12-20): **RED** con `npx jest`, que falla con «Cannot find module '../ledger'» (7 pruebas escritas antes del código). **GREEN** con `src/domain/ledger.ts`: 7/7 pasan en 0,7 s. REFACTOR: no hizo falta. Las reglas del mes ya existían en `src/domain/dates.ts` (`isInYearMonth`), así que no se duplicaron. **Corrección:** el commit `8a3ed3a` se hizo con el typecheck en rojo (`describe`/`it`/`expect` sin tipos; el `| tail` ocultó el código de salida). Se arregló importando de `@jest/globals` (ahora devDependency explícita) en el commit siguiente; typecheck, `eslint --no-cache` y Jest (7/7) pasan.
   - Commit: `8a3ed3a` y su arreglo.
-- [ ] **T2**: esquema Drizzle (`accounts`, `categories`, `movements` + índices), migración y datos iniciales de la 0013 (idempotentes).
+- [x] **T2**: esquema Drizzle (`accounts`, `categories`, `movements` + índices), migración y datos iniciales de la 0013 (idempotentes).
   - Aceptación: `drizzle-kit generate` produce la migración; los datos iniciales se crean una sola vez; typecheck y lint pasan.
   - Risk: none
+  - Evidencia (2026-12-20): `src/db/migrations/0000_initial_model.sql`, con 3 tablas, 3 índices (fecha+hora; cuenta; categoría+fecha+hora, para la lista corta «más usada últimamente»), 2 FK y CHECK de tipo, monto > 0 y nota ≤ 300. `PRAGMA foreign_keys = ON` en cada conexión. `seedIfEmpty` (una sola transacción, solo si no hay categorías) con 3 cuentas en $0 + 6 categorías de ingreso + 16 de gasto. Los íconos se tipan con `IconName`, así que un nombre inválido no compila. typecheck y `eslint --no-cache` pasan. La creación en el dispositivo se verifica en T5.
+  - Commit: el de T2.
 - [ ] **T3**: repositorios + `DataStoreProvider` con la misma forma que el store de ejemplo, lecturas con `useLiveQuery` y escrituras con conversión a `amount_minor`; borrado lógico para «Deshacer».
   - Aceptación: las pantallas compilan cambiando solo el import; las pruebas de los mapeos pasan.
   - Risk: none
@@ -84,7 +86,7 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
 
 ## Siguiente paso
 
-T2: el esquema Drizzle, la migración y los datos iniciales.
+T3: los repositorios y el `DataStoreProvider` con la forma del store de ejemplo.
 
 ## Log
 
