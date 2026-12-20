@@ -1,0 +1,99 @@
+# spike-compatibilidad
+
+> Documento de feature ODD. Única autoridad de este trabajo. Memoria: nota de proyecto `odd-spike-compatibilidad` (pendiente).
+> Rama: `feat/spike-compatibilidad` (sale de `develop`). Vault: [[0007 Stack tecnológico]].
+
+## Objetivo
+
+Crear el proyecto Expo de LESS y comprobar, en el Galaxy A56, que la base técnica de la decisión 0007 funciona antes de construir sobre ella.
+
+## Problema
+
+El cifrado con SQLCipher puede fallar en silencio si no está en la compilación. Además, la compatibilidad entre expo-sqlite + SQLCipher, Drizzle (con migraciones) y MMKV con la Nueva Arquitectura no está verificada en el SDK vigente. Tampoco se ha medido el rendimiento de las listas en el A56.
+
+## Por qué
+
+Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design system y las funcionalidades se construyen sobre una base probada y sobre pantallas nativas reales.
+
+## Alcance
+
+- Incluye: el proyecto Expo (TypeScript estricto y Expo Router), las carpetas de 0007, una development build en el A56 con EAS, SQLCipher + Drizzle + migraciones, la clave en SecureStore, la verificación de MMKV y la medición de FlatList con unos 5 000 movimientos.
+- Excluye: las funcionalidades de la versión 1, el design system, el modelo de datos definitivo (solo una tabla de prueba), iOS (va después, con una cuenta de Apple Developer) y publicar en tiendas.
+
+## Restricciones
+
+- Sin Android Studio: se compila con EAS en la nube y se instala con adb.
+- SDK de Expo vigente: `latest` = 58.1.4 (consultado el 2026-12-19). Node v24.22.3, npm 11.19.1.
+- Solo para la prueba de compatibilidad: el código de prueba se elimina o se aísla al cerrar, para no ensuciar la versión 1.
+
+## Configuración
+
+- TDD: **on solo para `src/domain`** (la lógica financiera); en la UI y la configuración, verificaciones funcionales. Fuente: elección del usuario (2026-12-20). Runner: Jest (se instala cuando exista `src/domain`). En esta prueba de compatibilidad no hay código de `src/domain`.
+- RDD: off. Fuente: la skill odd (por defecto).
+- Modo de orquestador: organic.
+- Autorización de commits locales: **sí**, un commit por tarea (usuario, 2026-12-20). Push y PR requieren una petición aparte.
+- Estrategia de entrega: ask-on-risk.
+- chain_strategy: —
+- Pronóstico de líneas de autoría: unas 300, sin contar el scaffold generado ni los lockfiles. Conteo acumulado: 0.
+- Duración observada de la suite: —
+
+## Tareas
+
+- [x] **T1**: crear el proyecto Expo en la raíz del repositorio (SDK vigente, TypeScript estricto, Expo Router, plantilla limpia), con `.gitattributes` para los saltos de línea.
+  - Aceptación: `npx tsc --noEmit` y `npx expo-doctor` pasan; el proyecto convive con `LESS-vault/`, `.claude/` y `assets/` sin romperlos.
+  - Risk: none
+  - Evidencia (2026-12-20): `npx tsc --noEmit` → exit 0; `npx expo-doctor` → «20/20 checks passed»; `npm run lint` → exit 0; `npx expo export --platform android` → bundle Hermes de 2,5 MB generado (y borrado después).
+  - Commit: ver el log de git (`feat: scaffold Expo SDK 58 project`)
+- [ ] **T2**: vincular el proyecto a Expo (EAS), con una development build para Android instalada en el A56 con adb.
+  - Aceptación: la app abre en el A56 y se conecta al servidor de desarrollo.
+  - Risk: none
+  - Evidencia:
+  - Commit: pendiente
+- [ ] **T3**: expo-sqlite con SQLCipher + Drizzle + una migración, con la clave en SecureStore.
+  - Aceptación: en el A56, `PRAGMA cipher_version` devuelve una versión (no vacío); la migración se aplica; se escribe y se lee una fila; el archivo de la base de datos no se puede leer como SQLite plano.
+  - Risk: none (de prueba; el esquema definitivo irá en su propia feature)
+  - Evidencia:
+  - Commit: pendiente
+- [ ] **T4**: MMKV con la Nueva Arquitectura.
+  - Aceptación: una preferencia se conserva al reiniciar la app en el A56.
+  - Risk: none
+  - Evidencia:
+  - Commit: pendiente
+- [ ] **T5**: medir FlatList con unos 5 000 movimientos leídos de la base cifrada con `useLiveQuery`.
+  - Aceptación: un scroll fluido medido en el A56 (monitor de rendimiento o captura de FPS); queda anotado si hace falta FlashList.
+  - Risk: none
+  - Evidencia:
+  - Commit: pendiente
+- [ ] **T6**: cerrar la prueba de compatibilidad y registrar los resultados en el vault (decisión 0007 o una nota nueva).
+  - Aceptación: cada punto queda con una conclusión (funciona / no funciona / alternativa) y el código de prueba queda eliminado o aislado.
+  - Risk: none
+  - Evidencia:
+  - Commit: pendiente
+
+## Slices / PRs
+
+| Slice | Commits | Líneas | Estado |
+|---|---|---|---|
+
+## Evidencia de verificación
+
+## Progreso
+
+- 2026-12-19: se crea el documento y la rama.
+- 2026-12-20: T1 hecha.
+
+## Siguiente paso
+
+T2: el usuario inicia sesión (`! npx eas-cli@latest login`) y pega el ID completo del proyecto; luego `eas init --id`, el perfil de desarrollo y la build Android.
+
+## Log
+
+- 2026-12-20, T1: plantilla `default` de create-expo-app (SDK 58.1.4, RN 0.88.2, React 19.3.0, TS 6.0). Se quitaron los ejemplos y las dependencias de web y de demo (`@expo/ui`, expo-device, expo-glass-effect, expo-symbols, expo-web-browser, expo-image, react-native-web) y la sección `web` de app.json. **`react-dom` se mantiene en 19.3.0**: es peer de dependencias de expo-router; sin él, npm intenta instalar react-dom 19.3.1, que choca con react 19.3.0. No se copiaron la LICENSE (MIT de Expo), el README, `.vscode` ni el `.claude/settings.json` de la plantilla. Las reglas útiles de su AGENTS.md se pasaron a CLAUDE.md.
+- 2026-12-20, T1: **las rutas viven en `src/app/`**, la convención de la plantilla del SDK 58, en lugar del `app/` en la raíz que dice la 0007. El resto de la arquitectura no cambia.
+- 2026-12-20, T1: `npx expo install` falla en Git Bash (no puede lanzar npm). Por ahora se agrega la dependencia con la versión que propone Expo y se instala con `npm install`. Revisar desde PowerShell.
+- 2026-12-20, T1: ESLint 9 + eslint-config-expo (flat config) en `eslint.config.js`, ignorando `.claude/` y `LESS-vault/`.
+
+- 2026-12-20: el usuario autoriza commits locales por tarea y elige TDD solo para `src/domain`.
+
+- 2026-12-19: la prueba de compatibilidad va antes del design system (riesgo técnico primero; da al design system pantallas nativas reales). El usuario lo aprobó.
+- 2026-12-19: el usuario está creando el proyecto en expo.dev (nombre «LESS», slug `less`).

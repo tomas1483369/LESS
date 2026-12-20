@@ -15,3 +15,13 @@ El vault de Obsidian es el segundo cerebro del proyecto: la fuente de contexto, 
 
 - Todo trabajo de desarrollo sigue la skill `odd` (`.claude/skills/odd/SKILL.md`).
 - Ramas: `develop` es la rama por defecto; ver la sección "Convención de ramas" de la skill y la decisión `0002`.
+- Stack y reglas de datos: decisión `0007` del vault. Solo Android e iOS, **sin web**.
+
+## Expo (SDK 58)
+
+- Expo cambia en cada SDK: antes de tocar una API de Expo, EAS o React Native, consulta la documentación de la versión instalada (`https://docs.expo.dev/versions/v58.0.0/`, o `https://docs.expo.dev/llms.txt`). No te fíes de lo que recuerdes.
+- Instala dependencias con `npx expo install <paquete>`, nunca con `npm install <paquete>`.
+- Antes de dar una tarea por terminada: `npm run typecheck`, `npm run lint` y `npm run doctor`.
+- Las rutas viven en `src/app/` (Expo Router). El resto del código va fuera de `src/app/` (`src/design`, `src/features`, `src/domain`, `src/db`).
+- `ios/` y `android/` se generan solos y están en `.gitignore`: nunca los edites a mano; usa `app.json` y config plugins.
+- Los módulos nativos (SQLCipher, MMKV) requieren una development build (`npx eas-cli@latest build --profile development`), no Expo Go. Sin Android Studio: se compila con EAS y se instala en el A56 con adb.
