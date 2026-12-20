@@ -1,6 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { accountBalance, pesosFromMinor, pesosToMinor, totalBalance, type LedgerEntry } from '../ledger';
+import {
+  accountBalance,
+  openingBalanceFor,
+  pesosFromMinor,
+  pesosToMinor,
+  signedPesosFromMinor,
+  signedPesosToMinor,
+  totalBalance,
+  type LedgerEntry,
+} from '../ledger';
 
 describe('pesosToMinor / pesosFromMinor (COP, exponente ISO 4217 = 2)', () => {
   it('convierte pesos enteros a centavos y de vuelta', () => {
@@ -54,5 +63,37 @@ describe('totalBalance', () => {
     ];
     const entries = [entry({ type: 'income', amount: 100_000 }), entry({ accountId: 'efectivo', amount: 5_000 }), entry({ amount: 1, paid: false })];
     expect(totalBalance(accounts, entries)).toBe(115_000);
+  });
+});
+
+describe('signedPesosToMinor / signedPesosFromMinor (saldos, pueden ser negativos)', () => {
+  it('convierte saldos con signo', () => {
+    expect(signedPesosToMinor(-15_000)).toBe(-1_500_000);
+    expect(signedPesosFromMinor(-1_500_000)).toBe(-15_000);
+    expect(signedPesosToMinor(0)).toBe(0);
+  });
+
+  it('rechaza lo que no son pesos enteros', () => {
+    expect(() => signedPesosToMinor(1.5)).toThrow();
+    expect(() => signedPesosFromMinor(-150)).toThrow();
+  });
+});
+
+describe('openingBalanceFor (saldo inicial a partir del saldo actual, decisión 0014)', () => {
+  it('descuenta lo pagado para que el saldo resultante sea el actual', () => {
+    const entries = [entry({ type: 'expense', amount: 15_000 }), entry({ type: 'income', amount: 100_000 })];
+    const opening = openingBalanceFor(500_000, entries, 'nequi');
+    expect(opening).toBe(415_000);
+    expect(accountBalance(opening, entries, 'nequi')).toBe(500_000);
+  });
+
+  it('ignora lo pendiente y las otras cuentas', () => {
+    const entries = [entry({ amount: 9_000, paid: false }), entry({ accountId: 'efectivo', amount: 4_000 })];
+    expect(openingBalanceFor(20_000, entries, 'nequi')).toBe(20_000);
+  });
+
+  it('puede dar un saldo inicial negativo', () => {
+    const entries = [entry({ type: 'income', amount: 300_000 })];
+    expect(openingBalanceFor(100_000, entries, 'nequi')).toBe(-200_000);
   });
 });
