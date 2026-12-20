@@ -1,15 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { SpikeScreen } from '@/spike/SpikeScreen';
 
 export default function HomeScreen() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>LESS</Text>
-      <Text>Keep what matters.</Text>
-    </View>
-  );
+  return <SpikeScreen />;
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  title: { fontSize: 32, fontWeight: '700' },
-});
