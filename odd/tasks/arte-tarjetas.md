@@ -29,19 +29,19 @@ El autor quiere reconocer sus cuentas como en una billetera real, con diseños p
 - TDD: off — fuente: feature de diseño anterior y elección del usuario 2026-12-20 — runner: — (las verificaciones son typecheck, lint, doctor y revisión en el A56)
 - RDD: off — fuente: default
 - Modo de orquestador: organic
-- Autorización de commits locales: pendiente de pedir
+- Autorización de commits locales: sí (2026-12-20, «Sí, commits locales»)
 - Estrategia de entrega: ask-on-risk
 - chain_strategy: —
-- Pronóstico de líneas de autoría: ~600 — Conteo acumulado: 0
+- Pronóstico de líneas de autoría: ~600 — Conteo acumulado: ~656
 - Duración observada de la suite: —
 
 ## Tareas
 
-- [ ] **T1** — Registro de estilos de tarjeta y variantes (Nequi ×3, Bancolombia ×3, Efectivo ×3, genérico)
+- [x] **T1** — Registro de diseños de tarjeta por clave (Nequi ×2, Bancolombia ×2, Nu ×2, Davivienda ×2, Efectivo ×3, genérico)
   - Aceptación: `AccountCard` acepta `art` y dibuja cada variante en los tres tamaños con texto legible.
   - Risk: none
-  - Evidencia:
-  - Commit: pendiente
+  - Evidencia: typecheck y lint limpios; vistas en el A56 en la pantalla less://tarjetas (capturas en `.impeccable/review/tarjetas-*.png`, fuera de git)
+  - Commit: 950222e
   - Revisión: passive
 - [ ] **T2** — Pantalla de muestra y revisión en el A56
   - Aceptación: el autor ve todas las variantes en el teléfono y elige una por cuenta.
@@ -67,8 +67,9 @@ El autor quiere reconocer sus cuentas como en una billetera real, con diseños p
 
 ## Siguiente paso
 
-T1.
+T2: el autor revisa los diseños nuevos en el A56.
 
 ## Log
 
 - 2026-12-20 — Referencias: capturas de las tarjetas reales en Google Wallet (Nequi: berenjena con línea magenta; Bancolombia: amarillo con arcos gruesos de colores), guardadas fuera de git en `.impeccable/reference/tarjetas/`.
+- 2026-12-20 — Primera ronda en el A56: el autor quiere al menos 2 diseños por cuenta. Nequi: Noche magenta se parecía a los arcos de Bancolombia → se cambia por palmas de cera; se queda Teleférico. Bancolombia: Arcos y Noche. Efectivo: diseños inspirados en el país (Cocora, Caño Cristales, arriero) en vez de billete/monedas/fajo. Se agregan Nu y Davivienda. Los arcos en tamaños pequeños tapaban el texto → zona de dibujo reservada.
