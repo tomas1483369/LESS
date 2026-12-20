@@ -1,8 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import {
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,6 +17,7 @@ import { Icon } from '@/design/components/Icon';
 import { PickerSheet } from '@/design/components/PickerSheet';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
+import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { accountInks, fontFamily, radius, space, touchTarget, typeScale } from '@/design/tokens';
 import { monthShort } from '@/domain/dates';
 import { formatCOPDigits } from '@/domain/money';
@@ -83,6 +82,8 @@ export function CaptureForm({ type }: { type: MovementType }) {
   const [note, setNote] = useState('');
   const [sheet, setSheet] = useState<'category' | 'account' | 'date' | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
+  const rootRef = useRef<ComponentRef<typeof View>>(null);
+  const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
 
   const category = typeCategories.find((c) => c.id === categoryId);
   const account = accounts.find((a) => a.id === accountId);
@@ -107,9 +108,19 @@ export function CaptureForm({ type }: { type: MovementType }) {
   };
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
+  const saveButton = (
+    <PrimaryButton
+      label={isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
+      onPress={save}
+      disabled={amount <= 0}
+    />
+  );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
+    <View
+      ref={rootRef}
+      style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}
+    >
       <View style={styles.header}>
         <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
         <Text variant="heading" accessibilityRole="header">
@@ -118,8 +129,8 @@ export function CaptureForm({ type }: { type: MovementType }) {
         <View style={styles.headerSpacer} />
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
           {/* Categoría */}
           <Pressable
             onPress={() => setSheet('category')}
@@ -291,15 +302,23 @@ export function CaptureForm({ type }: { type: MovementType }) {
             />
           </View>
 
-          <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
-            <PrimaryButton
-              label={isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
-              onPress={save}
-              disabled={amount <= 0}
-            />
-          </View>
+          {/* Con el teclado cerrado, Guardar va justo después de la nota. */}
+          {!keyboardOpen ? (
+            <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>{saveButton}</View>
+          ) : null}
         </ScrollView>
-      </KeyboardAvoidingView>
+
+      {/* Con el teclado abierto, Guardar se pega encima del teclado. */}
+      {keyboardOpen ? (
+        <View
+          style={[
+            styles.dock,
+            { backgroundColor: colors.ground, borderTopColor: colors.hairline, marginBottom: keyboardOverlap },
+          ]}
+        >
+          {saveButton}
+        </View>
+      ) : null}
 
       <PickerSheet
         visible={sheet === 'category'}
@@ -419,4 +438,9 @@ const styles = StyleSheet.create({
   },
   noteInput: { minHeight: 56, textAlignVertical: 'top' },
   footer: { paddingTop: space.sm },
+  dock: {
+    paddingHorizontal: space.lg,
+    paddingVertical: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
 });
