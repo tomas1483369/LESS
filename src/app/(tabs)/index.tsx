@@ -138,7 +138,14 @@ export default function HomeScreen() {
         <Snackbar
           key={justAdded.id}
           bottom={space.xl + 60 + space.md}
-          message={`${justAdded.type === 'income' ? 'Ingreso' : 'Gasto'} de ${formatCOP(justAdded.amount)} registrado`}
+          title={justAdded.type === 'income' ? 'Ingreso registrado' : 'Gasto registrado'}
+          message={[
+            formatCOP(justAdded.amount),
+            store.categories.find((c) => c.id === justAdded.categoryId)?.name,
+            justAdded.paid ? null : 'pendiente',
+          ]
+            .filter(Boolean)
+            .join(' · ')}
           actionLabel="Deshacer"
           onAction={() => {
             store.removeMovement(justAdded.id);

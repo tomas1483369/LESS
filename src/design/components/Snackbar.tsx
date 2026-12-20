@@ -1,13 +1,28 @@
-import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown, ReduceMotion } from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  FadeInDown,
+  FadeOutDown,
+  ReduceMotion,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { useTheme } from '../theme';
-import { radius, space } from '../tokens';
+import { motion, radius, space } from '../tokens';
+import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 type SnackbarProps = {
-  message: string;
+  /** Línea principal («Gasto registrado»). */
+  title: string;
+  /** Detalle opcional («$ 15.000 · Comida»). */
+  message?: string;
+  icon?: IconName;
+  /** Color del ícono (por defecto, el del texto). */
+  iconColor?: string;
   actionLabel?: string;
   onAction?: () => void;
   onDismiss: () => void;
@@ -15,45 +30,88 @@ type SnackbarProps = {
   durationMs?: number;
 };
 
-/** Aviso breve con acción opcional («Deshacer»). Se va solo. */
+/**
+ * Aviso breve con acción opcional («Deshacer»). Entra con un resorte suave, muestra con una
+ * línea fina cuánto tiempo queda para la acción y se va solo.
+ */
 export function Snackbar({
+  title,
   message,
+  icon = 'check',
+  iconColor,
   actionLabel,
   onAction,
   onDismiss,
   bottom,
-  durationMs = 5000,
+  durationMs = 3000,
 }: SnackbarProps) {
   const { colors } = useTheme();
+  const remaining = useSharedValue(1);
+  // Con lector de pantalla, más tiempo para escuchar el aviso y llegar a «Deshacer».
+  const [screenReader, setScreenReader] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+  }, []);
+  const visibleMs = screenReader ? Math.max(durationMs, 8000) : durationMs;
 
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(message);
-    const t = setTimeout(onDismiss, durationMs);
+    AccessibilityInfo.announceForAccessibility(message ? `${title}. ${message}` : title);
+    remaining.value = withTiming(0, {
+      duration: visibleMs,
+      easing: Easing.linear,
+      reduceMotion: ReduceMotion.System,
+    });
+    const t = setTimeout(onDismiss, visibleMs);
     return () => clearTimeout(t);
-  }, [message, onDismiss, durationMs]);
+  }, [title, message, onDismiss, visibleMs, remaining]);
+
+  const progress = useAnimatedStyle(() => ({ transform: [{ scaleX: remaining.value }] }));
 
   return (
     <Animated.View
-      entering={FadeInDown.duration(200).reduceMotion(ReduceMotion.System)}
-      exiting={FadeOutDown.duration(150).reduceMotion(ReduceMotion.System)}
+      entering={FadeInDown.springify()
+        .damping(motion.spring.damping)
+        .stiffness(motion.spring.stiffness)
+        .mass(motion.spring.mass)
+        .reduceMotion(ReduceMotion.System)}
+      exiting={FadeOutDown.duration(motion.fast).reduceMotion(ReduceMotion.System)}
       style={[styles.bar, { bottom, backgroundColor: colors.action }]}
       accessibilityLiveRegion="polite"
     >
-      <Text variant="label" color={colors.onAction} style={styles.msg} numberOfLines={2}>
-        {message}
-      </Text>
-      {actionLabel && onAction ? (
-        <Pressable
-          onPress={onAction}
-          accessibilityRole="button"
-          hitSlop={8}
-          style={({ pressed }) => [styles.action, pressed && { opacity: 0.6 }]}
-        >
-          <Text variant="label" weight="bold" color={colors.onAction} style={styles.underline}>
-            {actionLabel}
+      <View style={styles.row}>
+        <View style={[styles.badge, { backgroundColor: 'rgba(255,255,255,0.14)' }]}>
+          <Icon name={icon} size={16} color={iconColor ?? colors.onAction} />
+        </View>
+        <View style={styles.text}>
+          <Text variant="label" weight="bold" color={colors.onAction} numberOfLines={1}>
+            {title}
           </Text>
-        </Pressable>
-      ) : null}
+          {message ? (
+            <Text variant="caption" color={colors.onAction} style={styles.dim} numberOfLines={1} tabular>
+              {message}
+            </Text>
+          ) : null}
+        </View>
+        {actionLabel && onAction ? (
+          <Pressable
+            onPress={onAction}
+            accessibilityRole="button"
+            hitSlop={8}
+            style={({ pressed }) => [
+              styles.action,
+              { borderColor: 'rgba(255,255,255,0.35)' },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text variant="label" weight="bold" color={colors.onAction}>
+              {actionLabel}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <View style={styles.track}>
+        <Animated.View style={[styles.fill, { backgroundColor: colors.onAction }, progress]} />
+      </View>
     </Animated.View>
   );
 }
@@ -63,20 +121,34 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: space.lg,
     right: space.lg,
-    minHeight: 52,
-    borderRadius: radius.lg,
-    paddingLeft: space.lg,
-    paddingRight: space.sm,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOpacity: 0.22,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+  },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
+    gap: space.md,
+    minHeight: 60,
+    paddingLeft: space.md,
+    paddingRight: space.sm,
+    paddingVertical: space.sm,
   },
-  msg: { flex: 1 },
-  action: { minHeight: 44, paddingHorizontal: space.md, justifyContent: 'center' },
-  underline: { textDecorationLine: 'underline' },
+  badge: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  text: { flex: 1, gap: 1 },
+  dim: { opacity: 0.75 },
+  action: {
+    minHeight: 40,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.6 },
+  track: { height: 3, backgroundColor: 'rgba(255,255,255,0.12)' },
+  fill: { height: 3, width: '100%', transformOrigin: 'left', opacity: 0.55 },
 });

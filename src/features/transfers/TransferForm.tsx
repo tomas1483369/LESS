@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
+import { ConfirmSheet } from '@/design/components/ConfirmSheet';
 import { DatePickerSheet } from '@/design/components/DatePickerSheet';
 import { Icon } from '@/design/components/Icon';
 import { PickerSheet } from '@/design/components/PickerSheet';
@@ -53,6 +54,7 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
   const [date, setDate] = useState(() => (transfer ? fromISODate(transfer.date) : today()));
   const [time] = useState(() => transfer?.time ?? nowTime());
   const [note, setNote] = useState(transfer?.note ?? '');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [sheet, setSheet] = useState<'from' | 'to' | 'date' | null>(null);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
@@ -68,22 +70,14 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
     const data = { fromAccountId: fromId, toAccountId: toId, amount, note: note.trim(), date: localISODate(date), time };
     if (transfer) updateTransfer(transfer.id, data);
     else addTransfer(data);
+    Keyboard.dismiss();
     router.back();
   };
 
-  const confirmRemove = () => {
-    if (!transfer) return;
-    Alert.alert('¿Eliminar esta transferencia?', 'Los saldos de las dos cuentas vuelven a como estaban.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => {
-          removeTransfer(transfer.id);
-          router.back();
-        },
-      },
-    ]);
+  const remove = () => {
+    if (transfer) removeTransfer(transfer.id);
+    Keyboard.dismiss();
+    router.back();
   };
 
   const swap = () => {
@@ -138,7 +132,14 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
       style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}
     >
       <View style={styles.header}>
-        <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
+        <IconButton
+          icon="x"
+          label="Cerrar sin guardar"
+          onPress={() => {
+            Keyboard.dismiss();
+            router.back();
+          }}
+        />
         <Text variant="heading" accessibilityRole="header">
           {editing ? 'Editar transferencia' : 'Transferencia'}
         </Text>
@@ -215,7 +216,7 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
             {saveButton}
             {editing ? (
               <View style={styles.remove}>
-                <TextButton label="Eliminar transferencia" onPress={confirmRemove} />
+                <TextButton label="Eliminar transferencia" onPress={() => setConfirmOpen(true)} />
               </View>
             ) : null}
           </View>
@@ -242,6 +243,15 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
         onClose={() => setSheet(null)}
       />
       <DatePickerSheet visible={sheet === 'date'} value={date} onChange={setDate} onClose={() => setSheet(null)} />
+      <ConfirmSheet
+        visible={confirmOpen}
+        title="¿Eliminar esta transferencia?"
+        message="Los saldos de las dos cuentas vuelven a como estaban."
+        confirmLabel="Eliminar transferencia"
+        destructive
+        onConfirm={remove}
+        onClose={() => setConfirmOpen(false)}
+      />
     </View>
   );
 }

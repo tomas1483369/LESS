@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
-  Alert,
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
+import { ConfirmSheet } from '@/design/components/ConfirmSheet';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { DatePickerSheet } from '@/design/components/DatePickerSheet';
 import { Icon } from '@/design/components/Icon';
@@ -90,6 +91,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const [time] = useState(() => movement?.time ?? nowTime());
   const [name, setName] = useState(movement?.name ?? '');
   const [note, setNote] = useState(movement?.note ?? '');
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [sheet, setSheet] = useState<'category' | 'account' | 'date' | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -116,22 +118,14 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
     };
     if (movement) updateMovement(movement.id, data);
     else addMovement(data);
+    Keyboard.dismiss();
     router.back();
   };
 
-  const confirmRemove = () => {
-    if (!movement) return;
-    Alert.alert('¿Eliminar este movimiento?', 'Sale de la lista y deja de contar en los saldos.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => {
-          removeMovement(movement.id);
-          router.back();
-        },
-      },
-    ]);
+  const remove = () => {
+    if (movement) removeMovement(movement.id);
+    Keyboard.dismiss();
+    router.back();
   };
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
@@ -149,7 +143,14 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
       style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}
     >
       <View style={styles.header}>
-        <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
+        <IconButton
+          icon="x"
+          label="Cerrar sin guardar"
+          onPress={() => {
+            Keyboard.dismiss();
+            router.back();
+          }}
+        />
         <Text variant="heading" accessibilityRole="header">
           {editing ? (isExpense ? 'Editar gasto' : 'Editar ingreso') : isExpense ? 'Nuevo gasto' : 'Nuevo ingreso'}
         </Text>
@@ -335,7 +336,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
               {saveButton}
               {editing ? (
                 <View style={styles.remove}>
-                  <TextButton label="Eliminar movimiento" onPress={confirmRemove} />
+                  <TextButton label="Eliminar movimiento" onPress={() => setConfirmOpen(true)} />
                 </View>
               ) : null}
             </View>
@@ -384,6 +385,15 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
         value={date}
         onChange={setDate}
         onClose={() => setSheet(null)}
+      />
+      <ConfirmSheet
+        visible={confirmOpen}
+        title="¿Eliminar este movimiento?"
+        message="Sale de la lista y deja de contar en los saldos."
+        confirmLabel="Eliminar movimiento"
+        destructive
+        onConfirm={remove}
+        onClose={() => setConfirmOpen(false)}
       />
     </View>
   );
