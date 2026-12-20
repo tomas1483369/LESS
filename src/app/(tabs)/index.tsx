@@ -75,7 +75,7 @@ export default function HomeScreen() {
               hitSlop={4}
               style={({ pressed }) => [
                 styles.monthButton,
-                { backgroundColor: colors.surfaceRaised, borderColor: colors.hairline },
+                { backgroundColor: colors.surface, borderColor: colors.hairline },
                 pressed && styles.pressed,
               ]}
             >
@@ -95,7 +95,7 @@ export default function HomeScreen() {
             hitSlop={4}
             style={({ pressed }) => [
               styles.avatar,
-              { backgroundColor: colors.surfaceRaised, borderColor: colors.hairline },
+              { backgroundColor: colors.surface, borderColor: colors.hairline },
               pressed && styles.pressed,
             ]}
           >
