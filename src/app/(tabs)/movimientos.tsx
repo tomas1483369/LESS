@@ -16,14 +16,14 @@ import {
   type YearMonth,
 } from '@/domain/dates';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
-import { useDemoStore, type Movement } from '@/features/demo/store';
+import { useDataStore, type Movement } from '@/features/data/store';
 
 type Item = { kind: 'day'; key: string; date: string } | { kind: 'movement'; key: string; m: Movement };
 
 export default function MovementsScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { movements, accounts, categories } = useDemoStore();
+  const { movements, accounts, categories } = useDataStore();
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
 
   const monthsWithData = new Set(

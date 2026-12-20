@@ -68,9 +68,11 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
   - Risk: none
   - Evidencia (2026-12-20): `src/features/data/` con `types.ts` (misma forma que el demo, más `isFavorite`), `mappers.ts` y `store.tsx`. **RED** con `npx jest src/features`, que falla al no existir `../mappers` (4 pruebas antes del código). **GREEN**: 11/11 pasan. Flujo: clave → `openEncryptedDatabase` → `useMigrations` → `seedIfEmpty` → `useLiveQuery` × 3 (sin borrados, movimientos por fecha+hora desc). Quitar = borrado lógico; Deshacer = `deleted_at = null`. Si la base no abre, se muestra un error y no se ve ningún dato. `localISODate` pasó a `src/domain/dates.ts`. typecheck, `eslint --no-cache` y Jest pasan.
   - Commit: el de T3.
-- [ ] **T4**: conectar las pantallas, quitar los datos de ejemplo y la línea «son de ejemplo» de Más.
+- [x] **T4**: conectar las pantallas, quitar los datos de ejemplo y la línea «son de ejemplo» de Más.
   - Aceptación: typecheck, lint (sin caché) y doctor pasan; no queda ninguna referencia a `features/demo`.
   - Risk: none
+  - Evidencia (2026-12-20): 9 archivos de pantallas cambian solo el import (`useDemoStore` → `useDataStore`), más `_layout` (la pantalla de inicio se oculta cuando hay fuentes **y** datos). Se borró `src/features/demo/store.tsx`; `grep features/demo` no da resultados. Se quitó «son de ejemplo» en Más. typecheck, `eslint --no-cache --max-warnings 0`, Jest 11/11, doctor 20/20 y `expo export --platform android` pasan.
+  - Commit: el de T4.
 - [ ] **T5**: verificar en el A56 (build `17a5c393…` con el logo nuevo): registrar un gasto y un ingreso, Deshacer, el pendiente no suma, los datos persisten al reiniciar, y el ícono nuevo.
   - Aceptación: capturas y evidencia en este documento.
   - Risk: none
@@ -88,7 +90,7 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
 
 ## Siguiente paso
 
-T4: conectar las pantallas y quitar el store de ejemplo.
+T5: con el teléfono conectado, instalar la build `17a5c393…` (logo nuevo), borrar los datos del spike (`pm clear`) y verificar el registro, Deshacer, los pendientes y la persistencia.
 
 ## Log
 

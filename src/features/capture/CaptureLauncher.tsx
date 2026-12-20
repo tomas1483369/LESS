@@ -8,7 +8,7 @@ import { useTheme } from '@/design/theme';
 import { radius } from '@/design/tokens';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { PickerSheet } from '@/design/components/PickerSheet';
-import { useDemoStore } from '@/features/demo/store';
+import { useDataStore } from '@/features/data/store';
 
 type Props = { bottom: number };
 
@@ -23,7 +23,7 @@ const OTHER = '__otra__';
 export function CaptureLauncher({ bottom }: Props) {
   const router = useRouter();
   const { colors } = useTheme();
-  const { categories, movements } = useDemoStore();
+  const { categories, movements } = useDataStore();
   const [listFor, setListFor] = useState<CaptureKind | null>(null);
   const [showAll, setShowAll] = useState(false);
 

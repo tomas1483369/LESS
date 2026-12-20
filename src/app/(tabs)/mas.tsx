@@ -21,7 +21,7 @@ export default function MoreScreen() {
         <View style={[styles.note, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
           <Icon name="shield" size={20} />
           <Text variant="bodyRegular" style={styles.noteText}>
-            Tus datos se guardan solo en este teléfono, cifrados. LESS no usa analítica ni publicidad. Por ahora las cuentas y los movimientos son de ejemplo.
+            Tus datos se guardan solo en este teléfono, cifrados. LESS no usa analítica ni publicidad.
           </Text>
         </View>
 
