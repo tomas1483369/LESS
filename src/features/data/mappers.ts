@@ -1,0 +1,50 @@
+// Conversión entre las filas de la base (amount_minor, ISO 4217) y los modelos de las pantallas (pesos).
+import type { IconName } from '@/design/components/Icon';
+import type { AccountInk, CategoryTone } from '@/design/tokens';
+import type { AccountRow, CategoryRow, MovementRow } from '@/db/schema';
+import { pesosFromMinor, pesosToMinor } from '@/domain/ledger';
+
+import type { Account, Category, Movement, NewMovement } from './types';
+
+export function rowToAccount(r: AccountRow): Account {
+  return { id: r.id, name: r.name, kind: r.kind, ink: r.ink as AccountInk, openingBalance: pesosFromMinor(r.openingBalanceMinor) };
+}
+
+export function rowToCategory(r: CategoryRow): Category {
+  return { id: r.id, name: r.name, icon: r.icon as IconName, tone: r.tone as CategoryTone, type: r.type, isFavorite: r.isFavorite };
+}
+
+export function rowToMovement(r: MovementRow): Movement {
+  return {
+    id: r.id,
+    type: r.type,
+    amount: pesosFromMinor(r.amountMinor),
+    accountId: r.accountId,
+    categoryId: r.categoryId,
+    name: r.name,
+    note: r.note,
+    paid: r.isPaid,
+    date: r.transactionDate,
+    time: r.transactionTime,
+  };
+}
+
+export function movementToRow(m: NewMovement, id: string, now: string): MovementRow {
+  if (m.amount <= 0) throw new RangeError('El monto de un movimiento debe ser mayor que cero');
+  return {
+    id,
+    type: m.type,
+    amountMinor: pesosToMinor(m.amount),
+    currencyCode: 'COP',
+    accountId: m.accountId,
+    categoryId: m.categoryId,
+    name: m.name,
+    note: m.note,
+    isPaid: m.paid,
+    transactionDate: m.date,
+    transactionTime: m.time,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+  };
+}

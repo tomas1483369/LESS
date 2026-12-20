@@ -63,9 +63,11 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
   - Risk: none
   - Evidencia (2026-12-20): `src/db/migrations/0000_initial_model.sql`, con 3 tablas, 3 índices (fecha+hora; cuenta; categoría+fecha+hora, para la lista corta «más usada últimamente»), 2 FK y CHECK de tipo, monto > 0 y nota ≤ 300. `PRAGMA foreign_keys = ON` en cada conexión. `seedIfEmpty` (una sola transacción, solo si no hay categorías) con 3 cuentas en $0 + 6 categorías de ingreso + 16 de gasto. Los íconos se tipan con `IconName`, así que un nombre inválido no compila. typecheck y `eslint --no-cache` pasan. La creación en el dispositivo se verifica en T5.
   - Commit: el de T2.
-- [ ] **T3**: repositorios + `DataStoreProvider` con la misma forma que el store de ejemplo, lecturas con `useLiveQuery` y escrituras con conversión a `amount_minor`; borrado lógico para «Deshacer».
+- [x] **T3**: repositorios + `DataStoreProvider` con la misma forma que el store de ejemplo, lecturas con `useLiveQuery` y escrituras con conversión a `amount_minor`; borrado lógico para «Deshacer».
   - Aceptación: las pantallas compilan cambiando solo el import; las pruebas de los mapeos pasan.
   - Risk: none
+  - Evidencia (2026-12-20): `src/features/data/` con `types.ts` (misma forma que el demo, más `isFavorite`), `mappers.ts` y `store.tsx`. **RED** con `npx jest src/features`, que falla al no existir `../mappers` (4 pruebas antes del código). **GREEN**: 11/11 pasan. Flujo: clave → `openEncryptedDatabase` → `useMigrations` → `seedIfEmpty` → `useLiveQuery` × 3 (sin borrados, movimientos por fecha+hora desc). Quitar = borrado lógico; Deshacer = `deleted_at = null`. Si la base no abre, se muestra un error y no se ve ningún dato. `localISODate` pasó a `src/domain/dates.ts`. typecheck, `eslint --no-cache` y Jest pasan.
+  - Commit: el de T3.
 - [ ] **T4**: conectar las pantallas, quitar los datos de ejemplo y la línea «son de ejemplo» de Más.
   - Aceptación: typecheck, lint (sin caché) y doctor pasan; no queda ninguna referencia a `features/demo`.
   - Risk: none
@@ -86,7 +88,7 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
 
 ## Siguiente paso
 
-T3: los repositorios y el `DataStoreProvider` con la forma del store de ejemplo.
+T4: conectar las pantallas y quitar el store de ejemplo.
 
 ## Log
 
