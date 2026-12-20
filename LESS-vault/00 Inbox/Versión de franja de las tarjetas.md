@@ -1,6 +1,6 @@
 ---
 tipo: idea
-estado: semilla
+estado: hecha
 creado: 2026-12-20
 tags: [diseño, tarjetas, inicio]
 ---
@@ -19,6 +19,10 @@ Reconocer cada cuenta en la pila del Inicio, que es lo que más se ve.
 
 - La cuenta sigue guardando **una sola clave de diseño**; solo cambia el dibujo según el tamaño (`full` → ilustración; `stacked`/`compact` → versión de franja).
 - Se diseña en el navegador a tamaño real de franja y se pasa a `cardArtSvg.ts`.
+
+## Resultado (2026-12-20)
+
+Hecha: cada diseño tiene su versión de franja en `src/design/cardArtStrip.ts` (viewBox 380 × 96). Arriba asoma una pista del diseño bajo la línea del nombre (el zigzag del vueltiao, el cable del teleférico, la curva de los arcos, la copa del sombrero, las vetas de la roca…) para distinguir las cuentas oscuras en la pila minimizada; abajo a la derecha va el motivo en pequeño. Verificado en el A56. El autor puede volver a cambiarlas más adelante.
 
 ## Dudas / riesgos
 

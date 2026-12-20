@@ -50,8 +50,8 @@ export function AccountCard({
       <View
         style={[styles.stacked, { backgroundColor: color }, scheme === 'dark' && styles.darkEdge, style]}
       >
-        <View pointerEvents="none" style={styles.stackedArtZone}>
-          <Art h={STACKED_ART_HEIGHT} size="stacked" ink={ink} />
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Art h={STACKED_CARD_HEIGHT} size="stacked" ink={ink} />
         </View>
         <View style={styles.stackedHead}>
           <Text variant="body" weight="bold" color={fg} numberOfLines={1} style={styles.shrink}>
@@ -131,11 +131,9 @@ export const STACKED_CARD_HEIGHT = 96;
 const COMPACT_CARD_HEIGHT = 104;
 
 /**
- * Zonas del dibujo en los tamaños pequeños: dejan libre la línea de nombre y
- * saldo (la que asoma en la pila) y el texto de abajo.
+ * Zona del dibujo en la tarjeta cuadrada: deja libre el nombre arriba y el saldo abajo.
+ * (La franja de la pila usa su propia versión del diseño, que ya deja libre la línea de texto.)
  */
-const STACKED_TEXT_ROW = 44;
-const STACKED_ART_HEIGHT = STACKED_CARD_HEIGHT - STACKED_TEXT_ROW;
 const COMPACT_ART_TOP = 30;
 const COMPACT_ART_BOTTOM = 34;
 const COMPACT_ART_HEIGHT = COMPACT_CARD_HEIGHT - COMPACT_ART_TOP - COMPACT_ART_BOTTOM;
@@ -165,14 +163,6 @@ const styles = StyleSheet.create({
     paddingTop: space.sm + 2,
     paddingBottom: space.md,
     justifyContent: 'space-between',
-    overflow: 'hidden',
-  },
-  stackedArtZone: {
-    position: 'absolute',
-    top: STACKED_TEXT_ROW,
-    bottom: 0,
-    left: 0,
-    right: 0,
     overflow: 'hidden',
   },
   compactArtZone: {

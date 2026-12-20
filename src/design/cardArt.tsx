@@ -1,10 +1,11 @@
 // Diseños de las tarjetas de cuenta, elegibles por una clave.
-// Los 20 diseños ilustrados viven en `cardArtSvg.ts` (SVG con react-native-svg);
+// Los 20 diseños ilustrados viven en `cardArtSvg.ts` (completos) y `cardArtStrip.ts` (franja);
 // `generico` es el diseño original de LESS: la tinta de la cuenta con guilloche.
 
 import type { ReactNode } from 'react';
 import { SvgXml } from 'react-native-svg';
 
+import { cardArtStrip } from './cardArtStrip';
 import { cardArtSvg } from './cardArtSvg';
 import { Guilloche } from './components/Guilloche';
 import { accountInks, type AccountInk } from './tokens';
@@ -29,17 +30,17 @@ export type CardArt = {
 };
 
 /**
- * En la tarjeta grande el dibujo se ve completo. En los tamaños pequeños se
- * muestra la franja central del dibujo, a lo ancho, bajo la línea de texto.
+ * Dos versiones del mismo diseño: la completa para la tarjeta grande (Billetera)
+ * y la de franja para la pila del Inicio, pensada para 96 dp de alto.
  */
-function svgArt(xml: string) {
-  return function SvgCardArt() {
+function svgArt(full: string, strip: string) {
+  return function SvgCardArt({ size }: ArtProps) {
     return (
       <SvgXml
-        xml={xml}
+        xml={size === 'full' ? full : strip}
         width="100%"
         height="100%"
-        preserveAspectRatio="xMaxYMid slice"
+        preserveAspectRatio={size === 'full' ? 'xMaxYMid slice' : 'xMaxYMax slice'}
       />
     );
   };
@@ -54,7 +55,7 @@ const illustrated = Object.fromEntries(
       background: () => spec.background,
       fg: spec.fg,
       fgMuted: spec.fgMuted,
-      Art: svgArt(spec.xml),
+      Art: svgArt(spec.xml, cardArtStrip[key as keyof typeof cardArtStrip]),
     } satisfies CardArt,
   ]),
 ) as unknown as Record<keyof typeof cardArtSvg, CardArt>;
@@ -74,7 +75,7 @@ export const cardArts = {
           <Guilloche cx={40} cy={-20} rings={8} step={10} color="rgba(255,255,255,0.16)" />
         </>
       ) : (
-        <Guilloche cx={120} cy={h} rings={10} step={6} color="rgba(255,255,255,0.16)" />
+        <Guilloche cx={size === 'stacked' ? 330 : 120} cy={h} rings={10} step={6} color="rgba(255,255,255,0.16)" />
       ),
   } satisfies CardArt,
 };
