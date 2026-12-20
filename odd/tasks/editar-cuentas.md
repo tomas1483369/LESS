@@ -75,5 +75,7 @@ T4: verificar en el A56.
 
 ## Log
 
+- 2026-12-20: el usuario, mirando el A56, pide dos cambios en el Inicio: (1) quitar el encabezado «Movimientos recientes» + «Ver todos» (la pestaña Movimientos ya cumple esa función) para que quepan más movimientos; (2) acercar «Cuentas» al saldo total. Hechos en commits aparte (`style/feat(home)`), fuera del alcance original de esta feature. Además, los 6 colores ahora caben en una fila (44 dp + hitSlop = 48 dp).
+
 - 2026-12-20: el usuario elige «Editar cuentas y saldo inicial» como siguiente feature.
 - 2026-12-20: se edita el **saldo actual** y no el «saldo inicial», porque es el número que el usuario ve en su banco → [[0014 Editar el saldo como saldo actual]].
