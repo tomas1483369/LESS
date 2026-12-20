@@ -20,7 +20,10 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 
 ## Proyecto
 
+- [[Descubrimiento inicial]] ← empezar aquí
 - [[Vision]]
+- [[Identidad visual]]
+- [[Stack]]
 
 ## Ideas
 
@@ -29,6 +32,10 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0001 Usar Obsidian y ODD]]
 - [[0002 Modelo de ramas con develop]]
 - [[0003 Obsidian como segundo cerebro]]
+- [[0004 Paleta inicial neutra]]
+- [[0005 Alcance de la versión 1]]
+- [[0006 Datos locales primero]]
+- [[0007 Stack tecnológico]]
 
 ## Relación con el código
 
