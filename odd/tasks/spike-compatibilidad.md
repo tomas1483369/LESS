@@ -50,16 +50,16 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
   - Hecho (2026-12-20): sesión de EAS iniciada (cuenta `tmontoya`); proyecto vinculado (ID `431401c2-5c1b-4ca9-b3b8-4566279e1566`, owner `tmontoyas-team`); `expo-dev-client` instalado; `eas.json` con los perfiles development, preview y production; identificador `com.tmontoya.less` (Android e iOS). Primera build de desarrollo lanzada: `424adb76-02e5-4cba-9ad7-b6f314f84ce8` (https://expo.dev/accounts/tmontoyas-team/projects/less/builds/424adb76-02e5-4cba-9ad7-b6f314f84ce8). EAS genera y guarda el keystore.
   - Evidencia (2026-12-20): la build `424adb76` terminó `FINISHED` (APK de desarrollo de 254 MB); `adb install -r` → `Success` en el SM-A566E; `adb reverse tcp:8081` + `npx expo start --dev-client --localhost`; la app se abrió con el deep link `less://expo-development-client/?url=http://localhost:8081`; Metro: «Android Bundled 3913ms (1288 modules)». Una captura del A56 muestra «LESS / Keep what matters.».
   - Commit: `4e03b13` (configuración); evidencia en este documento.
-- [ ] **T3**: expo-sqlite con SQLCipher + Drizzle + una migración, con la clave en SecureStore.
+- [x] **T3**: expo-sqlite con SQLCipher + Drizzle + una migración, con la clave en SecureStore.
   - Aceptación: en el A56, `PRAGMA cipher_version` devuelve una versión (no vacío); la migración se aplica; se escribe y se lee una fila; el archivo de la base de datos no se puede leer como SQLite plano.
   - Risk: none (de prueba; el esquema definitivo irá en su propia feature)
-  - Evidencia:
-  - Commit: pendiente
-- [ ] **T4**: MMKV con la Nueva Arquitectura.
+  - Evidencia (2026-12-20, build `03dc4a99`): la pantalla del spike en el A56 muestra `cipher_version` = **4.17.0 community**, migraciones «aplicadas» y filas = 1. Con `adb exec-out run-as com.tmontoya.less head -c 16 files/SQLite/less.db`, la cabecera son bytes aleatorios (`+ 357 324 ~ …`), no «SQLite format 3»; `grep "Movimiento de prueba"` sobre el archivo da 0 coincidencias. Tras `am force-stop` y reabrir, filas = 1: la clave de SecureStore se reutiliza y la base vuelve a abrir.
+  - Commit: `899b23d` (código) y el commit de evidencia de este documento.
+- [x] **T4**: MMKV con la Nueva Arquitectura.
   - Aceptación: una preferencia se conserva al reiniciar la app en el A56.
   - Risk: none
-  - Evidencia:
-  - Commit: pendiente
+  - Evidencia (2026-12-20): el contador `spike.launches` de MMKV muestra 1 en la primera apertura y **2** tras `am force-stop` y reabrir.
+  - Commit: `899b23d`.
 - [ ] **T5**: medir FlatList con unos 5 000 movimientos leídos de la base cifrada con `useLiveQuery`.
   - Aceptación: un scroll fluido medido en el A56 (monitor de rendimiento o captura de FPS); queda anotado si hace falta FlashList.
   - Risk: none
@@ -83,13 +83,15 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
 - 2026-12-19: se crea el documento y la rama.
 - 2026-12-20: T1 hecha. T2 a medias: la build de desarrollo quedó corriendo en EAS; el usuario apagó el PC por la noche.
 - 2026-12-20: T2 hecha. LESS abre en el A56 conectado a Metro.
-- 2026-12-20: código de T3 y T4 en el commit `899b23d`. Build de desarrollo nueva `03dc4a99-9b66-4d73-a7f0-b53012bc69a8` (con SQLCipher y MMKV) en curso; falta verificar en el A56.
+- 2026-12-20: T3 y T4 hechas y verificadas en el A56. Código de T3 y T4 en el commit `899b23d`. Build de desarrollo nueva `03dc4a99-9b66-4d73-a7f0-b53012bc69a8` (con SQLCipher y MMKV) en curso; falta verificar en el A56.
 
 ## Siguiente paso
 
-Cuando termine la build `03dc4a99…`: instalarla en el A56, abrir la pantalla del spike y verificar cipher_version, migraciones, filas y el contador de MMKV (reabriendo la app); luego revisar con `adb run-as` que el archivo `less.db` no empiece por «SQLite format 3».
+T5: sembrar unos 5 000 movimientos en la base cifrada y medir el scroll de FlatList con `useLiveQuery` en el A56. Es solo JS, no requiere build nueva.
 
 ## Log
+
+- 2026-12-20, T3: Metro fallaba con «Cannot find module 'babel-preset-expo'» al tener `babel.config.js` propio: el preset venía anidado dentro de `expo`. Se agregó `babel-preset-expo` (~58.0.0) como devDependency.
 
 - 2026-12-20, T3: **Drizzle 0.45.4 / drizzle-kit 0.31.11 (estables)**, no la 1.0.0-rc.6 que usa la documentación de Drizzle: para una app financiera se prefiere la línea estable; se revisa cuando la 1.0 salga estable. Clave: 32 bytes con `expo-crypto.getRandomBytes` en hex (raw key `PRAGMA key = "x'…'"`), guardada en SecureStore (`less.db.key.v1`). `openEncryptedDatabase` **lanza un error si `PRAGMA cipher_version` viene vacío** (la doc de Expo avisa que sin SQLCipher el `PRAGMA key` se ignora en silencio). Migraciones en `src/db/migrations` (babel inline-import + Metro `sql`). npm 11 bloquea los postinstall de esbuild (de drizzle-kit); `drizzle-kit generate` funcionó igual, así que no se aprobaron.
 - 2026-12-20, T3 y T4: los módulos nativos de T3 y T4 van **en una sola build** para no compilar dos veces. MMKV 4 (`createMMKV`, Nitro Modules) solo para UI.

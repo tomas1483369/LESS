@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "babel-preset-expo": "~58.0.0",
     "drizzle-kit": "0.31.11",
     "drizzle-orm": "0.45.4",
     "eslint-config-expo": "~58.0.4",
