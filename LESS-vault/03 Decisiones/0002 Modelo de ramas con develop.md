@@ -44,6 +44,6 @@ develop ──●────●──────●──────●──
 
 ## Pendiente
 
-- Estrategia de integración: merge, squash o rebase.
+- ~~Estrategia de integración~~ → [[0008 Integrar ramas con merge commit]].
 - Protección de ramas en GitHub.
 - Versionado y etiquetas.

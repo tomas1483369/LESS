@@ -45,7 +45,7 @@ Decisión del usuario (ver `LESS-vault/03 Decisiones/0002 Modelo de ramas con de
 - Antes del primer commit de una tarea, si la rama actual es `main` o `develop`, crear la rama correspondiente desde `develop` (o desde `main` si es `hotfix`).
 - Estrategias de entrega con `develop`: `feature-branch-chain` → slices `feat/<feature>-N` hacia `feat/<feature>`, luego `feat/<feature>` → `develop`. `stacked-to-main` → slices en orden sobre `develop` (el token no cambia; el destino verificado es `develop`). `single-pr` → `feat/<feature>` → `develop`.
 - `develop` → `main` ocurre solo cuando el usuario pide publicar una versión.
-- Pendiente de decidir (preguntar cuando haga falta, no asumir): merge, squash o rebase; protección de ramas en GitHub; versionado/etiquetas.
+- Integración: **`git merge --no-ff`** (decisión 0008), sin squash ni rebase, para conservar los hashes que cita el documento de feature. Pendiente de decidir: protección de ramas en GitHub; versionado/etiquetas.
 
 ## El protocolo (pasos 1-7)
 
