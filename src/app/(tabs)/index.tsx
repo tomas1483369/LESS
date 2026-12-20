@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,6 +8,7 @@ import { AccountCard } from '@/design/components/AccountCard';
 import { BalanceHero } from '@/design/components/BalanceHero';
 import { IconButton, TextButton } from '@/design/components/Buttons';
 import { CaptureMenu } from '@/design/components/CaptureMenu';
+import { Icon } from '@/design/components/Icon';
 import { Snackbar } from '@/design/components/Snackbar';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -44,14 +45,22 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.top}>
-          <Text variant="label" tone="muted">
+          <Text variant="label" tone="muted" style={styles.date}>
             {longDate()}
           </Text>
-          <View style={[styles.demoTag, { borderColor: colors.hairline }]}>
-            <Text variant="caption" tone="muted">
-              Datos de ejemplo
-            </Text>
-          </View>
+          <Pressable
+            onPress={() => router.navigate('/mas')}
+            accessibilityRole="button"
+            accessibilityLabel="Tu perfil y ajustes"
+            hitSlop={4}
+            style={({ pressed }) => [
+              styles.avatar,
+              { backgroundColor: colors.surfaceRaised, borderColor: colors.hairline },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Icon name="user" size={20} color={colors.inkMuted} />
+          </Pressable>
         </View>
 
         <BalanceHero
@@ -59,6 +68,7 @@ export default function HomeScreen() {
           accountCount={store.accounts.length}
           monthIncome={monthIncome}
           monthExpense={monthExpense}
+          note="Datos de ejemplo"
         />
 
         <View style={styles.sectionHead}>
@@ -78,7 +88,7 @@ export default function HomeScreen() {
 
         {stacked ? (
           <Animated.View key="stack" entering={fade}>
-            <AccountStack accounts={store.accounts} balanceOf={store.balanceOf} />
+            <AccountStack accounts={store.accounts} balanceOf={store.balanceOf} size="compact" />
           </Animated.View>
         ) : (
           <Animated.View key="row" entering={fade} style={styles.accountRow}>
@@ -139,12 +149,16 @@ const styles = StyleSheet.create({
     marginBottom: space.md,
     minHeight: 32,
   },
-  demoTag: {
-    borderWidth: StyleSheet.hairlineWidth,
+  avatar: {
+    width: 40,
+    height: 40,
     borderRadius: radius.pill,
-    paddingHorizontal: space.sm + 2,
-    paddingVertical: space.xxs,
+    borderWidth: StyleSheet.hairlineWidth,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  pressed: { opacity: 0.6 },
+  date: { flex: 1 },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',

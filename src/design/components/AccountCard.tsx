@@ -12,8 +12,12 @@ type AccountCardProps = {
   kind: string;
   balance: number;
   ink: AccountInk;
-  /** `compact`: tarjeta pequeña de la fila. `full`: tarjeta de billetera de la pila. */
-  size?: 'compact' | 'full';
+  /**
+   * `compact`: tarjeta cuadrada de la fila del Inicio.
+   * `stacked`: tarjeta baja de la pila del Inicio; nombre y saldo en la línea que asoma.
+   * `full`: tarjeta grande de la Billetera.
+   */
+  size?: 'compact' | 'stacked' | 'full';
   style?: ViewStyle;
 };
 
@@ -23,6 +27,27 @@ export function AccountCard({ name, kind, balance, ink, size = 'compact', style 
   const color = accountInks[ink];
   const full = size === 'full';
   const rings = 'rgba(255,255,255,0.16)';
+
+  if (size === 'stacked') {
+    return (
+      <View
+        style={[styles.stacked, { backgroundColor: color }, scheme === 'dark' && styles.darkEdge, style]}
+      >
+        <Guilloche cx={320} cy={110} rings={14} step={8} color={rings} />
+        <View style={styles.stackedHead}>
+          <Text variant="body" weight="bold" tone="onInk" numberOfLines={1} style={styles.shrink}>
+            {name}
+          </Text>
+          <Text variant="body" weight="extrabold" tone="onInk" tabular numberOfLines={1}>
+            {formatCOP(balance)}
+          </Text>
+        </View>
+        <Text variant="caption" tone="onInk" style={styles.dim} numberOfLines={1}>
+          {kind}
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <View
@@ -80,8 +105,9 @@ export function AccountCard({ name, kind, balance, ink, size = 'compact', style 
   );
 }
 
-/** Alto de la tarjeta completa; la pila lo usa para calcular los asomos. */
+/** Altos de las tarjetas de pila; la pila los usa para calcular los asomos. */
 export const FULL_CARD_HEIGHT = 196;
+export const STACKED_CARD_HEIGHT = 96;
 
 const styles = StyleSheet.create({
   compact: {
@@ -101,6 +127,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     overflow: 'hidden',
   },
+  stacked: {
+    height: STACKED_CARD_HEIGHT,
+    borderRadius: radius.lg,
+    paddingHorizontal: space.lg,
+    paddingTop: space.sm + 2,
+    paddingBottom: space.md,
+    justifyContent: 'space-between',
+    overflow: 'hidden',
+  },
+  stackedHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  shrink: { flex: 1 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm },
   dim: { opacity: 0.82 },
   darkEdge: { borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },

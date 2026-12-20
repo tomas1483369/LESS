@@ -12,10 +12,12 @@ type BalanceHeroProps = {
   accountCount: number;
   monthIncome: number;
   monthExpense: number;
+  /** Aclaración breve junto al número de cuentas (p. ej. «Datos de ejemplo»). */
+  note?: string;
 };
 
 /** Campo del saldo total: la cifra se lee como el numeral de un billete. */
-export function BalanceHero({ total, accountCount, monthIncome, monthExpense }: BalanceHeroProps) {
+export function BalanceHero({ total, accountCount, monthIncome, monthExpense, note }: BalanceHeroProps) {
   const { colors } = useTheme();
   const negative = total < 0;
 
@@ -44,7 +46,7 @@ export function BalanceHero({ total, accountCount, monthIncome, monthExpense }: 
         </Text>
       </View>
       <Text variant="label" tone="muted">
-        Disponible en {accountCount} cuentas
+        Disponible en {accountCount} cuentas{note ? ` · ${note}` : ''}
       </Text>
 
       <View style={[styles.split, { borderTopColor: colors.hairline }]}>
