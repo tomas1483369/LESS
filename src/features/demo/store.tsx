@@ -56,12 +56,11 @@ export const categories: Category[] = [
   { id: 'hogar', name: 'Hogar', icon: 'home', tone: 'arena', type: 'expense' },
   { id: 'salud', name: 'Salud', icon: 'heart', tone: 'rosa', type: 'expense' },
   { id: 'ocio', name: 'Ocio', icon: 'film', tone: 'menta', type: 'expense' },
+  { id: 'ropa', name: 'Ropa', icon: 'shopping-bag', tone: 'rosa', type: 'expense' },
+  { id: 'servicios', name: 'Servicios', icon: 'zap', tone: 'pizarra', type: 'expense' },
   { id: 'salario', name: 'Salario', icon: 'briefcase', tone: 'hoja', type: 'income' },
   { id: 'otros-ingresos', name: 'Otros ingresos', icon: 'plus-circle', tone: 'pizarra', type: 'income' },
 ];
-
-/** Categorías que salen como atajo en el botón «+». */
-export const defaultFavoriteCategoryIds = ['comida', 'transporte', 'mercado'];
 
 export function localISODate(d: Date = new Date()): string {
   const y = d.getFullYear();
@@ -103,7 +102,6 @@ type NewMovement = Omit<Movement, 'id'>;
 type DemoStore = {
   accounts: Account[];
   categories: Category[];
-  favoriteCategoryIds: string[];
   movements: Movement[];
   balanceOf: (accountId: string) => number;
   total: number;
@@ -152,7 +150,6 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
     return {
       accounts,
       categories,
-      favoriteCategoryIds: defaultFavoriteCategoryIds,
       movements,
       balanceOf,
       total,

@@ -1,22 +1,31 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
-import { CaptureMenu, type CaptureKind, type FavoriteShortcut } from '@/design/components/CaptureMenu';
+import { CaptureMenu, type CaptureKind } from '@/design/components/CaptureMenu';
+import { Icon } from '@/design/components/Icon';
+import { useTheme } from '@/design/theme';
+import { radius } from '@/design/tokens';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { PickerSheet } from '@/design/components/PickerSheet';
-import { isInYearMonth, currentYearMonth } from '@/domain/dates';
 import { useDemoStore } from '@/features/demo/store';
 
 type Props = { bottom: number };
 
+/** Filas de la lista corta: las 5 categorías más usadas últimamente. */
+const SHORT_LIST = 5;
+const OTHER = '__otra__';
+
 /**
- * Entrada al registro: el «+» con sus atajos. Gasto o Ingreso abren la lista de
- * categorías; una favorita abre el formulario directo con esa categoría.
+ * Entrada al registro: el «+» abre Gasto o Ingreso; cada uno muestra las 5
+ * categorías más usadas últimamente y «Otra categoría» para ver todas.
  */
 export function CaptureLauncher({ bottom }: Props) {
   const router = useRouter();
-  const { categories, movements, favoriteCategoryIds } = useDemoStore();
+  const { colors } = useTheme();
+  const { categories, movements } = useDemoStore();
   const [listFor, setListFor] = useState<CaptureKind | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const open = (kind: CaptureKind, categoryId: string) =>
     router.push({
@@ -24,44 +33,67 @@ export function CaptureLauncher({ bottom }: Props) {
       params: { categoria: categoryId },
     });
 
-  const favorites: FavoriteShortcut[] = favoriteCategoryIds
-    .map((id) => categories.find((c) => c.id === id))
-    .filter((c) => c !== undefined)
-    .map((c) => ({ id: c.id, label: c.name, icon: c.icon, tone: c.tone }));
-
-  // Las más usadas este mes van primero.
-  const month = currentYearMonth();
-  const uses = (id: string) =>
-    movements.filter((m) => m.categoryId === id && isInYearMonth(m.date, month)).length;
-  const listed = categories
+  // «Últimamente»: el uso más reciente manda; empates por cantidad de usos.
+  const lastUsed = (id: string) =>
+    movements
+      .filter((m) => m.categoryId === id)
+      .reduce((latest, m) => (`${m.date} ${m.time}` > latest ? `${m.date} ${m.time}` : latest), '');
+  const uses = (id: string) => movements.filter((m) => m.categoryId === id).length;
+  const ofType = categories
     .filter((c) => c.type === listFor)
-    .sort((a, b) => uses(b.id) - uses(a.id));
+    .sort((a, b) => lastUsed(b.id).localeCompare(lastUsed(a.id)) || uses(b.id) - uses(a.id));
+  const shown = showAll ? ofType : ofType.slice(0, SHORT_LIST);
+  const hasMore = !showAll && ofType.length > SHORT_LIST;
+
+  const close = () => {
+    setListFor(null);
+    setShowAll(false);
+  };
 
   return (
     <>
-      <CaptureMenu
-        bottom={bottom}
-        favorites={favorites}
-        onSelect={setListFor}
-        onFavorite={(id) => {
-          const c = categories.find((x) => x.id === id);
-          if (c) open(c.type, c.id);
-        }}
-      />
+      <CaptureMenu bottom={bottom} onSelect={setListFor} />
       <PickerSheet
         visible={listFor !== null}
         title={listFor === 'income' ? 'Nuevo ingreso' : 'Nuevo gasto'}
-        items={listed.map((c) => {
-          const n = uses(c.id);
-          return {
+        keepOpenFor={OTHER}
+        items={[
+          ...shown.map((c) => ({
             id: c.id,
             label: c.name,
-            detail: n > 0 ? `${n} este mes` : undefined,
             leading: <CategoryBadge icon={c.icon} tone={c.tone} />,
-          };
-        })}
-        onSelect={(id) => listFor && open(listFor, id)}
-        onClose={() => setListFor(null)}
+          })),
+          ...(hasMore
+            ? [
+                {
+                  id: OTHER,
+                  label: 'Otra categoría',
+                  detail: 'Ver todas',
+                  leading: (
+                    <View
+                      style={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: radius.pill,
+                        borderWidth: 1,
+                        borderStyle: 'dashed',
+                        borderColor: colors.inkMuted,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                      }}
+                    >
+                      <Icon name="grid" size={18} color={colors.inkMuted} />
+                    </View>
+                  ),
+                },
+              ]
+            : []),
+        ]}
+        onSelect={(id) => {
+          if (id === OTHER) return setShowAll(true);
+          if (listFor) open(listFor, id);
+        }}
+        onClose={close}
       />
     </>
   );

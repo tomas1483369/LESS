@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BalanceHero } from '@/design/components/BalanceHero';
 import { TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
-import { MonthPicker } from '@/design/components/MonthPicker';
+import { MonthSelector } from '@/design/components/MonthSelector';
 import { Snackbar } from '@/design/components/Snackbar';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -16,7 +16,6 @@ import {
   isInYearMonth,
   monthLong,
   sameYearMonth,
-  yearMonthLabel,
   yearMonthOf,
   type YearMonth,
 } from '@/domain/dates';
@@ -35,7 +34,6 @@ export default function HomeScreen() {
   const store = useDemoStore();
 
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const isCurrent = sameYearMonth(month, currentYearMonth());
 
   // Al registrar un movimiento se vuelve al mes actual, donde aparece.
@@ -68,27 +66,11 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.top}>
-          <View style={styles.monthRow}>
-            <Pressable
-              onPress={() => setPickerOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel={`Mes: ${monthLong(month.month)} de ${month.year}. Cambiar mes`}
-              hitSlop={4}
-              style={({ pressed }) => [
-                styles.monthButton,
-                { backgroundColor: colors.surface, borderColor: colors.hairline },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text variant="body" weight="bold">
-                {yearMonthLabel(month)}
-              </Text>
-              <Icon name="chevron-down" size={18} />
-            </Pressable>
-            {!isCurrent ? (
-              <TextButton label="Volver a hoy" onPress={() => setMonth(currentYearMonth())} />
-            ) : null}
-          </View>
+          <MonthSelector
+            value={month}
+            onChange={setMonth}
+            hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
+          />
           <Pressable
             onPress={() => router.navigate('/mas')}
             accessibilityRole="button"
@@ -137,14 +119,6 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      <MonthPicker
-        visible={pickerOpen}
-        value={month}
-        hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
-        onChange={setMonth}
-        onClose={() => setPickerOpen(false)}
-      />
-
       <CaptureLauncher bottom={space.xl} />
 
       {justAdded ? (
@@ -184,17 +158,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.6 },
-  monthRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md },
-  monthButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.xs,
-    minHeight: 40,
-    paddingLeft: space.md + 2,
-    paddingRight: space.sm + 2,
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
   empty: { alignItems: 'center', gap: space.xs, paddingVertical: space.xxl },
   sectionHead: {
     flexDirection: 'row',

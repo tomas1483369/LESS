@@ -68,15 +68,11 @@ export function MovementRow({
         >
           {formatCOP(signed, 'always')}
         </Text>
-        {paid ? (
-          <Icon name="check-circle" size={16} color={colors.income} />
-        ) : (
-          <View style={[styles.pending, { borderColor: colors.inkMuted }]}>
-            <Text variant="caption" tone="muted">
-              Pendiente
-            </Text>
-          </View>
-        )}
+        <Icon
+          name={paid ? 'check-circle' : 'clock'}
+          size={16}
+          color={paid ? colors.income : colors.inkMuted}
+        />
       </View>
     </View>
   );
@@ -101,11 +97,5 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: 2 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   amount: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
-  pending: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.pill,
-    paddingHorizontal: space.sm,
-    paddingVertical: 1,
-  },
   inkDot: { width: 7, height: 7, borderRadius: 2 },
 });

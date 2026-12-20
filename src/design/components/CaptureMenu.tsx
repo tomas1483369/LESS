@@ -12,20 +12,14 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useTheme } from '../theme';
-import { motion, radius, space, type CategoryTone } from '../tokens';
-import { CategoryBadge } from './CategoryBadge';
+import { motion, radius, space } from '../tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
 export type CaptureKind = 'expense' | 'income';
 
-export type FavoriteShortcut = { id: string; label: string; icon: IconName; tone: CategoryTone };
-
 type Props = {
   onSelect: (kind: CaptureKind) => void;
-  /** Categorías favoritas: un toque y el formulario abre con esa categoría. */
-  favorites?: FavoriteShortcut[];
-  onFavorite?: (categoryId: string) => void;
   /** Distancia del botón al borde inferior de la pantalla. */
   bottom: number;
 };
@@ -33,10 +27,10 @@ type Props = {
 const FAB = 60;
 
 /**
- * Botón «+» con atajos: Gasto (el más cercano al pulgar), Ingreso y, encima,
- * las categorías favoritas. Tocar fuera, el «×» o Atrás lo cierra.
+ * Botón «+» con dos atajos: Gasto (el más cercano al pulgar, el más frecuente)
+ * e Ingreso. Tocar fuera, el «×» o Atrás lo cierra.
  */
-export function CaptureMenu({ onSelect, favorites = [], onFavorite, bottom }: Props) {
+export function CaptureMenu({ onSelect, bottom }: Props) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const turn = useSharedValue(0);
@@ -61,10 +55,6 @@ export function CaptureMenu({ onSelect, favorites = [], onFavorite, bottom }: Pr
     onSelect(kind);
   };
 
-  const chooseFavorite = (id: string) => {
-    setOpen(false);
-    onFavorite?.(id);
-  };
 
   const shortcuts: { kind: CaptureKind; label: string; icon: IconName; color: string }[] = [
     { kind: 'income', label: 'Ingreso', icon: 'arrow-down-left', color: colors.income },
@@ -90,31 +80,6 @@ export function CaptureMenu({ onSelect, favorites = [], onFavorite, bottom }: Pr
 
       {open ? (
         <View pointerEvents="box-none" style={[styles.list, { bottom: bottom + FAB + space.lg }]}>
-          {favorites.map((f, i) => (
-            <Animated.View
-              key={f.id}
-              entering={FadeInDown.duration(motion.base)
-                .delay((favorites.length + shortcuts.length - 1 - i) * 30)
-                .reduceMotion(ReduceMotion.System)}
-              exiting={FadeOutDown.duration(motion.fast).reduceMotion(ReduceMotion.System)}
-            >
-              <Pressable
-                onPress={() => chooseFavorite(f.id)}
-                accessibilityRole="button"
-                accessibilityLabel={`Registrar gasto de ${f.label}`}
-                android_ripple={{ color: colors.hairline }}
-                style={({ pressed }) => [
-                  styles.favorite,
-                  { backgroundColor: colors.surface, borderColor: colors.hairline },
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text variant="label">{f.label}</Text>
-                <CategoryBadge icon={f.icon} tone={f.tone} size={32} />
-              </Pressable>
-            </Animated.View>
-          ))}
-          {favorites.length > 0 ? <View style={styles.gap} /> : null}
           {shortcuts.map((s, i) => (
             <Animated.View
               key={s.kind}
@@ -185,18 +150,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 4,
   },
-  favorite: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm + 2,
-    minHeight: 44,
-    paddingLeft: space.lg,
-    paddingRight: space.xs + 2,
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-  },
-  gap: { height: space.xs },
   badge: {
     width: 40,
     height: 40,

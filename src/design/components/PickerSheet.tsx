@@ -22,10 +22,12 @@ type Props = {
   selectedId?: string;
   onSelect: (id: string) => void;
   onClose: () => void;
+  /** Una opción que no cierra la hoja al tocarla (p. ej. «Otra categoría»). */
+  keepOpenFor?: string;
 };
 
 /** Hoja inferior con una lista de opciones grandes; una fila por opción. */
-export function PickerSheet({ visible, title, items, selectedId, onSelect, onClose }: Props) {
+export function PickerSheet({ visible, title, items, selectedId, onSelect, onClose, keepOpenFor }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -58,7 +60,7 @@ export function PickerSheet({ visible, title, items, selectedId, onSelect, onClo
                   key={item.id}
                   onPress={() => {
                     onSelect(item.id);
-                    onClose();
+                    if (item.id !== keepOpenFor) onClose();
                   }}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
