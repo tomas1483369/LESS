@@ -1,11 +1,13 @@
 ---
 tipo: idea
-estado: semilla
+estado: descartada
 creado: 2026-12-20
 tags: [importar, budge, migración]
 ---
 
 # Importar historial de Budge
+
+> **Descartada (2026-12-20):** el autor prefiere empezar de cero en LESS y tener una versión sólida para arrancar 2027.
 
 ## La idea
 

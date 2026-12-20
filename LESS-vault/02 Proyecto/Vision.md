@@ -46,6 +46,8 @@ actualizado: 2026-12-19
 
 ## Alcance de la versión 1
 
+- ✅ **Meta: una versión sólida para empezar a usar LESS el 1 de enero de 2027**, desde cero (sin importar el historial de Budge) (2026-12-20).
+
 - ✅ Una parte de la UI y las funcionalidades más básicas. El producto crecerá por iteraciones ([[0005 Alcance de la versión 1]]).
   - **Entra:** billetera con cuentas, registro manual de gastos e ingresos, categorías y dashboard básico.
   - **Después:** presupuestos, objetivos de ahorro, analítica y Pausa.
