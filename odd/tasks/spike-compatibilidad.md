@@ -103,6 +103,8 @@ Feature cerrada. Siguiente: el design system con Impeccable (chat nuevo), sobre 
 
 ## Log
 
+- 2026-12-20, cierre: al integrar, `expo lint` sin caché marcó `import/namespace` (el `import * as schema` sobre un schema vacío); el lint anterior había pasado por la caché. Se quita el schema de `drizzle()` hasta que existan las tablas reales. **Correr `npx eslint --no-cache .` antes de integrar.**
+
 - 2026-12-20, T3: Metro fallaba con «Cannot find module 'babel-preset-expo'» al tener `babel.config.js` propio: el preset venía anidado dentro de `expo`. Se agregó `babel-preset-expo` (~58.0.0) como devDependency.
 
 - 2026-12-20, T3: **Drizzle 0.45.4 / drizzle-kit 0.31.11 (estables)**, no la 1.0.0-rc.6 que usa la documentación de Drizzle: para una app financiera se prefiere la línea estable; se revisa cuando la 1.0 salga estable. Clave: 32 bytes con `expo-crypto.getRandomBytes` en hex (raw key `PRAGMA key = "x'…'"`), guardada en SecureStore (`less.db.key.v1`). `openEncryptedDatabase` **lanza un error si `PRAGMA cipher_version` viene vacío** (la doc de Expo avisa que sin SQLCipher el `PRAGMA key` se ignora en silencio). Migraciones en `src/db/migrations` (babel inline-import + Metro `sql`). npm 11 bloquea los postinstall de esbuild (de drizzle-kit); `drizzle-kit generate` funcionó igual, así que no se aprobaron.
