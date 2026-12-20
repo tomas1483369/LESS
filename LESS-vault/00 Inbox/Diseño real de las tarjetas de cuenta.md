@@ -1,6 +1,6 @@
 ---
 tipo: idea
-estado: semilla
+estado: decidida
 creado: 2026-12-20
 tags: [cuentas, diseño, tarjetas]
 ---
@@ -35,5 +35,7 @@ Referencias oficiales:
 - El texto encima tiene que leerse bien sobre cualquier imagen (contraste).
 
 ## Relacionado
+
+- Decisión: [[0015 Diseños de tarjeta de cuenta]]
 
 - [[0009 Dirección visual Billete colombiano]] · [[0014 Editar el saldo como saldo actual]]
