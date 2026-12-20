@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
@@ -43,21 +43,27 @@ export function Snackbar({
   onAction,
   onDismiss,
   bottom,
-  durationMs = 5000,
+  durationMs = 3000,
 }: SnackbarProps) {
   const { colors } = useTheme();
   const remaining = useSharedValue(1);
+  // Con lector de pantalla, más tiempo para escuchar el aviso y llegar a «Deshacer».
+  const [screenReader, setScreenReader] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isScreenReaderEnabled().then(setScreenReader);
+  }, []);
+  const visibleMs = screenReader ? Math.max(durationMs, 8000) : durationMs;
 
   useEffect(() => {
     AccessibilityInfo.announceForAccessibility(message ? `${title}. ${message}` : title);
     remaining.value = withTiming(0, {
-      duration: durationMs,
+      duration: visibleMs,
       easing: Easing.linear,
       reduceMotion: ReduceMotion.System,
     });
-    const t = setTimeout(onDismiss, durationMs);
+    const t = setTimeout(onDismiss, visibleMs);
     return () => clearTimeout(t);
-  }, [title, message, onDismiss, durationMs, remaining]);
+  }, [title, message, onDismiss, visibleMs, remaining]);
 
   const progress = useAnimatedStyle(() => ({ transform: [{ scaleX: remaining.value }] }));
 
