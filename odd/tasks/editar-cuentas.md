@@ -54,9 +54,11 @@ Sin saldos reales, el dashboard y la billetera no sirven para decidir. Es lo que
   - Risk: none
   - Evidencia (2026-12-20): `AccountInput` en types. En el store: `addAccount` (saldo inicial = saldo actual, `sort_order` al final), `updateAccount` (`openingBalanceFor`), `movementCountOf` y `archiveAccount` (false si tiene movimientos; borrado lógico). El mapper lee el saldo inicial con signo: RED observado («amount_minor inválido: -20000000»), luego GREEN. Jest 17/17; typecheck y `eslint --no-cache --max-warnings 0` pasan.
   - Commit: el de T2.
-- [ ] **T3**: pantallas: rutas `cuenta/[id]` y `cuenta/nueva` con el formulario; filas de Billetera tocables; «Nueva cuenta».
+- [x] **T3**: pantallas: rutas `cuenta/[id]` y `cuenta/nueva` con el formulario; filas de Billetera tocables; «Nueva cuenta».
   - Aceptación: typecheck, `eslint --no-cache --max-warnings 0` y doctor pasan.
   - Risk: none
+  - Evidencia (2026-12-20): `src/features/accounts/AccountForm.tsx` usa el patrón del formulario de registro (cajas `surface`/`hairline`, «x», botón primario) y una **vista previa en vivo** con `AccountCard` (stacked). Tiene nombre, tipo, color (6 tintas como radio, 48 dp, check) y saldo actual con una aclaración. «Archivar cuenta» explica cuando no se puede. Rutas modales `cuenta/[id]` y `cuenta/nueva`. Billetera: filas tocables con chevron y «Nueva cuenta». Un saldo actual negativo se conserva mientras no se toque el campo. typecheck, `eslint --no-cache --max-warnings 0`, Jest 17/17 y doctor 20/20 pasan.
+  - Commit: el de T3.
 - [ ] **T4**: verificar en el A56: poner un saldo real, renombrar, cambiar el color, crear una cuenta y archivarla, y comprobar que todo se conserva al reiniciar.
   - Aceptación: evidencia en este documento.
   - Risk: none
@@ -69,7 +71,7 @@ Sin saldos reales, el dashboard y la billetera no sirven para decidir. Es lo que
 
 ## Siguiente paso
 
-T3: las pantallas de editar y crear cuenta.
+T4: verificar en el A56.
 
 ## Log
 

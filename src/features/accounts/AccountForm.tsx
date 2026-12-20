@@ -1,0 +1,244 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AccountCard } from '@/design/components/AccountCard';
+import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
+import { Icon } from '@/design/components/Icon';
+import { Text } from '@/design/components/Text';
+import { useTheme } from '@/design/theme';
+import { accountInks, fontFamily, radius, space, touchTarget, typeScale, type AccountInk } from '@/design/tokens';
+import { formatCOPDigits } from '@/domain/money';
+import { useDataStore } from '@/features/data/store';
+
+const MAX_DIGITS = 12;
+const INKS = Object.keys(accountInks) as AccountInk[];
+const INK_NAMES: Record<AccountInk, string> = {
+  violeta: 'Violeta',
+  naranja: 'Naranja',
+  rojo: 'Rojo',
+  ocre: 'Ocre',
+  acero: 'Acero',
+  turquesa: 'Turquesa',
+};
+
+/**
+ * Crear o editar una cuenta: nombre, tipo, color y saldo actual.
+ * El saldo actual se guarda como saldo inicial calculado (decisión 0014).
+ */
+export function AccountForm({ accountId }: { accountId?: string }) {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const { accounts, balanceOf, addAccount, updateAccount, movementCountOf, archiveAccount } = useDataStore();
+
+  const existing = accountId ? accounts.find((a) => a.id === accountId) : undefined;
+  const isNew = !existing;
+  const startBalance = existing ? balanceOf(existing.id) : 0;
+
+  const [name, setName] = useState(existing?.name ?? '');
+  const [kind, setKind] = useState(existing?.kind ?? '');
+  const [ink, setInk] = useState<AccountInk>(existing?.ink ?? INKS[accounts.length % INKS.length]);
+  const [digits, setDigits] = useState(startBalance > 0 ? String(startBalance) : '');
+  const [balanceTouched, setBalanceTouched] = useState(false);
+  const [archiveNote, setArchiveNote] = useState<string | null>(null);
+
+  const balance = Number(digits || '0');
+  const canSave = name.trim().length > 0;
+  const movementCount = existing ? movementCountOf(existing.id) : 0;
+  // Un saldo negativo actual no se puede escribir con el teclado numérico; se conserva si no se toca.
+  const keepsNegative = startBalance < 0 && !balanceTouched;
+
+  if (accountId && !existing) {
+    return (
+      <View style={[styles.screen, styles.center, { backgroundColor: colors.ground }]}>
+        <Text variant="body">Esta cuenta ya no existe.</Text>
+        <TextButton label="Volver" onPress={() => router.back()} />
+      </View>
+    );
+  }
+
+  const save = () => {
+    if (!canSave) return;
+    const input = { name, kind, ink, currentBalance: keepsNegative ? startBalance : balance };
+    if (existing) updateAccount(existing.id, input);
+    else addAccount(input);
+    router.back();
+  };
+
+  const archive = () => {
+    if (!existing) return;
+    if (archiveAccount(existing.id)) router.back();
+    else setArchiveNote(`Tiene ${movementCount} ${movementCount === 1 ? 'movimiento' : 'movimientos'}: por ahora solo se archivan cuentas sin movimientos.`);
+  };
+
+  const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
+      <View style={styles.header}>
+        <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
+        <Text variant="heading" accessibilityRole="header">
+          {isNew ? 'Nueva cuenta' : 'Editar cuenta'}
+        </Text>
+        <View style={styles.headerSpacer} />
+      </View>
+
+      <ScrollView style={styles.flex} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <AccountCard
+          name={name.trim() || 'Nombre de la cuenta'}
+          kind={kind.trim() || 'Tipo de cuenta'}
+          balance={keepsNegative ? startBalance : balance}
+          ink={ink}
+          size="stacked"
+        />
+
+        <View style={[styles.box, styles.textBox, field]}>
+          <Text variant="caption" tone="muted">
+            Nombre
+          </Text>
+          <TextInput
+            value={name}
+            onChangeText={setName}
+            placeholder="Ej.: Nequi, Davivienda, Efectivo"
+            placeholderTextColor={colors.inkMuted}
+            accessibilityLabel="Nombre de la cuenta"
+            maxLength={40}
+            autoFocus={isNew}
+            style={[styles.input, { color: colors.ink }]}
+          />
+        </View>
+
+        <View style={[styles.box, styles.textBox, field]}>
+          <Text variant="caption" tone="muted">
+            Tipo
+          </Text>
+          <TextInput
+            value={kind}
+            onChangeText={setKind}
+            placeholder="Ej.: Cuenta de ahorros, Billetera digital"
+            placeholderTextColor={colors.inkMuted}
+            accessibilityLabel="Tipo de cuenta"
+            maxLength={40}
+            style={[styles.input, { color: colors.ink }]}
+          />
+        </View>
+
+        <View style={[styles.box, styles.textBox, styles.colorBox, field]}>
+          <Text variant="caption" tone="muted">
+            Color
+          </Text>
+          <View style={styles.swatches} accessibilityRole="radiogroup">
+            {INKS.map((key) => {
+              const selected = key === ink;
+              return (
+                <Pressable
+                  key={key}
+                  onPress={() => setInk(key)}
+                  accessibilityRole="radio"
+                  accessibilityLabel={INK_NAMES[key]}
+                  accessibilityState={{ selected }}
+                  hitSlop={4}
+                  style={[
+                    styles.swatch,
+                    { backgroundColor: accountInks[key] },
+                    selected && { borderColor: colors.ink },
+                  ]}
+                >
+                  {selected ? <Icon name="check" size={18} color="#FFFFFF" /> : null}
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        <View style={[styles.box, styles.amountBox, field]}>
+          <Text variant="caption" tone="muted">
+            Saldo actual
+          </Text>
+          <View style={styles.amountLine}>
+            <Text variant="title" tone="muted">
+              $
+            </Text>
+            <TextInput
+              value={digits ? formatCOPDigits(balance) : ''}
+              onChangeText={(t) => {
+                setBalanceTouched(true);
+                setDigits(t.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_DIGITS));
+              }}
+              placeholder={keepsNegative ? `−${formatCOPDigits(startBalance)}` : '0'}
+              placeholderTextColor={colors.inkMuted}
+              keyboardType="number-pad"
+              accessibilityLabel="Saldo actual en pesos"
+              maxFontSizeMultiplier={1.2}
+              style={[styles.amountInput, { color: colors.ink }]}
+            />
+          </View>
+          <Text variant="caption" tone="muted" style={styles.hint}>
+            Lo que dice tu banco hoy. No cuenta como ingreso ni gasto.
+          </Text>
+        </View>
+
+        <PrimaryButton label={isNew ? 'Crear cuenta' : 'Guardar cambios'} onPress={save} disabled={!canSave} />
+
+        {existing ? (
+          <View style={styles.archive}>
+            <TextButton label="Archivar cuenta" onPress={archive} />
+            {archiveNote ? (
+              <Text variant="caption" tone="muted" accessibilityLiveRegion="polite">
+                {archiveNote}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  center: { alignItems: 'center', justifyContent: 'center', gap: space.md },
+  flex: { flex: 1 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.md,
+    minHeight: 48,
+  },
+  headerSpacer: { width: 40 },
+  body: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xxxl, gap: space.md },
+  box: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth },
+  textBox: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.xs },
+  colorBox: { paddingBottom: space.md, gap: space.sm },
+  input: {
+    fontFamily: fontFamily.medium,
+    fontSize: typeScale.body.fontSize,
+    minHeight: 40,
+    paddingVertical: space.xs,
+  },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  swatch: {
+    width: touchTarget,
+    height: touchTarget,
+    borderRadius: radius.pill,
+    borderWidth: 3,
+    borderColor: 'transparent',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  amountBox: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm },
+  amountLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  amountInput: {
+    flex: 1,
+    fontFamily: fontFamily.extrabold,
+    fontSize: typeScale.amount.fontSize + 6,
+    letterSpacing: typeScale.amount.letterSpacing,
+    fontVariant: ['tabular-nums'],
+    paddingVertical: space.xs,
+  },
+  hint: { marginTop: space.xxs },
+  archive: { alignItems: 'center', gap: space.xs, paddingTop: space.sm },
+});
