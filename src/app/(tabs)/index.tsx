@@ -1,0 +1,153 @@
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AccountCard } from '@/design/components/AccountCard';
+import { BalanceHero } from '@/design/components/BalanceHero';
+import { CaptureButton, IconButton, TextButton } from '@/design/components/Buttons';
+import { Snackbar } from '@/design/components/Snackbar';
+import { Text } from '@/design/components/Text';
+import { useTheme } from '@/design/theme';
+import { radius, space } from '@/design/tokens';
+import { isSameMonth, longDate } from '@/domain/dates';
+import { formatCOP } from '@/domain/money';
+import { AccountStack } from '@/features/accounts/AccountStack';
+import { useDemoStore } from '@/features/demo/store';
+import { MovementList } from '@/features/movements/MovementList';
+
+const RECENT_COUNT = 6;
+
+export default function HomeScreen() {
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const store = useDemoStore();
+  const [stacked, setStacked] = useState(false);
+
+  const monthly = store.movements.filter((m) => isSameMonth(m.date));
+  const monthIncome = monthly.filter((m) => m.type === 'income').reduce((s, m) => s + m.amount, 0);
+  const monthExpense = monthly.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
+  const recent = [...store.movements]
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, RECENT_COUNT);
+
+  const fade = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
+  const justAdded = store.justAdded;
+
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.ground }]}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm }]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.top}>
+          <Text variant="label" tone="muted">
+            {longDate()}
+          </Text>
+          <View style={[styles.demoTag, { borderColor: colors.hairline }]}>
+            <Text variant="caption" tone="muted">
+              Datos de ejemplo
+            </Text>
+          </View>
+        </View>
+
+        <BalanceHero
+          total={store.total}
+          accountCount={store.accounts.length}
+          monthIncome={monthIncome}
+          monthExpense={monthExpense}
+        />
+
+        <View style={styles.sectionHead}>
+          <Text variant="heading" accessibilityRole="header">
+            Cuentas
+          </Text>
+          <View style={styles.sectionActions}>
+            <IconButton
+              icon="layers"
+              label={stacked ? 'Ver cuentas en fila' : 'Agrupar cuentas en pila'}
+              selected={stacked}
+              onPress={() => setStacked((s) => !s)}
+            />
+            <TextButton label="Billetera" onPress={() => router.navigate('/billetera')} />
+          </View>
+        </View>
+
+        {stacked ? (
+          <Animated.View key="stack" entering={fade}>
+            <AccountStack accounts={store.accounts} balanceOf={store.balanceOf} />
+          </Animated.View>
+        ) : (
+          <Animated.View key="row" entering={fade} style={styles.accountRow}>
+            {store.accounts.map((a) => (
+              <View
+                key={a.id}
+                style={styles.accountCell}
+                accessible
+                accessibilityLabel={`${a.name}, saldo ${formatCOP(store.balanceOf(a.id))}`}
+              >
+                <AccountCard name={a.name} kind={a.kind} balance={store.balanceOf(a.id)} ink={a.ink} />
+              </View>
+            ))}
+          </Animated.View>
+        )}
+
+        <View style={styles.sectionHead}>
+          <Text variant="heading" accessibilityRole="header">
+            Movimientos recientes
+          </Text>
+          <TextButton label="Ver todos" onPress={() => router.navigate('/movimientos')} />
+        </View>
+        <MovementList movements={recent} accounts={store.accounts} categories={store.categories} />
+      </ScrollView>
+
+      <CaptureButton bottom={space.xl} onPress={() => router.push('/registrar')} />
+
+      {justAdded ? (
+        <Snackbar
+          key={justAdded.id}
+          bottom={space.xl + 60 + space.md}
+          message={`${justAdded.type === 'income' ? 'Ingreso' : 'Gasto'} de ${formatCOP(justAdded.amount)} registrado`}
+          actionLabel="Deshacer"
+          onAction={() => {
+            store.removeMovement(justAdded.id);
+            store.dismissJustAdded();
+          }}
+          onDismiss={store.dismissJustAdded}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1 },
+  content: { paddingHorizontal: space.lg, paddingBottom: 120 },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: space.xs,
+    marginBottom: space.md,
+    minHeight: 32,
+  },
+  demoTag: {
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.sm + 2,
+    paddingVertical: space.xxs,
+  },
+  sectionHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: space.xxl,
+    marginBottom: space.sm,
+    paddingLeft: space.xs,
+  },
+  sectionActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  accountRow: { flexDirection: 'row', gap: space.sm + 2 },
+  accountCell: { flex: 1 },
+});

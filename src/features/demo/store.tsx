@@ -1,0 +1,147 @@
+// DATOS DE EJEMPLO (sintéticos). Viven en memoria y se pierden al cerrar la app.
+// Se reemplazan por la base de datos cifrada en la feature del modelo de datos (decisión 0007).
+
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+
+import type { AccountInk } from '@/design/tokens';
+import type { IconName } from '@/design/components/Icon';
+
+export type Account = {
+  id: string;
+  name: string;
+  kind: string;
+  ink: AccountInk;
+  /** Saldo inicial en pesos; el saldo visible suma los movimientos. */
+  openingBalance: number;
+};
+
+export type Category = {
+  id: string;
+  name: string;
+  icon: IconName;
+  type: 'expense' | 'income';
+};
+
+export type Movement = {
+  id: string;
+  type: 'expense' | 'income';
+  /** Pesos enteros, siempre positivos; el tipo da el signo. */
+  amount: number;
+  accountId: string;
+  categoryId: string;
+  note: string;
+  /** Fecha local `YYYY-MM-DD` de cuando ocurrió. */
+  date: string;
+};
+
+export const accounts: Account[] = [
+  { id: 'nequi', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 449_750 },
+  { id: 'bancolombia', name: 'Bancolombia', kind: 'Cuenta de ahorros', ink: 'naranja', openingBalance: 1_620_350 },
+  { id: 'efectivo', name: 'Efectivo', kind: 'En la billetera', ink: 'ocre', openingBalance: 208_500 },
+];
+
+export const categories: Category[] = [
+  { id: 'mercado', name: 'Mercado', icon: 'shopping-cart', type: 'expense' },
+  { id: 'comida', name: 'Comida', icon: 'coffee', type: 'expense' },
+  { id: 'transporte', name: 'Transporte', icon: 'navigation', type: 'expense' },
+  { id: 'hogar', name: 'Hogar', icon: 'home', type: 'expense' },
+  { id: 'salud', name: 'Salud', icon: 'heart', type: 'expense' },
+  { id: 'ocio', name: 'Ocio', icon: 'film', type: 'expense' },
+  { id: 'salario', name: 'Salario', icon: 'briefcase', type: 'income' },
+  { id: 'otros-ingresos', name: 'Otros', icon: 'plus-circle', type: 'income' },
+];
+
+export function localISODate(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function daysAgo(n: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - n);
+  return localISODate(d);
+}
+
+const seedMovements: Movement[] = [
+  { id: 'm1', type: 'expense', amount: 8_500, accountId: 'efectivo', categoryId: 'mercado', note: 'Tienda de la esquina', date: daysAgo(0) },
+  { id: 'm2', type: 'expense', amount: 16_000, accountId: 'nequi', categoryId: 'comida', note: 'Almuerzo', date: daysAgo(0) },
+  { id: 'm3', type: 'expense', amount: 2_950, accountId: 'nequi', categoryId: 'transporte', note: 'Pasaje', date: daysAgo(0) },
+  { id: 'm4', type: 'income', amount: 2_600_000, accountId: 'bancolombia', categoryId: 'salario', note: 'Salario', date: daysAgo(1) },
+  { id: 'm5', type: 'expense', amount: 1_350_000, accountId: 'bancolombia', categoryId: 'hogar', note: 'Arriendo', date: daysAgo(1) },
+  { id: 'm6', type: 'expense', amount: 18_500, accountId: 'nequi', categoryId: 'ocio', note: 'Cine', date: daysAgo(3) },
+];
+
+type NewMovement = Omit<Movement, 'id'>;
+
+type DemoStore = {
+  accounts: Account[];
+  categories: Category[];
+  movements: Movement[];
+  balanceOf: (accountId: string) => number;
+  total: number;
+  addMovement: (m: NewMovement) => Movement;
+  removeMovement: (id: string) => void;
+  restoreMovement: (m: Movement) => void;
+  /** El último movimiento registrado, para ofrecer «Deshacer». */
+  justAdded: Movement | null;
+  dismissJustAdded: () => void;
+};
+
+const DemoStoreContext = createContext<DemoStore | null>(null);
+
+export function DemoStoreProvider({ children }: { children: ReactNode }) {
+  const [movements, setMovements] = useState<Movement[]>(seedMovements);
+  const [justAdded, setJustAdded] = useState<Movement | null>(null);
+  const dismissJustAdded = useCallback(() => setJustAdded(null), []);
+
+  const balanceOf = useCallback(
+    (accountId: string) => {
+      const opening = accounts.find((a) => a.id === accountId)?.openingBalance ?? 0;
+      return movements
+        .filter((m) => m.accountId === accountId)
+        .reduce((sum, m) => sum + (m.type === 'income' ? m.amount : -m.amount), opening);
+    },
+    [movements],
+  );
+
+  const addMovement = useCallback((m: NewMovement) => {
+    const created: Movement = { ...m, id: `m${Date.now()}` };
+    setMovements((prev) => [created, ...prev]);
+    setJustAdded(created);
+    return created;
+  }, []);
+
+  const removeMovement = useCallback((id: string) => {
+    setMovements((prev) => prev.filter((m) => m.id !== id));
+  }, []);
+
+  const restoreMovement = useCallback((m: Movement) => {
+    setMovements((prev) => (prev.some((x) => x.id === m.id) ? prev : [m, ...prev]));
+  }, []);
+
+  const value = useMemo<DemoStore>(() => {
+    const total = accounts.reduce((sum, a) => sum + balanceOf(a.id), 0);
+    return {
+      accounts,
+      categories,
+      movements,
+      balanceOf,
+      total,
+      addMovement,
+      removeMovement,
+      restoreMovement,
+      justAdded,
+      dismissJustAdded,
+    };
+  }, [movements, balanceOf, addMovement, removeMovement, restoreMovement, justAdded, dismissJustAdded]);
+
+  return <DemoStoreContext.Provider value={value}>{children}</DemoStoreContext.Provider>;
+}
+
+export function useDemoStore(): DemoStore {
+  const store = useContext(DemoStoreContext);
+  if (!store) throw new Error('useDemoStore debe usarse dentro de DemoStoreProvider');
+  return store;
+}
