@@ -36,7 +36,7 @@ export default function HomeScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.sm }]}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xs }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.top}>
@@ -60,10 +60,8 @@ export default function HomeScreen() {
 
         <BalanceHero
           total={store.total}
-          accountCount={store.accounts.length}
           monthIncome={monthIncome}
           monthExpense={monthExpense}
-          note="Datos de ejemplo"
         />
 
         <View style={styles.sectionHead}>
@@ -115,8 +113,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: space.xs,
-    marginBottom: space.md,
-    minHeight: 32,
+    marginBottom: space.sm,
+    minHeight: 40,
   },
   avatar: {
     width: 40,
@@ -132,7 +130,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space.xxl,
+    marginTop: space.xl,
     marginBottom: space.sm,
     paddingLeft: space.xs,
     minHeight: 40,
