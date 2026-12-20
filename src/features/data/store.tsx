@@ -17,6 +17,7 @@ import {
   transfers as transfersTable,
 } from '@/db/schema';
 import { seedIfEmpty } from '@/db/seed';
+import type { BackupTables } from '@/domain/backup';
 import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
 import {
@@ -62,6 +63,13 @@ type DataStore = {
   movementCountOf: (accountId: string) => number;
   /** Archiva una cuenta sin movimientos. Devuelve false si tiene movimientos. */
   archiveAccount: (id: string) => boolean;
+  /** Todas las filas de todas las tablas (incluidos los borrados lógicos), para la copia de seguridad. */
+  exportTables: () => BackupTables;
+  /**
+   * Reemplaza todos los datos por los de una copia (decisión 0017), en una sola transacción:
+   * si algo falla, no cambia nada. Después recarga las pantallas.
+   */
+  replaceAllData: (tables: BackupTables) => void;
 };
 
 const DataStoreContext = createContext<DataStore | null>(null);
@@ -92,6 +100,10 @@ export function DataStoreProvider({ children, onReady }: ProviderProps) {
 }
 
 function Migrated({ opened, children, onReady }: ProviderProps & { opened: OpenedDatabase }) {
+  // Tras restaurar una copia, `useLiveQuery` no se entera de las inserciones masivas en transacción
+  // (hallazgo del spike): se vuelve a montar LiveStore para leer todo de nuevo.
+  const [generation, setGeneration] = useState(0);
+  const bumpGeneration = useCallback(() => setGeneration((g) => g + 1), []);
   const { success, error } = useMigrations(opened.db, migrations);
   // seedIfEmpty es idempotente (solo actúa si no hay categorías), así que es seguro calcularlo aquí.
   const seed = useMemo(() => {
@@ -114,14 +126,19 @@ function Migrated({ opened, children, onReady }: ProviderProps & { opened: Opene
   if (failure) return <DataError message={failure} />;
   if (!seeded) return null;
   return (
-    <LiveStore opened={opened} onReady={onReady}>
+    <LiveStore key={generation} opened={opened} onReady={onReady} onReplaced={bumpGeneration}>
       {children}
     </LiveStore>
   );
 }
 
-function LiveStore({ opened, children, onReady }: ProviderProps & { opened: OpenedDatabase }) {
-  const { db } = opened;
+function LiveStore({
+  opened,
+  children,
+  onReady,
+  onReplaced,
+}: ProviderProps & { opened: OpenedDatabase; onReplaced: () => void }) {
+  const { db, sqlite } = opened;
 
   const { data: accountRows, updatedAt: accountsAt } = useLiveQuery(
     db.select().from(accountsTable).where(isNull(accountsTable.deletedAt)).orderBy(asc(accountsTable.sortOrder)),
@@ -292,6 +309,41 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
     [db],
   );
 
+  const exportTables = useCallback(
+    (): BackupTables => ({
+      accounts: db.select().from(accountsTable).all(),
+      categories: db.select().from(categoriesTable).all(),
+      movements: db.select().from(movementsTable).all(),
+      transfers: db.select().from(transfersTable).all(),
+    }),
+    [db],
+  );
+
+  const replaceAllData = useCallback(
+    (tables: BackupTables) => {
+      const CHUNK = 300;
+      const insertAll = (table: typeof accountsTable | typeof categoriesTable | typeof movementsTable | typeof transfersTable, rows: unknown[]) => {
+        for (let i = 0; i < rows.length; i += CHUNK) {
+          // Las filas vienen de una copia de LESS verificada (GCM + SHA-256), con la forma de su tabla.
+          db.insert(table).values(rows.slice(i, i + CHUNK) as never).run();
+        }
+      };
+      sqlite.withTransactionSync(() => {
+        // Primero lo que referencia a otras tablas.
+        db.delete(transfersTable).run();
+        db.delete(movementsTable).run();
+        db.delete(accountsTable).run();
+        db.delete(categoriesTable).run();
+        insertAll(categoriesTable, tables.categories);
+        insertAll(accountsTable, tables.accounts);
+        insertAll(movementsTable, tables.movements);
+        insertAll(transfersTable, tables.transfers);
+      });
+      onReplaced();
+    },
+    [db, sqlite, onReplaced],
+  );
+
   const value = useMemo<DataStore>(
     () => ({
       accounts,
@@ -313,6 +365,8 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       updateAccount,
       movementCountOf,
       archiveAccount,
+      exportTables,
+      replaceAllData,
     }),
     [
       accounts,
@@ -333,6 +387,8 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       updateAccount,
       movementCountOf,
       archiveAccount,
+      exportTables,
+      replaceAllData,
     ],
   );
 
