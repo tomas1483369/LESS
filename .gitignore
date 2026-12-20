@@ -1,0 +1,12 @@
+# Claude Code: ajustes locales personales
+.claude/settings.local.json
+
+# Obsidian: estado personal del espacio de trabajo
+LESS-vault/.obsidian/workspace.json
+LESS-vault/.obsidian/workspace-mobile.json
+LESS-vault/.obsidian/cache
+LESS-vault/.trash/
+
+# Sistema
+.DS_Store
+Thumbs.db

@@ -1,0 +1,36 @@
+---
+tipo: indice
+creado: 2026-12-19
+---
+
+# LESS
+
+Vault del proyecto LESS: aquí registramos toda la información e ideas del proyecto.
+
+## Cómo se organiza
+
+| Carpeta | Para qué |
+|---|---|
+| `00 Inbox` | Captura rápida. Toda nota nueva cae aquí; luego se clasifica. |
+| `01 Ideas` | Ideas desarrolladas (plantilla **Idea**). |
+| `02 Proyecto` | Visión, alcance, requisitos y contexto del proyecto. |
+| `03 Decisiones` | Decisiones tomadas y su porqué (plantilla **Decision**). |
+| `04 Diario` | Nota diaria (plantilla **Diario**). |
+| `99 Plantillas` | Plantillas de notas. |
+
+## Proyecto
+
+- [[Vision]]
+
+## Ideas
+
+## Decisiones
+
+- [[0001 Usar Obsidian y ODD]]
+- [[0002 Modelo de ramas con develop]]
+- [[0003 Obsidian como segundo cerebro]]
+
+## Relación con el código
+
+- El trabajo de desarrollo sigue ODD: las features grandes se registran en `odd/tasks/<feature>.md` en la raíz del repositorio.
+- Una idea que pasa a desarrollo enlaza a su documento de feature, y la decisión que la origina queda en `03 Decisiones`.
