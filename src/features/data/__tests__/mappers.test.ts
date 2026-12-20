@@ -65,14 +65,30 @@ describe('mapeo entre la base (amount_minor) y las pantallas (pesos)', () => {
   });
 
   it('lee el saldo inicial de una cuenta en pesos', () => {
-    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 5_000_000, currencyCode: 'COP', sortOrder: 0, ...stamps });
-    expect(a).toEqual({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 50_000 });
+    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 5_000_000, cardArt: null, currencyCode: 'COP', sortOrder: 0, ...stamps });
+    expect(a).toEqual({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 50_000, cardArt: null });
   });
 });
 
 describe('cuentas con saldo inicial negativo (decisión 0014)', () => {
   it('lee un saldo inicial negativo', () => {
-    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: -20_000_000, currencyCode: 'COP', sortOrder: 0, ...stamps });
+    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: -20_000_000, cardArt: null, currencyCode: 'COP', sortOrder: 0, ...stamps });
     expect(a.openingBalance).toBe(-200_000);
+  });
+});
+
+describe('diseño de tarjeta de la cuenta (decisión 0015)', () => {
+  const base = { id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 0, currencyCode: 'COP', sortOrder: 0, ...stamps };
+
+  it('lee la clave elegida', () => {
+    expect(rowToAccount({ ...base, cardArt: 'nequi-flores' }).cardArt).toBe('nequi-flores');
+  });
+
+  it('sin elección (nulo) queda nulo: la tarjeta usa el diseño de su banco por el nombre', () => {
+    expect(rowToAccount({ ...base, cardArt: null }).cardArt).toBeNull();
+  });
+
+  it('una clave que ya no existe se lee como nula', () => {
+    expect(rowToAccount({ ...base, cardArt: 'diseno-retirado' }).cardArt).toBeNull();
   });
 });

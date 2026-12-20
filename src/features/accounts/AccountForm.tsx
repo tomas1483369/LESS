@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { cardArtFamilies, cardArts, defaultArtFor, type CardArtKey } from '@/design/cardArt';
 import { AccountCard } from '@/design/components/AccountCard';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
@@ -43,12 +44,15 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   const [digits, setDigits] = useState(startBalance > 0 ? String(startBalance) : '');
   const [balanceTouched, setBalanceTouched] = useState(false);
   const [archiveNote, setArchiveNote] = useState<string | null>(null);
+  // Sin elección (nulo), la tarjeta usa el diseño de su banco por el nombre (decisión 0015).
+  const [cardArt, setCardArt] = useState<CardArtKey | null>(existing?.cardArt ?? null);
 
   const balance = Number(digits || '0');
   const canSave = name.trim().length > 0;
   const movementCount = existing ? movementCountOf(existing.id) : 0;
   // Un saldo negativo actual no se puede escribir con el teclado numérico; se conserva si no se toca.
   const keepsNegative = startBalance < 0 && !balanceTouched;
+  const shownArt = cardArt ?? defaultArtFor(name);
 
   if (accountId && !existing) {
     return (
@@ -61,7 +65,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
 
   const save = () => {
     if (!canSave) return;
-    const input = { name, kind, ink, currentBalance: keepsNegative ? startBalance : balance };
+    const input = { name, kind, ink, cardArt, currentBalance: keepsNegative ? startBalance : balance };
     if (existing) updateAccount(existing.id, input);
     else addAccount(input);
     router.back();
@@ -91,6 +95,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           kind={kind.trim() || 'Tipo de cuenta'}
           balance={keepsNegative ? startBalance : balance}
           ink={ink}
+          art={shownArt}
           size="stacked"
         />
 
@@ -125,33 +130,74 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           />
         </View>
 
-        <View style={[styles.box, styles.textBox, styles.colorBox, field]}>
-          <Text variant="caption" tone="muted">
-            Color
+        <View style={[styles.box, styles.designBox, field]}>
+          <Text variant="caption" tone="muted" style={styles.designTitle}>
+            Diseño · {cardArts[shownArt].label}
           </Text>
-          <View style={styles.swatches} accessibilityRole="radiogroup">
-            {INKS.map((key) => {
-              const selected = key === ink;
-              return (
-                <Pressable
-                  key={key}
-                  onPress={() => setInk(key)}
-                  accessibilityRole="radio"
-                  accessibilityLabel={INK_NAMES[key]}
-                  accessibilityState={{ selected }}
-                  hitSlop={4}
-                  style={[
-                    styles.swatch,
-                    { backgroundColor: accountInks[key] },
-                    selected && { borderColor: colors.ink },
-                  ]}
-                >
-                  {selected ? <Icon name="check" size={18} color="#FFFFFF" /> : null}
-                </Pressable>
-              );
-            })}
-          </View>
+          {cardArtFamilies.map(({ family, keys }) => (
+            <View key={family} style={styles.family}>
+              <Text variant="label" style={styles.designTitle}>
+                {family}
+              </Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.designRow}>
+                {keys.map((key) => {
+                  const selected = key === shownArt;
+                  return (
+                    <Pressable
+                      key={key}
+                      onPress={() => setCardArt(key)}
+                      accessibilityRole="radio"
+                      accessibilityLabel={`${family}: ${cardArts[key].label}`}
+                      accessibilityState={{ selected }}
+                      style={[styles.thumb, { borderColor: selected ? colors.ink : 'transparent' }]}
+                    >
+                      <AccountCard
+                        name={cardArts[key].label}
+                        kind={family}
+                        balance={0}
+                        hidden
+                        ink={ink}
+                        art={key}
+                        size="compact"
+                        style={styles.thumbCard}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          ))}
         </View>
+
+        {shownArt === 'generico' ? (
+          <View style={[styles.box, styles.textBox, styles.colorBox, field]}>
+            <Text variant="caption" tone="muted">
+              Color
+            </Text>
+            <View style={styles.swatches} accessibilityRole="radiogroup">
+              {INKS.map((key) => {
+                const selected = key === ink;
+                return (
+                  <Pressable
+                    key={key}
+                    onPress={() => setInk(key)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={INK_NAMES[key]}
+                    accessibilityState={{ selected }}
+                    hitSlop={4}
+                    style={[
+                      styles.swatch,
+                      { backgroundColor: accountInks[key] },
+                      selected && { borderColor: colors.ink },
+                    ]}
+                  >
+                    {selected ? <Icon name="check" size={18} color="#FFFFFF" /> : null}
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
 
         <View style={[styles.box, styles.amountBox, field]}>
           <Text variant="caption" tone="muted">
@@ -230,6 +276,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  designBox: { paddingVertical: space.sm, gap: space.sm },
+  designTitle: { paddingHorizontal: space.lg },
+  family: { gap: space.xs },
+  designRow: { paddingHorizontal: space.lg, gap: space.sm },
+  thumb: { borderWidth: 3, borderRadius: radius.lg + 3 },
+  thumbCard: { width: 148, flex: 0 },
   amountBox: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: space.sm },
   amountLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   amountInput: {
