@@ -1,0 +1,59 @@
+# transferencias
+
+> Documento de feature ODD. Única autoridad de este trabajo. Memoria: `odd-transferencias`.
+> Rama: `feat/transferencias` (sale de `develop` en `55a746e`). Vault: [[0016 Transferencias entre cuentas]].
+
+## Objetivo
+
+Registrar el paso de plata entre cuentas propias sin que cuente como gasto ni ingreso, y verlo, editarlo y eliminarlo desde las listas.
+
+## Problema
+
+Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso infla los totales del mes.
+
+## Alcance
+
+- Incluye:
+  - reglas de saldo con transferencias (TDD);
+  - la tabla `transfers` con su migración, mapeos y store;
+  - el formulario de transferencia (nueva y edición, con Eliminar);
+  - la opción «Transferencia» en el «+»;
+  - filas de transferencia en el Inicio y en Movimientos.
+- Excluye: comisiones automáticas (4×1000), transferencias programadas y transferencias a terceros (eso es un gasto).
+
+## Restricciones
+
+- No tocar la lógica de `movements`: los totales del mes siguen saliendo solo de los movimientos.
+- En `src/design`, cambios mínimos: la opción en `CaptureMenu` y la variante `transfer` en `MovementRow` (monto sin signo).
+
+## Configuración
+
+- TDD: on para `src/domain` y los mapeos. Runner: `npm test`.
+- Commits locales: sí, por tarea. Integración: `merge --no-ff` (0008).
+- Pronóstico: unas 550 líneas de autoría (más de 400: se integra como un solo PR local a develop, igual que las anteriores; sin publicar slices).
+
+## Tareas
+
+- [x] **T1**: dominio con TDD: saldo de una cuenta con transferencias, y validación (origen ≠ destino, monto > 0).
+  - Risk: alto (cálculo de dinero) → commit propio.
+  - Evidencia (2026-12-20): **RED** con 2 fallas («Expected −50000, Received 0» y «transferProblem is not a function»). Las de total y saldo inicial pasaban en RED porque ignorar los dos lados da el mismo resultado; con el código real también quedan validadas. **GREEN**: Jest 26/26. `accountBalance`, `totalBalance` y `openingBalanceFor` aceptan `transfers` (opcional, así las llamadas actuales no cambian). typecheck y lint pasan.
+- [ ] **T2**: tabla `transfers` + migración `0002` + mapeos (pruebas) + store (`transfers`, `addTransfer`, `updateTransfer`, `removeTransfer`; `balanceOf` las incluye).
+  - Risk: none
+- [ ] **T3**: el formulario de transferencia + ruta + opción en el «+».
+  - Risk: none
+- [ ] **T4**: transferencias en las listas (Inicio y Movimientos), que se pueden tocar para editar.
+  - Risk: none
+- [ ] **T5**: verificar en el A56.
+  - Risk: none
+
+## Progreso
+
+- 2026-12-20: se crean el documento y la rama.
+
+## Siguiente paso
+
+T2.
+
+## Log
+
+- 2026-12-20: el usuario elige las transferencias. Tabla propia en lugar de un tipo en `movements` → [[0016 Transferencias entre cuentas]].
