@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
@@ -70,11 +70,13 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
     const data = { fromAccountId: fromId, toAccountId: toId, amount, note: note.trim(), date: localISODate(date), time };
     if (transfer) updateTransfer(transfer.id, data);
     else addTransfer(data);
+    Keyboard.dismiss();
     router.back();
   };
 
   const remove = () => {
     if (transfer) removeTransfer(transfer.id);
+    Keyboard.dismiss();
     router.back();
   };
 
@@ -130,7 +132,14 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
       style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}
     >
       <View style={styles.header}>
-        <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
+        <IconButton
+          icon="x"
+          label="Cerrar sin guardar"
+          onPress={() => {
+            Keyboard.dismiss();
+            router.back();
+          }}
+        />
         <Text variant="heading" accessibilityRole="header">
           {editing ? 'Editar transferencia' : 'Transferencia'}
         </Text>

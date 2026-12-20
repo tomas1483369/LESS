@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
+  Keyboard,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -117,11 +118,13 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
     };
     if (movement) updateMovement(movement.id, data);
     else addMovement(data);
+    Keyboard.dismiss();
     router.back();
   };
 
   const remove = () => {
     if (movement) removeMovement(movement.id);
+    Keyboard.dismiss();
     router.back();
   };
 
@@ -140,7 +143,14 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
       style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}
     >
       <View style={styles.header}>
-        <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
+        <IconButton
+          icon="x"
+          label="Cerrar sin guardar"
+          onPress={() => {
+            Keyboard.dismiss();
+            router.back();
+          }}
+        />
         <Text variant="heading" accessibilityRole="header">
           {editing ? (isExpense ? 'Editar gasto' : 'Editar ingreso') : isExpense ? 'Nuevo gasto' : 'Nuevo ingreso'}
         </Text>

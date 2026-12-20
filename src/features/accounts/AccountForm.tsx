@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cardArtFamilies, cardArts, defaultArtFor, type CardArtKey } from '@/design/cardArt';
@@ -68,12 +68,16 @@ export function AccountForm({ accountId }: { accountId?: string }) {
     const input = { name, kind, ink, cardArt, currentBalance: keepsNegative ? startBalance : balance };
     if (existing) updateAccount(existing.id, input);
     else addAccount(input);
+    Keyboard.dismiss();
     router.back();
   };
 
   const archive = () => {
     if (!existing) return;
-    if (archiveAccount(existing.id)) router.back();
+    if (archiveAccount(existing.id)) {
+      Keyboard.dismiss();
+      router.back();
+    }
     else setArchiveNote(`Tiene ${movementCount} ${movementCount === 1 ? 'movimiento' : 'movimientos'}: por ahora solo se archivan cuentas sin movimientos.`);
   };
 
@@ -82,7 +86,14 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
       <View style={styles.header}>
-        <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
+        <IconButton
+          icon="x"
+          label="Cerrar sin guardar"
+          onPress={() => {
+            Keyboard.dismiss();
+            router.back();
+          }}
+        />
         <Text variant="heading" accessibilityRole="header">
           {isNew ? 'Nueva cuenta' : 'Editar cuenta'}
         </Text>
