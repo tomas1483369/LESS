@@ -62,8 +62,9 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
     - Inicio y Movimientos usan el feed, y los meses con datos incluyen las transferencias.
     - Los totales del mes siguen saliendo **solo** de los movimientos.
     - Jest 31/31; typecheck, lint (0 avisos) y doctor 20/20 pasan.
-- [ ] **T5**: verificar en el A56.
+- [x] **T5**: verificar en el A56.
   - Risk: none
+  - Evidencia (2026-12-20): después de recargar la app desde cero, abre en el A56 sin errores nuevos en Metro (captura del Inicio con los saldos). El **usuario probó** crear, editar y eliminar una transferencia: «sí funciona». Un error que se vio en Metro durante el desarrollo vino de un fast refresh a mitad de la edición (`MovementList` ya esperaba `entries` y el Inicio aún no se los pasaba); con la recarga limpia no se repitió.
 
 ## Progreso
 
@@ -71,7 +72,7 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
 
 ## Siguiente paso
 
-T5: verificar en el A56.
+Feature cerrada; se integra en develop y se sube.
 
 ## Log
 
