@@ -53,8 +53,15 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
     - Rutas modales `transferencia/nueva` y `transferencia/[id]`.
     - `CaptureMenu`: nueva opción «Transferencia» (ícono `repeat`); `CaptureLauncher` la abre.
     - typecheck y `eslint --no-cache --max-warnings 0` pasan.
-- [ ] **T4**: transferencias en las listas (Inicio y Movimientos), que se pueden tocar para editar.
+- [x] **T4**: transferencias en las listas (Inicio y Movimientos), que se pueden tocar para editar.
   - Risk: none
+  - Evidencia (2026-12-20):
+    - `src/features/movements/feed.ts` (`buildFeed`) mezcla movimientos y transferencias por fecha y hora, con filtro de mes y límite: **RED** («Cannot find module '../feed'») → **GREEN**.
+    - `FeedRow` dibuja cualquiera de los dos y abre su edición.
+    - `MovementRow` tiene la variante `transfer`: monto sin signo, ícono `repeat` y etiqueta «transferencia».
+    - Inicio y Movimientos usan el feed, y los meses con datos incluyen las transferencias.
+    - Los totales del mes siguen saliendo **solo** de los movimientos.
+    - Jest 31/31; typecheck, lint (0 avisos) y doctor 20/20 pasan.
 - [ ] **T5**: verificar en el A56.
   - Risk: none
 
@@ -64,7 +71,7 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
 
 ## Siguiente paso
 
-T4: las transferencias en las listas.
+T5: verificar en el A56.
 
 ## Log
 

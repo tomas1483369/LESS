@@ -23,6 +23,7 @@ import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDataStore } from '@/features/data/store';
+import { buildFeed } from '@/features/movements/feed';
 import { MovementList } from '@/features/movements/MovementList';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
 
@@ -51,11 +52,11 @@ export default function HomeScreen() {
   const monthlyPaid = monthly.filter((m) => m.paid);
   const monthIncome = monthlyPaid.filter((m) => m.type === 'income').reduce((s, m) => s + m.amount, 0);
   const monthExpense = monthlyPaid.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
-  const sorted = [...monthly].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const shown = isCurrent ? sorted.slice(0, RECENT_COUNT) : sorted;
+  // Movimientos y transferencias del mes; en el mes actual, solo los más recientes.
+  const shown = buildFeed(store.movements, store.transfers, { month, limit: isCurrent ? RECENT_COUNT : undefined });
   const monthsWithData = new Set(
-    store.movements.map((m) => {
-      const ym = yearMonthOf(m.date);
+    [...store.movements, ...store.transfers].map((e) => {
+      const ym = yearMonthOf(e.date);
       return `${ym.year}-${ym.month}`;
     }),
   );
@@ -120,7 +121,7 @@ export default function HomeScreen() {
         />
 
         {shown.length > 0 ? (
-          <MovementList movements={shown} accounts={store.accounts} categories={store.categories} />
+          <MovementList entries={shown} accounts={store.accounts} categories={store.categories} />
         ) : (
           <View style={styles.empty}>
             <Text variant="body">Sin movimientos en {monthLong(month.month)}</Text>
