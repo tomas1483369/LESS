@@ -49,11 +49,11 @@ El autor quiere reconocer sus cuentas como en una billetera real, con diseños p
   - Evidencia: el autor eligió los 20 diseños en el navegador (página SVG a tamaño real) tras varias rondas; decisión 0015
   - Commit: 4238c1b
   - Revisión: passive
-- [ ] **T3** — Fijar las elegidas como `nequi`, `bancolombia`, `efectivo`, `generico`, retirar la muestra y registrar la decisión
+- [x] **T3** — Fijar los diseños elegidos por clave, retirar la muestra y registrar la decisión
   - Aceptación: claves finales exportadas y documentadas para la sesión de datos.
   - Risk: none
-  - Evidencia:
-  - Commit: pendiente
+  - Evidencia: build con react-native-svg instalada en el A56 (adb install -r); diseños vistos en el Inicio con el diseño por defecto según el nombre; typecheck, lint y expo-doctor 20/20; pantalla less://tarjetas retirada
+  - Commit: 4238c1b, c0d1086 y el de retiro de la muestra
   - Revisión: passive
 
 ## Slices / PRs
@@ -67,10 +67,12 @@ El autor quiere reconocer sus cuentas como en una billetera real, con diseños p
 
 ## Siguiente paso
 
-T3: instalar la build con react-native-svg en el A56, verificar los 20 diseños en los tres tamaños y retirar la pantalla de muestra `less://tarjetas`.
+Feature cerrada. Siguiente en diseño: versiones de franja para el Inicio (`LESS-vault/00 Inbox/Versión de franja de las tarjetas.md`). En datos: campo de diseño en la cuenta y selector en «Editar cuenta» (decisión 0015).
 
 ## Log
 
 - 2026-12-20 — Referencias: capturas de las tarjetas reales en Google Wallet (Nequi: berenjena con línea magenta; Bancolombia: amarillo con arcos gruesos de colores), guardadas fuera de git en `.impeccable/reference/tarjetas/`.
 - 2026-12-20 — Primera ronda en el A56: el autor quiere al menos 2 diseños por cuenta. Nequi: Noche magenta se parecía a los arcos de Bancolombia → se cambia por palmas de cera; se queda Teleférico. Bancolombia: Arcos y Noche. Efectivo: diseños inspirados en el país (Cocora, Caño Cristales, arriero) en vez de billete/monedas/fajo. Se agregan Nu y Davivienda. Los arcos en tamaños pequeños tapaban el texto → zona de dibujo reservada.
 - 2026-12-20 — Los diseños con Views no alcanzaron la calidad buscada; se instaló react-native-svg (22d0bfb), se hizo una development build en EAS y se diseñó en SVG en el navegador. Elegidos 20 diseños (4 por cuenta). Residuos de propuestas, capturas de referencia (Budge, Google Wallet) y scripts temporales borrados a pedido del autor.
+- 2026-12-20 — En la franja de la pila los diseños ilustrados casi solo muestran el color; el autor propone una versión por tamaño. Se registra como idea aparte; la feature se cierra para que la sesión de datos use las claves.
+- 2026-12-20 — Diseño por defecto según el nombre de la cuenta mientras no exista el campo en datos (c0d1086).
