@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHero } from '@/design/components/BalanceHero';
-import { IconButton, TextButton } from '@/design/components/Buttons';
+import { IconButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Snackbar } from '@/design/components/Snackbar';
@@ -119,12 +119,6 @@ export default function HomeScreen() {
           hidden={hideBalances}
         />
 
-        <View style={styles.sectionHead}>
-          <Text variant="heading" accessibilityRole="header">
-            {isCurrent ? 'Movimientos recientes' : `Movimientos de ${monthLong(month.month)}`}
-          </Text>
-          <TextButton label="Ver todos" onPress={() => router.navigate('/movimientos')} />
-        </View>
         {shown.length > 0 ? (
           <MovementList movements={shown} accounts={store.accounts} categories={store.categories} />
         ) : (
@@ -177,12 +171,13 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.6 },
   empty: { alignItems: 'center', gap: space.xs, paddingVertical: space.xxl },
+  // Encabezado «Cuentas» pegado al saldo, con un aire parecido al que hay entre las tarjetas y los movimientos.
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: space.xl,
-    marginBottom: space.sm,
+    marginTop: space.sm,
+    marginBottom: space.xxs,
     paddingLeft: space.xs,
     minHeight: 40,
   },

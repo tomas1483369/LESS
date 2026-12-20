@@ -57,6 +57,8 @@ export default function RootLayout() {
             name="registrar/ingreso"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
+          <Stack.Screen name="cuenta/nueva" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="cuenta/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack>
       </DataStoreProvider>
     </GestureHandlerRootView>

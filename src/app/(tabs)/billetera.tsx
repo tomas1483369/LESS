@@ -1,5 +1,8 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { TextButton } from '@/design/components/Buttons';
+import { Icon } from '@/design/components/Icon';
 import { ScreenHeader } from '@/design/components/ScreenHeader';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -10,6 +13,7 @@ import { useDataStore } from '@/features/data/store';
 
 export default function WalletScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   const { accounts, balanceOf, total } = useDataStore();
 
   return (
@@ -22,7 +26,14 @@ export default function WalletScreen() {
           Todas las cuentas
         </Text>
         {accounts.map((a) => (
-          <View key={a.id} style={[styles.row, { borderBottomColor: colors.hairline }]} accessible>
+          <Pressable
+            key={a.id}
+            onPress={() => router.push({ pathname: '/cuenta/[id]', params: { id: a.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={`${a.name}, ${a.kind}, saldo ${formatCOP(balanceOf(a.id))}. Editar`}
+            android_ripple={{ color: colors.hairline }}
+            style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+          >
             <View style={[styles.swatch, { backgroundColor: accountInks[a.ink] }]} />
             <View style={styles.rowText}>
               <Text variant="body">{a.name}</Text>
@@ -33,8 +44,12 @@ export default function WalletScreen() {
             <Text variant="body" weight="bold" tabular>
               {formatCOP(balanceOf(a.id))}
             </Text>
-          </View>
+            <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+          </Pressable>
         ))}
+        <View style={styles.newAccount}>
+          <TextButton label="Nueva cuenta" onPress={() => router.push('/cuenta/nueva')} />
+        </View>
       </ScrollView>
     </View>
   );
@@ -54,4 +69,6 @@ const styles = StyleSheet.create({
   },
   swatch: { width: 28, height: 18, borderRadius: 4 },
   rowText: { flex: 1 },
+  pressed: { opacity: 0.7 },
+  newAccount: { alignItems: 'flex-start', paddingHorizontal: space.xs, paddingTop: space.md },
 });

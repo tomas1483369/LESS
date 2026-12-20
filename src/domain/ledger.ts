@@ -47,3 +47,21 @@ export function totalBalance(
 ): number {
   return accounts.reduce((sum, a) => sum + accountBalance(a.openingBalance, entries, a.id), 0);
 }
+
+/** Saldos con signo (el saldo inicial puede ser negativo) → centavos. */
+export function signedPesosToMinor(pesos: number): number {
+  return pesos < 0 ? -pesosToMinor(-pesos) : pesosToMinor(pesos);
+}
+
+/** Centavos con signo → pesos enteros. */
+export function signedPesosFromMinor(minor: number): number {
+  return minor < 0 ? -pesosFromMinor(-minor) : pesosFromMinor(minor);
+}
+
+/**
+ * Saldo inicial que hace que la cuenta muestre `currentBalance` hoy (decisión 0014):
+ * saldo actual − (ingresos pagados − gastos pagados). Puede ser negativo.
+ */
+export function openingBalanceFor(currentBalance: number, entries: readonly LedgerEntry[], accountId: string): number {
+  return currentBalance - accountBalance(0, entries, accountId);
+}

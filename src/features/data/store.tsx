@@ -12,12 +12,12 @@ import { getOrCreateDatabaseKey } from '@/db/key';
 import migrations from '@/db/migrations/migrations';
 import { accounts as accountsTable, categories as categoriesTable, movements as movementsTable } from '@/db/schema';
 import { seedIfEmpty } from '@/db/seed';
-import { accountBalance, totalBalance } from '@/domain/ledger';
+import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
 import { movementToRow, rowToAccount, rowToCategory, rowToMovement } from './mappers';
-import type { Account, Category, Movement, NewMovement } from './types';
+import type { Account, AccountInput, Category, Movement, NewMovement } from './types';
 
-export type { Account, Category, Movement, NewMovement } from './types';
+export type { Account, AccountInput, Category, Movement, NewMovement } from './types';
 
 type DataStore = {
   accounts: Account[];
@@ -32,6 +32,14 @@ type DataStore = {
   /** El último movimiento registrado, para ofrecer «Deshacer». */
   justAdded: Movement | null;
   dismissJustAdded: () => void;
+  /** Crea una cuenta con su saldo actual. */
+  addAccount: (input: AccountInput) => Account;
+  /** Edita una cuenta; el saldo actual se guarda como saldo inicial calculado (decisión 0014). */
+  updateAccount: (id: string, input: AccountInput) => void;
+  /** Movimientos (no borrados) de una cuenta. */
+  movementCountOf: (accountId: string) => number;
+  /** Archiva una cuenta sin movimientos. Devuelve false si tiene movimientos. */
+  archiveAccount: (id: string) => boolean;
 };
 
 const DataStoreContext = createContext<DataStore | null>(null);
@@ -156,6 +164,64 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
     [db],
   );
 
+  const addAccount = useCallback(
+    (input: AccountInput) => {
+      const now = new Date().toISOString();
+      const id = Crypto.randomUUID();
+      const sortOrder = accountRows.reduce((max, a) => Math.max(max, a.sortOrder), -1) + 1;
+      const row = {
+        id,
+        name: input.name.trim(),
+        kind: input.kind.trim(),
+        ink: input.ink,
+        openingBalanceMinor: signedPesosToMinor(input.currentBalance),
+        currencyCode: 'COP',
+        sortOrder,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      };
+      if (!row.name) throw new Error('La cuenta necesita un nombre');
+      db.insert(accountsTable).values(row).run();
+      return rowToAccount(row);
+    },
+    [db, accountRows],
+  );
+
+  const updateAccount = useCallback(
+    (id: string, input: AccountInput) => {
+      const name = input.name.trim();
+      if (!name) throw new Error('La cuenta necesita un nombre');
+      const opening = openingBalanceFor(input.currentBalance, movements, id);
+      db.update(accountsTable)
+        .set({
+          name,
+          kind: input.kind.trim(),
+          ink: input.ink,
+          openingBalanceMinor: signedPesosToMinor(opening),
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(accountsTable.id, id))
+        .run();
+    },
+    [db, movements],
+  );
+
+  const movementCountOf = useCallback(
+    (accountId: string) => movements.reduce((n, m) => (m.accountId === accountId ? n + 1 : n), 0),
+    [movements],
+  );
+
+  const archiveAccount = useCallback(
+    (id: string) => {
+      if (movementCountOf(id) > 0) return false;
+      const now = new Date().toISOString();
+      db.update(accountsTable).set({ deletedAt: now, updatedAt: now }).where(eq(accountsTable.id, id)).run();
+      return true;
+    },
+    [db, movementCountOf],
+  );
+
   const value = useMemo<DataStore>(
     () => ({
       accounts,
@@ -168,8 +234,26 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       restoreMovement,
       justAdded,
       dismissJustAdded,
+      addAccount,
+      updateAccount,
+      movementCountOf,
+      archiveAccount,
     }),
-    [accounts, categories, movements, balanceOf, addMovement, removeMovement, restoreMovement, justAdded, dismissJustAdded],
+    [
+      accounts,
+      categories,
+      movements,
+      balanceOf,
+      addMovement,
+      removeMovement,
+      restoreMovement,
+      justAdded,
+      dismissJustAdded,
+      addAccount,
+      updateAccount,
+      movementCountOf,
+      archiveAccount,
+    ],
   );
 
   if (!ready) return null;

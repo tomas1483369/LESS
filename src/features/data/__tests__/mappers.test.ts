@@ -69,3 +69,10 @@ describe('mapeo entre la base (amount_minor) y las pantallas (pesos)', () => {
     expect(a).toEqual({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 50_000 });
   });
 });
+
+describe('cuentas con saldo inicial negativo (decisión 0014)', () => {
+  it('lee un saldo inicial negativo', () => {
+    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: -20_000_000, currencyCode: 'COP', sortOrder: 0, ...stamps });
+    expect(a.openingBalance).toBe(-200_000);
+  });
+});
