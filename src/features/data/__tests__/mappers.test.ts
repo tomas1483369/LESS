@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { movementToRow, rowToAccount, rowToMovement } from '../mappers';
+import { movementPatch, movementToRow, rowToAccount, rowToMovement } from '../mappers';
 
 const stamps = { createdAt: '2026-12-20T12:00:00.000Z', updatedAt: '2026-12-20T12:00:00.000Z', deletedAt: null };
 
@@ -90,5 +90,34 @@ describe('diseño de tarjeta de la cuenta (decisión 0015)', () => {
 
   it('una clave que ya no existe se lee como nula', () => {
     expect(rowToAccount({ ...base, cardArt: 'diseno-retirado' }).cardArt).toBeNull();
+  });
+});
+
+describe('movementPatch (editar un movimiento)', () => {
+  it('convierte los datos editados y solo toca updated_at', () => {
+    const patch = movementPatch(
+      { type: 'expense', amount: 18_000, accountId: 'b', categoryId: 'r', name: 'Cena', note: 'con Ana', paid: false, date: '2026-12-19', time: '20:15' },
+      '2026-12-20T15:00:00.000Z',
+    );
+    expect(patch).toEqual({
+      type: 'expense',
+      amountMinor: 1_800_000,
+      accountId: 'b',
+      categoryId: 'r',
+      name: 'Cena',
+      note: 'con Ana',
+      isPaid: false,
+      transactionDate: '2026-12-19',
+      transactionTime: '20:15',
+      updatedAt: '2026-12-20T15:00:00.000Z',
+    });
+    expect(patch).not.toHaveProperty('id');
+    expect(patch).not.toHaveProperty('createdAt');
+  });
+
+  it('rechaza un monto de cero', () => {
+    expect(() =>
+      movementPatch({ type: 'expense', amount: 0, accountId: 'b', categoryId: 'r', name: '', note: '', paid: true, date: '2026-12-19', time: '20:15' }, 'now'),
+    ).toThrow();
   });
 });

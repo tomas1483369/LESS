@@ -14,7 +14,7 @@ import { accounts as accountsTable, categories as categoriesTable, movements as 
 import { seedIfEmpty } from '@/db/seed';
 import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
-import { movementToRow, rowToAccount, rowToCategory, rowToMovement } from './mappers';
+import { movementPatch, movementToRow, rowToAccount, rowToCategory, rowToMovement } from './mappers';
 import type { Account, AccountInput, Category, Movement, NewMovement } from './types';
 
 export type { Account, AccountInput, Category, Movement, NewMovement } from './types';
@@ -26,6 +26,8 @@ type DataStore = {
   balanceOf: (accountId: string) => number;
   total: number;
   addMovement: (m: NewMovement) => Movement;
+  /** Corrige un movimiento existente (conserva su id y su fecha de creación). */
+  updateMovement: (id: string, m: NewMovement) => void;
   /** Borrado lógico (deleted_at): se puede deshacer con `restoreMovement`. */
   removeMovement: (id: string) => void;
   restoreMovement: (m: Movement) => void;
@@ -143,6 +145,13 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
     [db],
   );
 
+  const updateMovement = useCallback(
+    (id: string, m: NewMovement) => {
+      db.update(movementsTable).set(movementPatch(m, new Date().toISOString())).where(eq(movementsTable.id, id)).run();
+    },
+    [db],
+  );
+
   const removeMovement = useCallback(
     (id: string) => {
       const now = new Date().toISOString();
@@ -232,6 +241,7 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       balanceOf,
       total: totalBalance(accounts, movements),
       addMovement,
+      updateMovement,
       removeMovement,
       restoreMovement,
       justAdded,
@@ -247,6 +257,7 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       movements,
       balanceOf,
       addMovement,
+      updateMovement,
       removeMovement,
       restoreMovement,
       justAdded,

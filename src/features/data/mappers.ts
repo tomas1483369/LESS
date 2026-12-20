@@ -61,3 +61,20 @@ export function movementToRow(m: NewMovement, id: string, now: string): Movement
     deletedAt: null,
   };
 }
+
+/** Campos que cambian al editar un movimiento: conserva id y created_at; actualiza updated_at. */
+export function movementPatch(m: NewMovement, now: string) {
+  if (m.amount <= 0) throw new RangeError('El monto de un movimiento debe ser mayor que cero');
+  return {
+    type: m.type,
+    amountMinor: pesosToMinor(m.amount),
+    accountId: m.accountId,
+    categoryId: m.categoryId,
+    name: m.name,
+    note: m.note,
+    isPaid: m.paid,
+    transactionDate: m.date,
+    transactionTime: m.time,
+    updatedAt: now,
+  };
+}
