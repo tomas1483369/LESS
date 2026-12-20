@@ -1,12 +1,9 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AccountCard } from '@/design/components/AccountCard';
 import { BalanceHero } from '@/design/components/BalanceHero';
-import { IconButton, TextButton } from '@/design/components/Buttons';
+import { TextButton } from '@/design/components/Buttons';
 import { CaptureMenu } from '@/design/components/CaptureMenu';
 import { Icon } from '@/design/components/Icon';
 import { Snackbar } from '@/design/components/Snackbar';
@@ -26,7 +23,6 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const store = useDemoStore();
-  const [stacked, setStacked] = useState(false);
 
   const monthly = store.movements.filter((m) => isSameMonth(m.date));
   const monthIncome = monthly.filter((m) => m.type === 'income').reduce((s, m) => s + m.amount, 0);
@@ -35,7 +31,6 @@ export default function HomeScreen() {
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, RECENT_COUNT);
 
-  const fade = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
   const justAdded = store.justAdded;
 
   return (
@@ -75,34 +70,9 @@ export default function HomeScreen() {
           <Text variant="heading" accessibilityRole="header">
             Cuentas
           </Text>
-          <View style={styles.sectionActions}>
-            <IconButton
-              icon="layers"
-              label={stacked ? 'Ver cuentas en fila' : 'Agrupar cuentas en pila'}
-              selected={stacked}
-              onPress={() => setStacked((s) => !s)}
-            />
-          </View>
         </View>
 
-        {stacked ? (
-          <Animated.View key="stack" entering={fade}>
-            <AccountStack accounts={store.accounts} balanceOf={store.balanceOf} size="compact" />
-          </Animated.View>
-        ) : (
-          <Animated.View key="row" entering={fade} style={styles.accountRow}>
-            {store.accounts.map((a) => (
-              <View
-                key={a.id}
-                style={styles.accountCell}
-                accessible
-                accessibilityLabel={`${a.name}, saldo ${formatCOP(store.balanceOf(a.id))}`}
-              >
-                <AccountCard name={a.name} kind={a.kind} balance={store.balanceOf(a.id)} ink={a.ink} />
-              </View>
-            ))}
-          </Animated.View>
-        )}
+        <AccountStack accounts={store.accounts} balanceOf={store.balanceOf} size="compact" />
 
         <View style={styles.sectionHead}>
           <Text variant="heading" accessibilityRole="header">
@@ -165,8 +135,6 @@ const styles = StyleSheet.create({
     marginTop: space.xxl,
     marginBottom: space.sm,
     paddingLeft: space.xs,
+    minHeight: 40,
   },
-  sectionActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  accountRow: { flexDirection: 'row', gap: space.sm + 2 },
-  accountCell: { flex: 1 },
 });
