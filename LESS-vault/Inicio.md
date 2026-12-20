@@ -44,6 +44,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0012 Logo Sello del menos]]
 - [[0013 Categorías y cuentas iniciales]]
 - [[0014 Editar el saldo como saldo actual]]
+- [[0015 Diseños de tarjeta de cuenta]]
 
 ## Relación con el código
 
