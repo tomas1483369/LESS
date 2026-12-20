@@ -56,8 +56,8 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
 - [x] **T1**: Jest + reglas de dominio con TDD: conversión pesos ↔ `amount_minor` (COP), saldo de una cuenta (solo lo pagado; el ingreso suma y el gasto resta), total, y filtro por mes.
   - Aceptación: hay RED observado antes de cada regla, y luego GREEN; `npm test` pasa.
   - Risk: alto (cálculo de dinero; el usuario no ha definido la lista de ítems de alto riesgo) → commit propio.
-  - Evidencia (2026-12-20): **RED** con `npx jest`, que falla con «Cannot find module '../ledger'» (7 pruebas escritas antes del código). **GREEN** con `src/domain/ledger.ts`: 7/7 pasan en 0,7 s. REFACTOR: no hizo falta. Las reglas del mes ya existían en `src/domain/dates.ts` (`isInYearMonth`), así que no se duplicaron. typecheck y `eslint --no-cache` pasan.
-  - Commit: el de T1.
+  - Evidencia (2026-12-20): **RED** con `npx jest`, que falla con «Cannot find module '../ledger'» (7 pruebas escritas antes del código). **GREEN** con `src/domain/ledger.ts`: 7/7 pasan en 0,7 s. REFACTOR: no hizo falta. Las reglas del mes ya existían en `src/domain/dates.ts` (`isInYearMonth`), así que no se duplicaron. **Corrección:** el commit `8a3ed3a` se hizo con el typecheck en rojo (`describe`/`it`/`expect` sin tipos; el `| tail` ocultó el código de salida). Se arregló importando de `@jest/globals` (ahora devDependency explícita) en el commit siguiente; typecheck, `eslint --no-cache` y Jest (7/7) pasan.
+  - Commit: `8a3ed3a` y su arreglo.
 - [ ] **T2**: esquema Drizzle (`accounts`, `categories`, `movements` + índices), migración y datos iniciales de la 0013 (idempotentes).
   - Aceptación: `drizzle-kit generate` produce la migración; los datos iniciales se crean una sola vez; typecheck y lint pasan.
   - Risk: none
@@ -87,6 +87,8 @@ Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar ga
 T2: el esquema Drizzle, la migración y los datos iniciales.
 
 ## Log
+
+- 2026-12-20, T1: **verificar siempre con `set -o pipefail` o sin `| tail`**; un pipe ocultó un typecheck fallido.
 
 - 2026-12-20: el usuario define las categorías (6 de ingreso y 16 de gasto), «nombre + nota» sin descripción, las cuentas Nequi/Bancolombia/Efectivo en $0 y las favoritas Comida/Transporte/Supermercado → [[0013 Categorías y cuentas iniciales]]. Pide subir develop (hecho: `abeb9c2`).
 - 2026-12-20: el diseño final ya no muestra las favoritas en el «+» (lista corta por uso reciente, `CaptureLauncher`). Se guarda `is_favorite` en la categoría porque la 0011 y el usuario las piden; usarlo en la UI es trabajo de diseño.

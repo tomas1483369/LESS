@@ -1,3 +1,5 @@
+import { describe, expect, it } from '@jest/globals';
+
 import { accountBalance, pesosFromMinor, pesosToMinor, totalBalance, type LedgerEntry } from '../ledger';
 
 describe('pesosToMinor / pesosFromMinor (COP, exponente ISO 4217 = 2)', () => {
