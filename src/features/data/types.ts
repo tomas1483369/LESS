@@ -69,3 +69,11 @@ export type Transfer = {
 };
 
 export type NewTransfer = Omit<Transfer, 'id'>;
+
+/** Lo que se edita de una categoría (el tipo solo se elige al crearla). */
+export type CategoryInput = {
+  name: string;
+  icon: IconName;
+  tone: CategoryTone;
+  isFavorite: boolean;
+};

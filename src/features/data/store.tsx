@@ -23,6 +23,7 @@ import {
   restoreEncryptedBackup,
   type BackupSummary,
 } from '@/db/backup';
+import { categoryNameProblem } from '@/domain/categories';
 import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
 import {
@@ -35,9 +36,27 @@ import {
   transferPatch,
   transferToRow,
 } from './mappers';
-import type { Account, AccountInput, Category, Movement, NewMovement, NewTransfer, Transfer } from './types';
+import type {
+  Account,
+  AccountInput,
+  Category,
+  CategoryInput,
+  Movement,
+  NewMovement,
+  NewTransfer,
+  Transfer,
+} from './types';
 
-export type { Account, AccountInput, Category, Movement, NewMovement, NewTransfer, Transfer } from './types';
+export type {
+  Account,
+  AccountInput,
+  Category,
+  CategoryInput,
+  Movement,
+  NewMovement,
+  NewTransfer,
+  Transfer,
+} from './types';
 
 type DataStore = {
   accounts: Account[];
@@ -68,6 +87,13 @@ type DataStore = {
   movementCountOf: (accountId: string) => number;
   /** Archiva una cuenta sin movimientos. Devuelve false si tiene movimientos. */
   archiveAccount: (id: string) => boolean;
+  /** Crea una categoría; lanza un error si el nombre no sirve. */
+  addCategory: (type: 'expense' | 'income', input: CategoryInput) => Category;
+  updateCategory: (id: string, input: CategoryInput) => void;
+  /** Movimientos (no borrados) de una categoría. */
+  categoryUseCount: (categoryId: string) => number;
+  /** Archiva una categoría sin movimientos. Devuelve false si tiene movimientos. */
+  archiveCategory: (id: string) => boolean;
   /** Copia cifrada completa en `path` (decisión 0017). */
   exportBackup: (path: string, password: string, appVersion: string) => BackupSummary;
   /** Resumen de una copia sin tocar los datos; falla con la contraseña incorrecta. */
@@ -313,6 +339,65 @@ function LiveStore({
     [db],
   );
 
+  const addCategory = useCallback(
+    (type: 'expense' | 'income', input: CategoryInput) => {
+      const problem = categoryNameProblem(input.name, type, categories);
+      if (problem) throw new Error(problem);
+      const now = new Date().toISOString();
+      const sortOrder = categoryRows.filter((c) => c.type === type).reduce((max, c) => Math.max(max, c.sortOrder), -1) + 1;
+      const row = {
+        id: Crypto.randomUUID(),
+        name: input.name.trim(),
+        icon: input.icon,
+        tone: input.tone,
+        type,
+        isFavorite: input.isFavorite,
+        sortOrder,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      };
+      db.insert(categoriesTable).values(row).run();
+      return rowToCategory(row);
+    },
+    [db, categories, categoryRows],
+  );
+
+  const updateCategory = useCallback(
+    (id: string, input: CategoryInput) => {
+      const current = categories.find((c) => c.id === id);
+      if (!current) throw new Error('La categoría ya no existe');
+      const problem = categoryNameProblem(input.name, current.type, categories, id);
+      if (problem) throw new Error(problem);
+      db.update(categoriesTable)
+        .set({
+          name: input.name.trim(),
+          icon: input.icon,
+          tone: input.tone,
+          isFavorite: input.isFavorite,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(categoriesTable.id, id))
+        .run();
+    },
+    [db, categories],
+  );
+
+  const categoryUseCount = useCallback(
+    (categoryId: string) => movements.reduce((n, m) => (m.categoryId === categoryId ? n + 1 : n), 0),
+    [movements],
+  );
+
+  const archiveCategory = useCallback(
+    (id: string) => {
+      if (categoryUseCount(id) > 0) return false;
+      const now = new Date().toISOString();
+      db.update(categoriesTable).set({ deletedAt: now, updatedAt: now }).where(eq(categoriesTable.id, id)).run();
+      return true;
+    },
+    [db, categoryUseCount],
+  );
+
   const exportBackup = useCallback(
     (path: string, password: string, appVersion: string) => exportEncryptedBackup(sqlite, path, password, appVersion),
     [sqlite],
@@ -353,6 +438,10 @@ function LiveStore({
       exportBackup,
       readBackup,
       restoreBackup,
+      addCategory,
+      updateCategory,
+      categoryUseCount,
+      archiveCategory,
     }),
     [
       accounts,
@@ -376,6 +465,10 @@ function LiveStore({
       exportBackup,
       readBackup,
       restoreBackup,
+      addCategory,
+      updateCategory,
+      categoryUseCount,
+      archiveCategory,
     ],
   );
 
