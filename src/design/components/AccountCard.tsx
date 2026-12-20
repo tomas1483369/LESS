@@ -2,9 +2,9 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 
+import { cardArts, type CardArtKey } from '../cardArt';
 import { useTheme } from '../theme';
-import { accountInks, radius, space, type AccountInk } from '../tokens';
-import { Guilloche } from './Guilloche';
+import { radius, space, type AccountInk } from '../tokens';
 import { Text } from './Text';
 
 type AccountCardProps = {
@@ -20,10 +20,12 @@ type AccountCardProps = {
   size?: 'compact' | 'stacked' | 'full';
   /** Montos ocultos (el ojito). */
   hidden?: boolean;
+  /** Diseño de la tarjeta (ver `cardArts`). Sin diseño: la tinta de la cuenta. */
+  art?: CardArtKey;
   style?: ViewStyle;
 };
 
-/** Tarjeta de cuenta teñida con su tinta, como la denominación de un billete. */
+/** Tarjeta de cuenta: su diseño (o su tinta) con nombre, tipo y saldo encima. */
 export function AccountCard({
   name,
   kind,
@@ -31,29 +33,35 @@ export function AccountCard({
   ink,
   size = 'compact',
   hidden = false,
+  art = 'generico',
   style,
 }: AccountCardProps) {
   const amount = hidden ? HIDDEN_AMOUNT : formatCOP(balance);
   const { scheme } = useTheme();
-  const color = accountInks[ink];
+  const design = cardArts[art] ?? cardArts.generico;
+  const color = design.background(ink);
+  const fg = design.fg;
+  const muted = { color: design.fgMuted };
   const full = size === 'full';
-  const rings = 'rgba(255,255,255,0.16)';
+  const Art = design.Art;
 
   if (size === 'stacked') {
     return (
       <View
         style={[styles.stacked, { backgroundColor: color }, scheme === 'dark' && styles.darkEdge, style]}
       >
-        <Guilloche cx={320} cy={110} rings={14} step={8} color={rings} />
+        <View pointerEvents="none" style={styles.stackedArtZone}>
+          <Art h={STACKED_ART_HEIGHT} size="stacked" ink={ink} />
+        </View>
         <View style={styles.stackedHead}>
-          <Text variant="body" weight="bold" tone="onInk" numberOfLines={1} style={styles.shrink}>
+          <Text variant="body" weight="bold" color={fg} numberOfLines={1} style={styles.shrink}>
             {name}
           </Text>
-          <Text variant="body" weight="extrabold" tone="onInk" tabular numberOfLines={1}>
+          <Text variant="body" weight="extrabold" color={fg} tabular numberOfLines={1}>
             {amount}
           </Text>
         </View>
-        <Text variant="caption" tone="onInk" style={styles.dim} numberOfLines={1}>
+        <Text variant="caption" color={fg} style={muted} numberOfLines={1}>
           {kind}
         </Text>
       </View>
@@ -70,18 +78,19 @@ export function AccountCard({
       ]}
     >
       {full ? (
-        <>
-          <Guilloche cx={300} cy={170} rings={20} step={9} color={rings} />
-          <Guilloche cx={40} cy={-20} rings={8} step={10} color={rings} />
-        </>
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <Art h={FULL_CARD_HEIGHT} size="full" ink={ink} />
+        </View>
       ) : (
-        <Guilloche cx={110} cy={96} rings={9} step={6} color={rings} />
+        <View pointerEvents="none" style={styles.compactArtZone}>
+          <Art h={COMPACT_ART_HEIGHT} size="compact" ink={ink} />
+        </View>
       )}
 
       <View style={styles.head}>
         <Text
           variant={full ? 'heading' : 'label'}
-          tone="onInk"
+          color={fg}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={0.7}
@@ -89,7 +98,7 @@ export function AccountCard({
           {name}
         </Text>
         {full ? (
-          <Text variant="caption" tone="onInk" style={styles.dim} numberOfLines={1}>
+          <Text variant="caption" color={fg} style={muted} numberOfLines={1}>
             {kind}
           </Text>
         ) : null}
@@ -97,14 +106,14 @@ export function AccountCard({
 
       <View>
         {full ? (
-          <Text variant="caption" tone="onInk" style={styles.dim}>
+          <Text variant="caption" color={fg} style={muted}>
             Saldo
           </Text>
         ) : null}
         <Text
           variant={full ? 'amount' : 'body'}
           weight="extrabold"
-          tone="onInk"
+          color={fg}
           tabular
           numberOfLines={1}
           adjustsFontSizeToFit
@@ -119,11 +128,22 @@ export function AccountCard({
 /** Altos de las tarjetas de pila; la pila los usa para calcular los asomos. */
 export const FULL_CARD_HEIGHT = 196;
 export const STACKED_CARD_HEIGHT = 96;
+const COMPACT_CARD_HEIGHT = 104;
+
+/**
+ * Zonas del dibujo en los tamaños pequeños: dejan libre la línea de nombre y
+ * saldo (la que asoma en la pila) y el texto de abajo.
+ */
+const STACKED_TEXT_ROW = 44;
+const STACKED_ART_HEIGHT = STACKED_CARD_HEIGHT - STACKED_TEXT_ROW;
+const COMPACT_ART_TOP = 30;
+const COMPACT_ART_BOTTOM = 34;
+const COMPACT_ART_HEIGHT = COMPACT_CARD_HEIGHT - COMPACT_ART_TOP - COMPACT_ART_BOTTOM;
 
 const styles = StyleSheet.create({
   compact: {
     flex: 1,
-    minHeight: 104,
+    minHeight: COMPACT_CARD_HEIGHT,
     borderRadius: radius.lg,
     padding: space.md,
     justifyContent: 'space-between',
@@ -147,9 +167,24 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     overflow: 'hidden',
   },
+  stackedArtZone: {
+    position: 'absolute',
+    top: STACKED_TEXT_ROW,
+    bottom: 0,
+    left: '45%',
+    right: 0,
+    overflow: 'hidden',
+  },
+  compactArtZone: {
+    position: 'absolute',
+    top: COMPACT_ART_TOP,
+    bottom: COMPACT_ART_BOTTOM,
+    left: '30%',
+    right: 0,
+    overflow: 'hidden',
+  },
   stackedHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   shrink: { flex: 1 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm },
-  dim: { opacity: 0.82 },
   darkEdge: { borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },
 });
