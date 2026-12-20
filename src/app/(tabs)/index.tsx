@@ -22,7 +22,7 @@ import {
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
-import { useDemoStore } from '@/features/demo/store';
+import { useDataStore } from '@/features/data/store';
 import { MovementList } from '@/features/movements/MovementList';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
 
@@ -32,7 +32,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const store = useDemoStore();
+  const store = useDataStore();
 
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
   const [accountsCollapsed, setAccountsCollapsed] = useState(false);

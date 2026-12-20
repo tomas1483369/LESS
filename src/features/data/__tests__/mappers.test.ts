@@ -1,0 +1,71 @@
+import { describe, expect, it } from '@jest/globals';
+
+import { movementToRow, rowToAccount, rowToMovement } from '../mappers';
+
+const stamps = { createdAt: '2026-12-20T12:00:00.000Z', updatedAt: '2026-12-20T12:00:00.000Z', deletedAt: null };
+
+describe('mapeo entre la base (amount_minor) y las pantallas (pesos)', () => {
+  it('lee un movimiento en pesos', () => {
+    const m = rowToMovement({
+      id: 'a',
+      type: 'expense',
+      amountMinor: 1_600_000,
+      currencyCode: 'COP',
+      accountId: 'nequi',
+      categoryId: 'comida',
+      name: 'Almuerzo',
+      note: '',
+      isPaid: true,
+      transactionDate: '2026-12-20',
+      transactionTime: '12:05',
+      ...stamps,
+    });
+    expect(m).toEqual({
+      id: 'a',
+      type: 'expense',
+      amount: 16_000,
+      accountId: 'nequi',
+      categoryId: 'comida',
+      name: 'Almuerzo',
+      note: '',
+      paid: true,
+      date: '2026-12-20',
+      time: '12:05',
+    });
+  });
+
+  it('escribe un movimiento en centavos COP con sus marcas de tiempo', () => {
+    const row = movementToRow(
+      { type: 'income', amount: 2_600_000, accountId: 'b', categoryId: 's', name: 'Salario', note: 'dic', paid: false, date: '2026-12-19', time: '08:00' },
+      'id-1',
+      '2026-12-20T12:00:00.000Z',
+    );
+    expect(row).toEqual({
+      id: 'id-1',
+      type: 'income',
+      amountMinor: 260_000_000,
+      currencyCode: 'COP',
+      accountId: 'b',
+      categoryId: 's',
+      name: 'Salario',
+      note: 'dic',
+      isPaid: false,
+      transactionDate: '2026-12-19',
+      transactionTime: '08:00',
+      createdAt: '2026-12-20T12:00:00.000Z',
+      updatedAt: '2026-12-20T12:00:00.000Z',
+      deletedAt: null,
+    });
+  });
+
+  it('rechaza un monto de cero o negativo antes de llegar a la base', () => {
+    const base = { type: 'expense' as const, accountId: 'n', categoryId: 'c', name: '', note: '', paid: true, date: '2026-12-20', time: '10:00' };
+    expect(() => movementToRow({ ...base, amount: 0 }, 'x', 'now')).toThrow();
+    expect(() => movementToRow({ ...base, amount: -5 }, 'x', 'now')).toThrow();
+  });
+
+  it('lee el saldo inicial de una cuenta en pesos', () => {
+    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 5_000_000, currencyCode: 'COP', sortOrder: 0, ...stamps });
+    expect(a).toEqual({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 50_000 });
+  });
+});

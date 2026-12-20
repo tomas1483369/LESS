@@ -1,5 +1,80 @@
-// Esquema de la base de datos de LESS (Drizzle).
-// Las tablas reales (cuentas, movimientos, categorías) llegan con la feature del modelo de datos,
-// siguiendo las reglas de la decisión 0007: amount_minor + currency_code (ISO 4217), transaction_date,
-// UUID, created_at, updated_at y deleted_at.
-export {};
+// Esquema de la base de datos de LESS (Drizzle). Reglas de la decisión 0007:
+// amount_minor + currency_code (ISO 4217), transaction_date separado de created_at,
+// UUID, created_at, updated_at y deleted_at (borrado lógico).
+import { sql } from 'drizzle-orm';
+import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+const timestamps = {
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+  deletedAt: text('deleted_at'),
+};
+
+export const accounts = sqliteTable('accounts', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  kind: text('kind').notNull(),
+  /** Tinta de la tarjeta (`AccountInk` de src/design/tokens.ts). */
+  ink: text('ink').notNull(),
+  openingBalanceMinor: integer('opening_balance_minor').notNull().default(0),
+  currencyCode: text('currency_code').notNull().default('COP'),
+  sortOrder: integer('sort_order').notNull().default(0),
+  ...timestamps,
+});
+
+export const categories = sqliteTable(
+  'categories',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    /** Nombre del ícono Feather. */
+    icon: text('icon').notNull(),
+    /** Color por defecto (`CategoryTone` de src/design/tokens.ts). */
+    tone: text('tone').notNull(),
+    type: text('type', { enum: ['expense', 'income'] }).notNull(),
+    isFavorite: integer('is_favorite', { mode: 'boolean' }).notNull().default(false),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [check('categories_type_check', sql`${t.type} in ('expense', 'income')`)],
+);
+
+export const movements = sqliteTable(
+  'movements',
+  {
+    id: text('id').primaryKey(),
+    type: text('type', { enum: ['expense', 'income'] }).notNull(),
+    /** Siempre positivo; el tipo da el signo. Unidad mínima ISO 4217 (COP: centavos). */
+    amountMinor: integer('amount_minor').notNull(),
+    currencyCode: text('currency_code').notNull().default('COP'),
+    accountId: text('account_id')
+      .notNull()
+      .references(() => accounts.id),
+    categoryId: text('category_id')
+      .notNull()
+      .references(() => categories.id),
+    /** Qué fue exactamente («Almuerzo corrientazo»). Vacío = se muestra la categoría. */
+    name: text('name').notNull().default(''),
+    /** Nota opcional (hasta 300 caracteres). */
+    note: text('note').notNull().default(''),
+    /** Pendiente = no pagado o no recibido: no mueve el saldo. */
+    isPaid: integer('is_paid', { mode: 'boolean' }).notNull().default(true),
+    /** Fecha local `YYYY-MM-DD` de cuando ocurrió (puede ser futura). */
+    transactionDate: text('transaction_date').notNull(),
+    /** Hora local `HH:mm`. */
+    transactionTime: text('transaction_time').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    check('movements_type_check', sql`${t.type} in ('expense', 'income')`),
+    check('movements_amount_check', sql`${t.amountMinor} > 0`),
+    check('movements_note_length_check', sql`length(${t.note}) <= 300`),
+    index('movements_date_idx').on(t.transactionDate, t.transactionTime),
+    index('movements_account_idx').on(t.accountId),
+    index('movements_category_date_idx').on(t.categoryId, t.transactionDate, t.transactionTime),
+  ],
+);
+
+export type AccountRow = typeof accounts.$inferSelect;
+export type CategoryRow = typeof categories.$inferSelect;
+export type MovementRow = typeof movements.$inferSelect;

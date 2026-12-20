@@ -6,11 +6,11 @@ import { useTheme } from '@/design/theme';
 import { accountInks, space } from '@/design/tokens';
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
-import { useDemoStore } from '@/features/demo/store';
+import { useDataStore } from '@/features/data/store';
 
 export default function WalletScreen() {
   const { colors } = useTheme();
-  const { accounts, balanceOf, total } = useDemoStore();
+  const { accounts, balanceOf, total } = useDataStore();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>

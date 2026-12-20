@@ -13,7 +13,7 @@ import { AccountCard, FULL_CARD_HEIGHT, STACKED_CARD_HEIGHT } from '@/design/com
 import { Text } from '@/design/components/Text';
 import { motion, radius, space } from '@/design/tokens';
 import { formatCOP } from '@/domain/money';
-import type { Account } from '@/features/demo/store';
+import type { Account } from '@/features/data/store';
 
 /**
  * Medidas por tamaño. `compact` (Inicio): cada tarjeta de atrás asoma su nombre y

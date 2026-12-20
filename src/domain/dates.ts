@@ -90,3 +90,11 @@ export function yearMonthOf(iso: string): YearMonth {
   const [y, m] = iso.split('-').map(Number);
   return { year: y, month: m - 1 };
 }
+
+/** Fecha local `YYYY-MM-DD` (no UTC): la que el usuario ve en su calendario. */
+export function localISODate(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}

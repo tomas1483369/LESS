@@ -4,7 +4,7 @@ import { MovementRow } from '@/design/components/MovementRow';
 import { Text } from '@/design/components/Text';
 import { space } from '@/design/tokens';
 import { dayLabel } from '@/domain/dates';
-import type { Account, Category, Movement } from '@/features/demo/store';
+import type { Account, Category, Movement } from '@/features/data/store';
 
 type Props = {
   movements: Movement[];

@@ -1,0 +1,201 @@
+// Datos reales de LESS sobre la base cifrada (SQLCipher + Drizzle). Reemplaza al store de ejemplo
+// con la misma forma, para que las pantallas solo cambien el import (odd/tasks/modelo-datos.md).
+import { and, asc, desc, eq, isNull } from 'drizzle-orm';
+import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
+import * as Crypto from 'expo-crypto';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { openEncryptedDatabase, type OpenedDatabase } from '@/db/client';
+import { getOrCreateDatabaseKey } from '@/db/key';
+import migrations from '@/db/migrations/migrations';
+import { accounts as accountsTable, categories as categoriesTable, movements as movementsTable } from '@/db/schema';
+import { seedIfEmpty } from '@/db/seed';
+import { accountBalance, totalBalance } from '@/domain/ledger';
+
+import { movementToRow, rowToAccount, rowToCategory, rowToMovement } from './mappers';
+import type { Account, Category, Movement, NewMovement } from './types';
+
+export type { Account, Category, Movement, NewMovement } from './types';
+
+type DataStore = {
+  accounts: Account[];
+  categories: Category[];
+  movements: Movement[];
+  balanceOf: (accountId: string) => number;
+  total: number;
+  addMovement: (m: NewMovement) => Movement;
+  /** Borrado lógico (deleted_at): se puede deshacer con `restoreMovement`. */
+  removeMovement: (id: string) => void;
+  restoreMovement: (m: Movement) => void;
+  /** El último movimiento registrado, para ofrecer «Deshacer». */
+  justAdded: Movement | null;
+  dismissJustAdded: () => void;
+};
+
+const DataStoreContext = createContext<DataStore | null>(null);
+
+type ProviderProps = { children: ReactNode; onReady?: () => void };
+
+export function DataStoreProvider({ children, onReady }: ProviderProps) {
+  const [opened, setOpened] = useState<OpenedDatabase | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getOrCreateDatabaseKey()
+      .then((key) => setOpened(openEncryptedDatabase(key)))
+      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
+  }, []);
+
+  useEffect(() => {
+    if (error) onReady?.();
+  }, [error, onReady]);
+
+  if (error) return <DataError message={error} />;
+  if (!opened) return null;
+  return (
+    <Migrated opened={opened} onReady={onReady}>
+      {children}
+    </Migrated>
+  );
+}
+
+function Migrated({ opened, children, onReady }: ProviderProps & { opened: OpenedDatabase }) {
+  const { success, error } = useMigrations(opened.db, migrations);
+  // seedIfEmpty es idempotente (solo actúa si no hay categorías), así que es seguro calcularlo aquí.
+  const seed = useMemo(() => {
+    if (!success) return null;
+    try {
+      seedIfEmpty(opened);
+      return { error: null };
+    } catch (e: unknown) {
+      return { error: e instanceof Error ? e.message : String(e) };
+    }
+  }, [success, opened]);
+  const seedError = seed?.error ?? null;
+  const seeded = seed !== null && seed.error === null;
+
+  const failure = error?.message ?? seedError;
+  useEffect(() => {
+    if (failure) onReady?.();
+  }, [failure, onReady]);
+
+  if (failure) return <DataError message={failure} />;
+  if (!seeded) return null;
+  return (
+    <LiveStore opened={opened} onReady={onReady}>
+      {children}
+    </LiveStore>
+  );
+}
+
+function LiveStore({ opened, children, onReady }: ProviderProps & { opened: OpenedDatabase }) {
+  const { db } = opened;
+
+  const { data: accountRows, updatedAt: accountsAt } = useLiveQuery(
+    db.select().from(accountsTable).where(isNull(accountsTable.deletedAt)).orderBy(asc(accountsTable.sortOrder)),
+  );
+  const { data: categoryRows } = useLiveQuery(
+    db.select().from(categoriesTable).where(isNull(categoriesTable.deletedAt)).orderBy(asc(categoriesTable.sortOrder)),
+  );
+  const { data: movementRows } = useLiveQuery(
+    db
+      .select()
+      .from(movementsTable)
+      .where(isNull(movementsTable.deletedAt))
+      .orderBy(desc(movementsTable.transactionDate), desc(movementsTable.transactionTime), desc(movementsTable.createdAt)),
+  );
+
+  const accounts = useMemo(() => accountRows.map(rowToAccount), [accountRows]);
+  const categories = useMemo(() => categoryRows.map(rowToCategory), [categoryRows]);
+  const movements = useMemo(() => movementRows.map(rowToMovement), [movementRows]);
+
+  const ready = accountsAt !== undefined;
+  useEffect(() => {
+    if (ready) onReady?.();
+  }, [ready, onReady]);
+
+  const [justAdded, setJustAdded] = useState<Movement | null>(null);
+  const dismissJustAdded = useCallback(() => setJustAdded(null), []);
+
+  const balanceOf = useCallback(
+    (accountId: string) => accountBalance(accounts.find((a) => a.id === accountId)?.openingBalance ?? 0, movements, accountId),
+    [accounts, movements],
+  );
+
+  const addMovement = useCallback(
+    (m: NewMovement) => {
+      const row = movementToRow(m, Crypto.randomUUID(), new Date().toISOString());
+      db.insert(movementsTable).values(row).run();
+      const created = rowToMovement(row);
+      setJustAdded(created);
+      return created;
+    },
+    [db],
+  );
+
+  const removeMovement = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString();
+      db.update(movementsTable)
+        .set({ deletedAt: now, updatedAt: now })
+        .where(and(eq(movementsTable.id, id), isNull(movementsTable.deletedAt)))
+        .run();
+    },
+    [db],
+  );
+
+  const restoreMovement = useCallback(
+    (m: Movement) => {
+      db.update(movementsTable)
+        .set({ deletedAt: null, updatedAt: new Date().toISOString() })
+        .where(eq(movementsTable.id, m.id))
+        .run();
+    },
+    [db],
+  );
+
+  const value = useMemo<DataStore>(
+    () => ({
+      accounts,
+      categories,
+      movements,
+      balanceOf,
+      total: totalBalance(accounts, movements),
+      addMovement,
+      removeMovement,
+      restoreMovement,
+      justAdded,
+      dismissJustAdded,
+    }),
+    [accounts, categories, movements, balanceOf, addMovement, removeMovement, restoreMovement, justAdded, dismissJustAdded],
+  );
+
+  if (!ready) return null;
+  return <DataStoreContext.Provider value={value}>{children}</DataStoreContext.Provider>;
+}
+
+/** Si la base no abre (por ejemplo, sin cifrado), LESS no muestra datos ni deja registrar. */
+function DataError({ message }: { message: string }) {
+  return (
+    <View style={styles.error}>
+      <Text style={styles.errorTitle}>No se pudo abrir tus datos</Text>
+      <Text style={styles.errorBody} selectable>
+        {message}
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  error: { flex: 1, padding: 24, justifyContent: 'center', gap: 8 },
+  errorTitle: { fontSize: 20, fontWeight: '700' },
+  errorBody: { fontSize: 14 },
+});
+
+export function useDataStore(): DataStore {
+  const store = useContext(DataStoreContext);
+  if (!store) throw new Error('useDataStore debe usarse dentro de DataStoreProvider');
+  return store;
+}

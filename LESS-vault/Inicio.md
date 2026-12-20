@@ -42,6 +42,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0010 Navegar movimientos por mes]]
 - [[0011 Flujo de registro con categorías primero]]
 - [[0012 Logo Sello del menos]]
+- [[0013 Categorías y cuentas iniciales]]
 
 ## Relación con el código
 

@@ -1,10 +1,11 @@
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
+import * as schema from './schema';
+
 export const DATABASE_NAME = 'less.db';
 
-// El esquema se pasa a drizzle() cuando existan las tablas reales (src/db/schema.ts).
-export type Database = ExpoSQLiteDatabase;
+export type Database = ExpoSQLiteDatabase<typeof schema>;
 
 export type OpenedDatabase = {
   sqlite: SQLiteDatabase;
@@ -29,5 +30,8 @@ export function openEncryptedDatabase(hexKey: string): OpenedDatabase {
     throw new Error('SQLCipher no está activo en esta compilación: la base de datos no se abre sin cifrado');
   }
 
-  return { sqlite, db: drizzle(sqlite), cipherVersion: row.cipher_version };
+  // SQLite no exige las claves foráneas si no se activan en cada conexión.
+  sqlite.execSync('PRAGMA foreign_keys = ON');
+
+  return { sqlite, db: drizzle(sqlite, { schema }), cipherVersion: row.cipher_version };
 }

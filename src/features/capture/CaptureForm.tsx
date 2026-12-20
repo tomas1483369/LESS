@@ -19,9 +19,9 @@ import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { accountInks, fontFamily, radius, space, touchTarget, typeScale } from '@/design/tokens';
-import { monthShort } from '@/domain/dates';
+import { localISODate, monthShort } from '@/domain/dates';
 import { formatCOPDigits } from '@/domain/money';
-import { localISODate, useDemoStore } from '@/features/demo/store';
+import { useDataStore } from '@/features/data/store';
 
 export type MovementType = 'expense' | 'income';
 
@@ -66,7 +66,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { accounts, categories, addMovement } = useDemoStore();
+  const { accounts, categories, addMovement } = useDataStore();
   const params = useLocalSearchParams<{ categoria?: string }>();
 
   const typeCategories = categories.filter((c) => c.type === type);
