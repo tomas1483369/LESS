@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +25,7 @@ export default function MovementsScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { movements, accounts, categories } = useDataStore();
+  const router = useRouter();
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
 
   const monthsWithData = new Set(
@@ -94,6 +96,7 @@ export default function MovementsScreen() {
               type={item.m.type}
               amount={item.m.amount}
               paid={item.m.paid}
+              onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: item.m.id } })}
             />
           );
         }}

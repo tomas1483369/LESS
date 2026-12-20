@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
+  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,7 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IconButton, PrimaryButton } from '@/design/components/Buttons';
+import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { DatePickerSheet } from '@/design/components/DatePickerSheet';
 import { Icon } from '@/design/components/Icon';
@@ -21,7 +22,7 @@ import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { accountInks, fontFamily, radius, space, touchTarget, typeScale } from '@/design/tokens';
 import { localISODate, monthShort } from '@/domain/dates';
 import { formatCOPDigits } from '@/domain/money';
-import { useDataStore } from '@/features/data/store';
+import { useDataStore, type Movement } from '@/features/data/store';
 
 export type MovementType = 'expense' | 'income';
 
@@ -62,24 +63,33 @@ function dateLabel(d: Date): string {
  * Rejilla: categoría · valor con COP · cuenta y pagado · fecha y atajo de día ·
  * nombre · nota · Guardar, uno tras otro, sin hueco abajo. Fecha, hora y moneda se ponen solas.
  */
-export function CaptureForm({ type }: { type: MovementType }) {
+/** Fecha local `YYYY-MM-DD` → Date a medianoche local. */
+function fromISODate(iso: string): Date {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** Sin `movement`, registra uno nuevo; con `movement`, lo edita (mismo formulario, datos precargados). */
+export function CaptureForm({ type, movement }: { type: MovementType; movement?: Movement }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { accounts, categories, addMovement } = useDataStore();
+  const { accounts, categories, addMovement, updateMovement, removeMovement } = useDataStore();
+  const editing = movement !== undefined;
   const params = useLocalSearchParams<{ categoria?: string }>();
 
   const typeCategories = categories.filter((c) => c.type === type);
   const [categoryId, setCategoryId] = useState(
-    typeCategories.some((c) => c.id === params.categoria) ? params.categoria! : (typeCategories[0]?.id ?? ''),
+    movement?.categoryId ??
+      (typeCategories.some((c) => c.id === params.categoria) ? params.categoria! : (typeCategories[0]?.id ?? '')),
   );
-  const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
-  const [digits, setDigits] = useState('');
-  const [paid, setPaid] = useState(true);
-  const [date, setDate] = useState(() => startOfToday());
-  const [time] = useState(nowTime);
-  const [name, setName] = useState('');
-  const [note, setNote] = useState('');
+  const [accountId, setAccountId] = useState(movement?.accountId ?? accounts[0]?.id ?? '');
+  const [digits, setDigits] = useState(movement ? String(movement.amount) : '');
+  const [paid, setPaid] = useState(movement?.paid ?? true);
+  const [date, setDate] = useState(() => (movement ? fromISODate(movement.date) : startOfToday()));
+  const [time] = useState(() => movement?.time ?? nowTime());
+  const [name, setName] = useState(movement?.name ?? '');
+  const [note, setNote] = useState(movement?.note ?? '');
   const [sheet, setSheet] = useState<'category' | 'account' | 'date' | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -93,7 +103,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
 
   const save = () => {
     if (amount <= 0 || !category) return;
-    addMovement({
+    const data = {
       type,
       amount,
       accountId,
@@ -103,14 +113,31 @@ export function CaptureForm({ type }: { type: MovementType }) {
       paid,
       date: localISODate(date),
       time,
-    });
+    };
+    if (movement) updateMovement(movement.id, data);
+    else addMovement(data);
     router.back();
+  };
+
+  const confirmRemove = () => {
+    if (!movement) return;
+    Alert.alert('¿Eliminar este movimiento?', 'Sale de la lista y deja de contar en los saldos.', [
+      { text: 'Cancelar', style: 'cancel' },
+      {
+        text: 'Eliminar',
+        style: 'destructive',
+        onPress: () => {
+          removeMovement(movement.id);
+          router.back();
+        },
+      },
+    ]);
   };
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
   const saveButton = (
     <PrimaryButton
-      label={isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
+      label={editing ? 'Guardar cambios' : isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
       onPress={save}
       disabled={amount <= 0}
     />
@@ -124,7 +151,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
       <View style={styles.header}>
         <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
         <Text variant="heading" accessibilityRole="header">
-          {isExpense ? 'Nuevo gasto' : 'Nuevo ingreso'}
+          {editing ? (isExpense ? 'Editar gasto' : 'Editar ingreso') : isExpense ? 'Nuevo gasto' : 'Nuevo ingreso'}
         </Text>
         <View style={styles.headerSpacer} />
       </View>
@@ -163,7 +190,7 @@ export function CaptureForm({ type }: { type: MovementType }) {
                 placeholder="0"
                 placeholderTextColor={colors.inkMuted}
                 keyboardType="number-pad"
-                autoFocus
+                autoFocus={!editing}
                 accessibilityLabel="Valor en pesos"
                 maxFontSizeMultiplier={1.2}
                 style={[styles.amountInput, { color: isExpense ? colors.ink : colors.income }]}
@@ -304,7 +331,14 @@ export function CaptureForm({ type }: { type: MovementType }) {
 
           {/* Con el teclado cerrado, Guardar va justo después de la nota. */}
           {!keyboardOpen ? (
-            <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>{saveButton}</View>
+            <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
+              {saveButton}
+              {editing ? (
+                <View style={styles.remove}>
+                  <TextButton label="Eliminar movimiento" onPress={confirmRemove} />
+                </View>
+              ) : null}
+            </View>
           ) : null}
         </ScrollView>
 
@@ -438,6 +472,7 @@ const styles = StyleSheet.create({
   },
   noteInput: { minHeight: 56, textAlignVertical: 'top' },
   footer: { paddingTop: space.sm },
+  remove: { alignItems: 'center', paddingTop: space.md },
   dock: {
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,

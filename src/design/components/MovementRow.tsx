@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatCOP } from '@/domain/money';
 
@@ -18,6 +18,8 @@ type MovementRowProps = {
   amount: number;
   /** Pendiente: aún no pagado o no recibido. */
   paid: boolean;
+  /** Si se pasa, la fila se puede tocar (para editar el movimiento). */
+  onPress?: () => void;
 };
 
 /** Fila de movimiento. Densa a propósito: los movimientos son filas, nunca tarjetas. */
@@ -31,17 +33,16 @@ export function MovementRow({
   type,
   amount,
   paid,
+  onPress,
 }: MovementRowProps) {
   const { colors, scheme } = useTheme();
   const tone = categoryTones[categoryTone][scheme];
   const signed = type === 'income' ? amount : -amount;
 
-  return (
-    <View
-      style={[styles.row, { borderBottomColor: colors.hairline }]}
-      accessible
-      accessibilityLabel={`${title}, ${type === 'income' ? 'ingreso' : 'gasto'} de ${formatCOP(amount)}, ${categoryName}, ${accountName}${paid ? '' : ', pendiente'}`}
-    >
+  const label = `${title}, ${type === 'income' ? 'ingreso' : 'gasto'} de ${formatCOP(amount)}, ${categoryName}, ${accountName}${paid ? '' : ', pendiente'}`;
+  const rowStyle = [styles.row, { borderBottomColor: colors.hairline }];
+  const content = (
+    <>
       <View style={[styles.icon, { backgroundColor: tone.bg }]}>
         <Icon name={categoryIcon} size={18} color={tone.fg} />
       </View>
@@ -74,11 +75,31 @@ export function MovementRow({
           color={paid ? colors.income : colors.inkMuted}
         />
       </View>
-    </View>
+    </>
+  );
+
+  if (!onPress) {
+    return (
+      <View style={rowStyle} accessible accessibilityLabel={label}>
+        {content}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}. Editar`}
+      android_ripple={{ color: colors.hairline }}
+      style={({ pressed }) => [rowStyle, pressed && styles.pressed]}
+    >
+      {content}
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.7 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
