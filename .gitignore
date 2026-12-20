@@ -10,3 +10,6 @@ LESS-vault/.trash/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Impeccable: consentimiento local de hooks
+.impeccable/config.local.json
