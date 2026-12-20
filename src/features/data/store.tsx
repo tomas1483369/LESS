@@ -17,6 +17,12 @@ import {
   transfers as transfersTable,
 } from '@/db/schema';
 import { seedIfEmpty } from '@/db/seed';
+import {
+  exportEncryptedBackup,
+  readBackupSummary,
+  restoreEncryptedBackup,
+  type BackupSummary,
+} from '@/db/backup';
 import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
 import {
@@ -62,6 +68,12 @@ type DataStore = {
   movementCountOf: (accountId: string) => number;
   /** Archiva una cuenta sin movimientos. Devuelve false si tiene movimientos. */
   archiveAccount: (id: string) => boolean;
+  /** Copia cifrada completa en `path` (decisión 0017). */
+  exportBackup: (path: string, password: string, appVersion: string) => BackupSummary;
+  /** Resumen de una copia sin tocar los datos; falla con la contraseña incorrecta. */
+  readBackup: (path: string, password: string) => BackupSummary;
+  /** Reemplaza todos los datos por los de la copia (todo o nada) y recarga las pantallas. */
+  restoreBackup: (path: string, password: string) => BackupSummary;
 };
 
 const DataStoreContext = createContext<DataStore | null>(null);
@@ -92,6 +104,10 @@ export function DataStoreProvider({ children, onReady }: ProviderProps) {
 }
 
 function Migrated({ opened, children, onReady }: ProviderProps & { opened: OpenedDatabase }) {
+  // Tras restaurar una copia, `useLiveQuery` no se entera de las inserciones masivas en transacción
+  // (hallazgo del spike): se vuelve a montar LiveStore para leer todo de nuevo.
+  const [generation, setGeneration] = useState(0);
+  const bumpGeneration = useCallback(() => setGeneration((g) => g + 1), []);
   const { success, error } = useMigrations(opened.db, migrations);
   // seedIfEmpty es idempotente (solo actúa si no hay categorías), así que es seguro calcularlo aquí.
   const seed = useMemo(() => {
@@ -114,14 +130,19 @@ function Migrated({ opened, children, onReady }: ProviderProps & { opened: Opene
   if (failure) return <DataError message={failure} />;
   if (!seeded) return null;
   return (
-    <LiveStore opened={opened} onReady={onReady}>
+    <LiveStore key={generation} opened={opened} onReady={onReady} onReplaced={bumpGeneration}>
       {children}
     </LiveStore>
   );
 }
 
-function LiveStore({ opened, children, onReady }: ProviderProps & { opened: OpenedDatabase }) {
-  const { db } = opened;
+function LiveStore({
+  opened,
+  children,
+  onReady,
+  onReplaced,
+}: ProviderProps & { opened: OpenedDatabase; onReplaced: () => void }) {
+  const { db, sqlite } = opened;
 
   const { data: accountRows, updatedAt: accountsAt } = useLiveQuery(
     db.select().from(accountsTable).where(isNull(accountsTable.deletedAt)).orderBy(asc(accountsTable.sortOrder)),
@@ -292,6 +313,22 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
     [db],
   );
 
+  const exportBackup = useCallback(
+    (path: string, password: string, appVersion: string) => exportEncryptedBackup(sqlite, path, password, appVersion),
+    [sqlite],
+  );
+
+  const readBackup = useCallback((path: string, password: string) => readBackupSummary(sqlite, path, password), [sqlite]);
+
+  const restoreBackup = useCallback(
+    (path: string, password: string) => {
+      const summary = restoreEncryptedBackup(sqlite, path, password);
+      onReplaced();
+      return summary;
+    },
+    [sqlite, onReplaced],
+  );
+
   const value = useMemo<DataStore>(
     () => ({
       accounts,
@@ -313,6 +350,9 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       updateAccount,
       movementCountOf,
       archiveAccount,
+      exportBackup,
+      readBackup,
+      restoreBackup,
     }),
     [
       accounts,
@@ -333,6 +373,9 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       updateAccount,
       movementCountOf,
       archiveAccount,
+      exportBackup,
+      readBackup,
+      restoreBackup,
     ],
   );
 

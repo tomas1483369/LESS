@@ -24,6 +24,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[Vision]]
 - [[Identidad visual]]
 - [[Stack]]
+- [[Hoja de ruta 2027]] ← plan actual
 - [[Traspaso diseño a datos]] ← para la sesión del modelo de datos
 
 ## Ideas
@@ -46,6 +47,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0014 Editar el saldo como saldo actual]]
 - [[0015 Diseños de tarjeta de cuenta]]
 - [[0016 Transferencias entre cuentas]]
+- [[0017 Formato de la copia de seguridad]]
 
 ## Relación con el código
 
