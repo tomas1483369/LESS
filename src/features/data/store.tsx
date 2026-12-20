@@ -10,19 +10,39 @@ import { StyleSheet, Text, View } from 'react-native';
 import { openEncryptedDatabase, type OpenedDatabase } from '@/db/client';
 import { getOrCreateDatabaseKey } from '@/db/key';
 import migrations from '@/db/migrations/migrations';
-import { accounts as accountsTable, categories as categoriesTable, movements as movementsTable } from '@/db/schema';
+import {
+  accounts as accountsTable,
+  categories as categoriesTable,
+  movements as movementsTable,
+  transfers as transfersTable,
+} from '@/db/schema';
 import { seedIfEmpty } from '@/db/seed';
 import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
 
-import { movementPatch, movementToRow, rowToAccount, rowToCategory, rowToMovement } from './mappers';
-import type { Account, AccountInput, Category, Movement, NewMovement } from './types';
+import {
+  movementPatch,
+  movementToRow,
+  rowToAccount,
+  rowToCategory,
+  rowToMovement,
+  rowToTransfer,
+  transferPatch,
+  transferToRow,
+} from './mappers';
+import type { Account, AccountInput, Category, Movement, NewMovement, NewTransfer, Transfer } from './types';
 
-export type { Account, AccountInput, Category, Movement, NewMovement } from './types';
+export type { Account, AccountInput, Category, Movement, NewMovement, NewTransfer, Transfer } from './types';
 
 type DataStore = {
   accounts: Account[];
   categories: Category[];
   movements: Movement[];
+  /** Transferencias entre cuentas propias (decisión 0016), de la más reciente a la más antigua. */
+  transfers: Transfer[];
+  addTransfer: (t: NewTransfer) => Transfer;
+  updateTransfer: (id: string, t: NewTransfer) => void;
+  /** Borrado lógico. */
+  removeTransfer: (id: string) => void;
   balanceOf: (accountId: string) => number;
   total: number;
   addMovement: (m: NewMovement) => Movement;
@@ -117,9 +137,18 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       .orderBy(desc(movementsTable.transactionDate), desc(movementsTable.transactionTime), desc(movementsTable.createdAt)),
   );
 
+  const { data: transferRows } = useLiveQuery(
+    db
+      .select()
+      .from(transfersTable)
+      .where(isNull(transfersTable.deletedAt))
+      .orderBy(desc(transfersTable.transactionDate), desc(transfersTable.transactionTime), desc(transfersTable.createdAt)),
+  );
+
   const accounts = useMemo(() => accountRows.map(rowToAccount), [accountRows]);
   const categories = useMemo(() => categoryRows.map(rowToCategory), [categoryRows]);
   const movements = useMemo(() => movementRows.map(rowToMovement), [movementRows]);
+  const transfers = useMemo(() => transferRows.map(rowToTransfer), [transferRows]);
 
   const ready = accountsAt !== undefined;
   useEffect(() => {
@@ -130,8 +159,9 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
   const dismissJustAdded = useCallback(() => setJustAdded(null), []);
 
   const balanceOf = useCallback(
-    (accountId: string) => accountBalance(accounts.find((a) => a.id === accountId)?.openingBalance ?? 0, movements, accountId),
-    [accounts, movements],
+    (accountId: string) =>
+      accountBalance(accounts.find((a) => a.id === accountId)?.openingBalance ?? 0, movements, accountId, transfers),
+    [accounts, movements, transfers],
   );
 
   const addMovement = useCallback(
@@ -202,7 +232,7 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
     (id: string, input: AccountInput) => {
       const name = input.name.trim();
       if (!name) throw new Error('La cuenta necesita un nombre');
-      const opening = openingBalanceFor(input.currentBalance, movements, id);
+      const opening = openingBalanceFor(input.currentBalance, movements, id, transfers);
       db.update(accountsTable)
         .set({
           name,
@@ -215,12 +245,14 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
         .where(eq(accountsTable.id, id))
         .run();
     },
-    [db, movements],
+    [db, movements, transfers],
   );
 
   const movementCountOf = useCallback(
-    (accountId: string) => movements.reduce((n, m) => (m.accountId === accountId ? n + 1 : n), 0),
-    [movements],
+    (accountId: string) =>
+      movements.reduce((n, m) => (m.accountId === accountId ? n + 1 : n), 0) +
+      transfers.reduce((n, t) => (t.fromAccountId === accountId || t.toAccountId === accountId ? n + 1 : n), 0),
+    [movements, transfers],
   );
 
   const archiveAccount = useCallback(
@@ -233,13 +265,44 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
     [db, movementCountOf],
   );
 
+  const addTransfer = useCallback(
+    (t: NewTransfer) => {
+      const row = transferToRow(t, Crypto.randomUUID(), new Date().toISOString());
+      db.insert(transfersTable).values(row).run();
+      return rowToTransfer(row);
+    },
+    [db],
+  );
+
+  const updateTransfer = useCallback(
+    (id: string, t: NewTransfer) => {
+      db.update(transfersTable).set(transferPatch(t, new Date().toISOString())).where(eq(transfersTable.id, id)).run();
+    },
+    [db],
+  );
+
+  const removeTransfer = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString();
+      db.update(transfersTable)
+        .set({ deletedAt: now, updatedAt: now })
+        .where(and(eq(transfersTable.id, id), isNull(transfersTable.deletedAt)))
+        .run();
+    },
+    [db],
+  );
+
   const value = useMemo<DataStore>(
     () => ({
       accounts,
       categories,
       movements,
       balanceOf,
-      total: totalBalance(accounts, movements),
+      total: totalBalance(accounts, movements, transfers),
+      transfers,
+      addTransfer,
+      updateTransfer,
+      removeTransfer,
       addMovement,
       updateMovement,
       removeMovement,
@@ -255,6 +318,10 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
       accounts,
       categories,
       movements,
+      transfers,
+      addTransfer,
+      updateTransfer,
+      removeTransfer,
       balanceOf,
       addMovement,
       updateMovement,

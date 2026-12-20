@@ -77,6 +77,34 @@ export const movements = sqliteTable(
   ],
 );
 
+/** Paso de plata entre cuentas propias (decisión 0016). No es gasto ni ingreso y no tiene categoría. */
+export const transfers = sqliteTable(
+  'transfers',
+  {
+    id: text('id').primaryKey(),
+    fromAccountId: text('from_account_id')
+      .notNull()
+      .references(() => accounts.id),
+    toAccountId: text('to_account_id')
+      .notNull()
+      .references(() => accounts.id),
+    /** Siempre positivo. Unidad mínima ISO 4217 (COP: centavos). */
+    amountMinor: integer('amount_minor').notNull(),
+    currencyCode: text('currency_code').notNull().default('COP'),
+    note: text('note').notNull().default(''),
+    transactionDate: text('transaction_date').notNull(),
+    transactionTime: text('transaction_time').notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    check('transfers_amount_check', sql`${t.amountMinor} > 0`),
+    check('transfers_accounts_check', sql`${t.fromAccountId} <> ${t.toAccountId}`),
+    check('transfers_note_length_check', sql`length(${t.note}) <= 300`),
+    index('transfers_date_idx').on(t.transactionDate, t.transactionTime),
+  ],
+);
+
 export type AccountRow = typeof accounts.$inferSelect;
 export type CategoryRow = typeof categories.$inferSelect;
 export type MovementRow = typeof movements.$inferSelect;
+export type TransferRow = typeof transfers.$inferSelect;

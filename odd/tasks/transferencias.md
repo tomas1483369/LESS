@@ -37,8 +37,13 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
 - [x] **T1**: dominio con TDD: saldo de una cuenta con transferencias, y validación (origen ≠ destino, monto > 0).
   - Risk: alto (cálculo de dinero) → commit propio.
   - Evidencia (2026-12-20): **RED** con 2 fallas («Expected −50000, Received 0» y «transferProblem is not a function»). Las de total y saldo inicial pasaban en RED porque ignorar los dos lados da el mismo resultado; con el código real también quedan validadas. **GREEN**: Jest 26/26. `accountBalance`, `totalBalance` y `openingBalanceFor` aceptan `transfers` (opcional, así las llamadas actuales no cambian). typecheck y lint pasan.
-- [ ] **T2**: tabla `transfers` + migración `0002` + mapeos (pruebas) + store (`transfers`, `addTransfer`, `updateTransfer`, `removeTransfer`; `balanceOf` las incluye).
+- [x] **T2**: tabla `transfers` + migración `0002` + mapeos (pruebas) + store (`transfers`, `addTransfer`, `updateTransfer`, `removeTransfer`; `balanceOf` las incluye).
   - Risk: none
+  - Evidencia (2026-12-20):
+    - Migración `0002_transfers.sql` con 2 FK y CHECK (monto > 0, origen ≠ destino, nota ≤ 300) + índice por fecha y hora.
+    - Mapeos: **RED** («transferToRow / transferPatch is not a function») → **GREEN**: Jest 29/29.
+    - Store: live query de transferencias. `balanceOf`, `total` y `updateAccount` (saldo inicial) las incluyen. `movementCountOf` también cuenta las transferencias, así que una cuenta con transferencias no se archiva.
+    - typecheck y `eslint --no-cache --max-warnings 0` pasan.
 - [ ] **T3**: el formulario de transferencia + ruta + opción en el «+».
   - Risk: none
 - [ ] **T4**: transferencias en las listas (Inicio y Movimientos), que se pueden tocar para editar.
@@ -52,7 +57,7 @@ Hoy una transferencia solo se puede registrar como un gasto y un ingreso, y eso 
 
 ## Siguiente paso
 
-T2.
+T3: el formulario de transferencia.
 
 ## Log
 
