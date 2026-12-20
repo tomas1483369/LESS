@@ -23,7 +23,7 @@ Cuatro diseños por cuenta, dos por color, con elementos colombianos. Ninguno us
 | Efectivo | Ruana (`efectivo-ruana`), Esmeraldas (`efectivo-esmeraldas`), Chiva (`efectivo-chiva`), Mono (`efectivo-mono`) |
 | Cuentas nuevas | Tinta con guilloche (`generico`) |
 
-- Código: `src/design/cardArtSvg.ts` (los SVG) y `src/design/cardArt.tsx` (registro, `cardArtFamilies` para el selector).
+- Código: `src/design/cardArtSvg.ts` (diseños completos, para la Billetera), `src/design/cardArtStrip.ts` (versión de franja, para la pila del Inicio; agregada el 2026-12-20) y `src/design/cardArt.tsx` (registro, `cardArtFamilies` para el selector).
 - `AccountCard` recibe `art` (la clave) y dibuja el diseño en los tamaños `full`, `stacked` y `compact`.
 
 ## Consecuencias
