@@ -24,6 +24,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[Vision]]
 - [[Identidad visual]]
 - [[Stack]]
+- [[Traspaso diseño a datos]] ← para la sesión del modelo de datos
 
 ## Ideas
 
