@@ -44,10 +44,17 @@ El usuario delegó la elección («con lo que te parezca adecuado»). Corregir e
 - [x] **T1**: mapeo `movementPatch` (pruebas RED → GREEN) + `updateMovement` en el store.
   - Risk: none
   - Evidencia (2026-12-20): **RED** con «movementPatch is not a function» (1 falla; la prueba de monto 0 pasaba por accidente en RED). **GREEN**: Jest 22/22. typecheck y `eslint --no-cache --max-warnings 0` pasan.
-- [ ] **T2**: formulario en modo edición + ruta `movimiento/[id]` + Eliminar con confirmación.
+- [x] **T2**: formulario en modo edición + ruta `movimiento/[id]` + Eliminar con confirmación.
   - Risk: none
-- [ ] **T3**: filas tocables en el Inicio y en Movimientos.
+- [x] **T3**: filas tocables en el Inicio y en Movimientos.
   - Risk: none
+  - Evidencia T2–T3 (2026-12-20):
+    - `CaptureForm` recibe `movement?`: precarga categoría, cuenta, monto, pagado, fecha (local), hora original, nombre y nota. Títulos «Editar gasto/ingreso» y «Guardar cambios». En edición no hay autoFocus en el monto.
+    - «Eliminar movimiento» con `Alert` de confirmación → borrado lógico → volver.
+    - Ruta modal `movimiento/[id]` (si el movimiento ya no existe, lo dice).
+    - `MovementRow.onPress` opcional: se envuelve en `Pressable` con ripple y la etiqueta «… Editar»; sin `onPress`, se ve igual que antes.
+    - Filas tocables en Inicio (`MovementList`) y en Movimientos.
+    - typecheck, `eslint --no-cache --max-warnings 0`, Jest 22/22 y doctor 20/20 pasan.
 - [ ] **T4**: verificar en el A56: editar un monto (cambia el saldo), cambiar de pagado a pendiente, eliminar, y que se conserve al reiniciar.
   - Risk: none
 
@@ -57,7 +64,7 @@ El usuario delegó la elección («con lo que te parezca adecuado»). Corregir e
 
 ## Siguiente paso
 
-T2: el formulario en modo edición.
+T4: verificar en el A56.
 
 ## Log
 

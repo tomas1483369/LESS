@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { MovementRow } from '@/design/components/MovementRow';
@@ -14,6 +15,7 @@ type Props = {
 
 /** Movimientos agrupados por día, del más reciente al más antiguo. */
 export function MovementList({ movements, accounts, categories }: Props) {
+  const router = useRouter();
   const sorted = [...movements].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const groups: { date: string; items: Movement[] }[] = [];
   for (const m of sorted) {
@@ -44,6 +46,7 @@ export function MovementList({ movements, accounts, categories }: Props) {
                 type={m.type}
                 amount={m.amount}
                 paid={m.paid}
+                onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: m.id } })}
               />
             );
           })}
