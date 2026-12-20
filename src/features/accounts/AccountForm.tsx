@@ -219,10 +219,11 @@ const styles = StyleSheet.create({
     minHeight: 40,
     paddingVertical: space.xs,
   },
-  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  swatches: { flexDirection: 'row', justifyContent: 'space-between' },
+  // 44 dp + hitSlop 4 = área de toque de 48 dp; así caben las 6 tintas en una fila.
   swatch: {
-    width: touchTarget,
-    height: touchTarget,
+    width: touchTarget - 4,
+    height: touchTarget - 4,
     borderRadius: radius.pill,
     borderWidth: 3,
     borderColor: 'transparent',
