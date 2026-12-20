@@ -24,6 +24,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[Vision]]
 - [[Identidad visual]]
 - [[Stack]]
+- [[Traspaso diseño a datos]] ← para la sesión del modelo de datos
 
 ## Ideas
 
@@ -37,6 +38,10 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0006 Datos locales primero]]
 - [[0007 Stack tecnológico]]
 - [[0008 Integrar ramas con merge commit]]
+- [[0009 Dirección visual Billete colombiano]]
+- [[0010 Navegar movimientos por mes]]
+- [[0011 Flujo de registro con categorías primero]]
+- [[0012 Logo Sello del menos]]
 
 ## Relación con el código
 
