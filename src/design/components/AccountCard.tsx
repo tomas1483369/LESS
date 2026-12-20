@@ -2,7 +2,7 @@ import { StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 
-import { cardArts, type CardArtKey } from '../cardArt';
+import { cardArts, defaultArtFor, type CardArtKey } from '../cardArt';
 import { useTheme } from '../theme';
 import { radius, space, type AccountInk } from '../tokens';
 import { Text } from './Text';
@@ -20,7 +20,7 @@ type AccountCardProps = {
   size?: 'compact' | 'stacked' | 'full';
   /** Montos ocultos (el ojito). */
   hidden?: boolean;
-  /** Diseño de la tarjeta (ver `cardArts`). Sin diseño: la tinta de la cuenta. */
+  /** Diseño de la tarjeta (ver `cardArts`). Sin diseño: el de su banco por el nombre, o la tinta. */
   art?: CardArtKey;
   style?: ViewStyle;
 };
@@ -33,12 +33,12 @@ export function AccountCard({
   ink,
   size = 'compact',
   hidden = false,
-  art = 'generico',
+  art,
   style,
 }: AccountCardProps) {
   const amount = hidden ? HIDDEN_AMOUNT : formatCOP(balance);
   const { scheme } = useTheme();
-  const design = cardArts[art] ?? cardArts.generico;
+  const design = cardArts[art ?? defaultArtFor(name)] ?? cardArts.generico;
   const color = design.background(ink);
   const fg = design.fg;
   const muted = { color: design.fgMuted };
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: STACKED_TEXT_ROW,
     bottom: 0,
-    left: '45%',
+    left: 0,
     right: 0,
     overflow: 'hidden',
   },
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: COMPACT_ART_TOP,
     bottom: COMPACT_ART_BOTTOM,
-    left: '30%',
+    left: 0,
     right: 0,
     overflow: 'hidden',
   },

@@ -30,16 +30,16 @@ export type CardArt = {
 
 /**
  * En la tarjeta grande el dibujo se ve completo. En los tamaños pequeños se
- * muestra la esquina de abajo a la derecha, donde vive el dibujo de cada diseño.
+ * muestra la franja central del dibujo, a lo ancho, bajo la línea de texto.
  */
 function svgArt(xml: string) {
-  return function SvgCardArt({ size }: ArtProps) {
+  return function SvgCardArt() {
     return (
       <SvgXml
         xml={xml}
         width="100%"
         height="100%"
-        preserveAspectRatio={size === 'full' ? 'xMaxYMid slice' : 'xMaxYMax slice'}
+        preserveAspectRatio="xMaxYMid slice"
       />
     );
   };
@@ -90,3 +90,20 @@ export const cardArtFamilies: { family: string; keys: CardArtKey[] }[] = [
   { family: 'Efectivo', keys: ['efectivo-ruana', 'efectivo-esmeraldas', 'efectivo-chiva', 'efectivo-mono'] },
   { family: 'Otras cuentas', keys: ['generico'] },
 ];
+
+/**
+ * Diseño por defecto según el nombre de la cuenta, mientras la cuenta no tenga uno
+ * elegido: el primero de su familia, o la tinta para cualquier otra cuenta.
+ */
+export function defaultArtFor(accountName: string): CardArtKey {
+  const n = accountName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+  if (n.includes('nequi')) return 'nequi-vueltiao';
+  if (n.includes('bancolombia')) return 'bancolombia-arcos';
+  if (n.includes('davivienda')) return 'davivienda-balcones';
+  if (n.includes('nubank') || /\bnu\b/.test(n)) return 'nu-morado';
+  if (n.includes('efectivo')) return 'efectivo-ruana';
+  return 'generico';
+}
