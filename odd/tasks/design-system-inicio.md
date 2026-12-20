@@ -58,10 +58,10 @@ El orden acordado en [[Identidad visual]] es: 1) identidad y design system → 2
   - Commit: 0a20905
   - Revisión: passive
 - [ ] **T4** — Registro rápido
-  - Aceptación: «+» abre el registro; teclado numérico, gasto/ingreso, cuenta y categoría; Guardar agrega el movimiento al Inicio y actualiza saldos (en memoria).
+  - Aceptación: «+» abre dos atajos (Gasto, Ingreso) y cada uno su pantalla (`/registrar/gasto`, `/registrar/ingreso`); teclado numérico, cuenta y categoría; Guardar agrega el movimiento al Inicio y actualiza saldos (en memoria).
   - Risk: none
   - Evidencia: typecheck y lint limpios; código en el commit. **Falta observar en el A56** el gesto/flujo (verificación pausada).
-  - Commit: 71365a6
+  - Commit: 71365a6 + d9f8f84 (atajos)
   - Revisión: passive
 - [ ] **T5** — Verificación en el A56, revisión final y documentación
   - Aceptación: capturas claro/oscuro y letra grande sin cortes; revisión final; DESIGN.md; decisión 0009 en el vault.
@@ -93,3 +93,5 @@ T5: capturas en el A56 (pila, registro, modo oscuro), revisión final y DESIGN.m
 - 2026-12-20 — Pronóstico superado (~2 200 vs ~1 200): el commit base incluye PRODUCT.md y el documento de feature. La estrategia de entrega se pregunta al publicar.
 - 2026-12-20 — `npm run doctor` falla: `expo-doctor` no está instalado localmente; se usa `npx expo-doctor@latest`.
 - 2026-12-20 — La verificación en el A56 se pausó: el usuario estaba usando el teléfono y una captura tomó otra app (se borró).
+- 2026-12-20 — Cambio pedido por el usuario: el registro con selector Gasto/Ingreso no le gustó. Ahora «+» abre dos atajos y cada uno lleva a su propia pantalla.
+- 2026-12-20 — Pantalla en blanco al volver a entrar: el A56 se había desconectado del USB (adb sin dispositivos) y la development build no podía pedir el código a Metro. Pendiente confirmarlo al reabrir.
