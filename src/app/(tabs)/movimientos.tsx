@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { CaptureButton } from '@/design/components/Buttons';
+import { CaptureMenu } from '@/design/components/CaptureMenu';
 import { MovementRow } from '@/design/components/MovementRow';
 import { ScreenHeader } from '@/design/components/ScreenHeader';
 import { Text } from '@/design/components/Text';
@@ -66,7 +66,12 @@ export default function MovementsScreen() {
           );
         }}
       />
-      <CaptureButton bottom={space.xl} onPress={() => router.push('/registrar')} />
+      <CaptureMenu
+        bottom={space.xl}
+        onSelect={(kind) =>
+          router.push(kind === 'expense' ? '/registrar/gasto' : '/registrar/ingreso')
+        }
+      />
     </View>
   );
 }

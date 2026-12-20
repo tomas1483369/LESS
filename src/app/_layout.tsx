@@ -44,7 +44,11 @@ export default function RootLayout() {
         >
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
-            name="registrar"
+            name="registrar/gasto"
+            options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
+          />
+          <Stack.Screen
+            name="registrar/ingreso"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
           />
         </Stack>

@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountCard } from '@/design/components/AccountCard';
 import { BalanceHero } from '@/design/components/BalanceHero';
-import { CaptureButton, IconButton, TextButton } from '@/design/components/Buttons';
+import { IconButton, TextButton } from '@/design/components/Buttons';
+import { CaptureMenu } from '@/design/components/CaptureMenu';
 import { Snackbar } from '@/design/components/Snackbar';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -103,7 +104,12 @@ export default function HomeScreen() {
         <MovementList movements={recent} accounts={store.accounts} categories={store.categories} />
       </ScrollView>
 
-      <CaptureButton bottom={space.xl} onPress={() => router.push('/registrar')} />
+      <CaptureMenu
+        bottom={space.xl}
+        onSelect={(kind) =>
+          router.push(kind === 'expense' ? '/registrar/gasto' : '/registrar/ingreso')
+        }
+      />
 
       {justAdded ? (
         <Snackbar

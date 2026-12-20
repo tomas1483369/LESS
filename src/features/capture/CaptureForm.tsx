@@ -11,18 +11,18 @@ import { accountInks, fontFamily, radius, space, touchTarget } from '@/design/to
 import { formatCOPDigits } from '@/domain/money';
 import { localISODate, useDemoStore } from '@/features/demo/store';
 
-type MovementType = 'expense' | 'income';
+export type MovementType = 'expense' | 'income';
 
 const MAX_DIGITS = 10;
 const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '000', '0', 'del'] as const;
 
-export default function RegisterScreen() {
+/** Formulario de registro rápido; el tipo llega fijo desde el atajo del botón «+». */
+export function CaptureForm({ type }: { type: MovementType }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { accounts, categories, addMovement } = useDemoStore();
 
-  const [type, setType] = useState<MovementType>('expense');
   const [digits, setDigits] = useState('');
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -57,27 +57,9 @@ export default function RegisterScreen() {
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.sm }]}>
       <View style={styles.header}>
         <IconButton icon="x" label="Cerrar sin guardar" onPress={() => router.back()} />
-        <View style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-          {(['expense', 'income'] as const).map((t) => {
-            const on = type === t;
-            return (
-              <Pressable
-                key={t}
-                onPress={() => {
-                  setType(t);
-                  setCategoryId(null);
-                }}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[styles.segmentItem, on && { backgroundColor: colors.action }]}
-              >
-                <Text variant="label" weight="bold" color={on ? colors.onAction : colors.inkMuted}>
-                  {t === 'expense' ? 'Gasto' : 'Ingreso'}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <Text variant="heading" accessibilityRole="header">
+          {type === 'expense' ? 'Nuevo gasto' : 'Nuevo ingreso'}
+        </Text>
         <View style={styles.headerSpacer} />
       </View>
 
@@ -206,18 +188,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
   },
   headerSpacer: { width: 40 },
-  segment: {
-    flexDirection: 'row',
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 3,
-  },
-  segmentItem: {
-    minHeight: 40,
-    paddingHorizontal: space.xl,
-    borderRadius: radius.pill,
-    justifyContent: 'center',
-  },
   amountWrap: {
     flexDirection: 'row',
     alignItems: 'flex-start',
