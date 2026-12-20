@@ -1,0 +1,93 @@
+# modelo-datos
+
+> Documento de feature ODD. Única autoridad de este trabajo. Memoria: nota de proyecto `odd-modelo-datos`.
+> Rama: `feat/modelo-datos` (sale de `develop` en `abeb9c2`). Vault: [[0007 Stack tecnológico]], [[0013 Categorías y cuentas iniciales]], [[Traspaso diseño a datos]].
+
+## Objetivo
+
+Reemplazar los datos de ejemplo en memoria (`src/features/demo/store.tsx`) por la base de datos cifrada (SQLCipher + Drizzle), con cuentas, categorías y movimientos reales que se conservan al cerrar la app.
+
+## Problema
+
+Las pantallas del diseño funcionan con datos sintéticos que se pierden al cerrar la app. LESS todavía no guarda nada.
+
+## Por qué
+
+Es el núcleo de la versión 1 ([[0005 Alcance de la versión 1]]): registrar gastos e ingresos y ver saldos reales.
+
+## Alcance
+
+- Incluye:
+  - reglas financieras puras en `src/domain` (con TDD);
+  - el esquema con `accounts`, `categories` y `movements`, sus migraciones e índices;
+  - los datos iniciales de la 0013;
+  - repositorios y un store con **la misma forma** que el de ejemplo (`accounts`, `categories`, `movements`, `balanceOf`, `total`, `addMovement`, `removeMovement`, `restoreMovement`, `justAdded`, `dismissJustAdded`);
+  - conectar las pantallas y quitar los datos de ejemplo;
+  - verificar en el A56.
+- Excluye:
+  - pantallas nuevas (crear o editar cuentas y categorías, transferencias);
+  - el respaldo y la exportación;
+  - la importación desde Budge;
+  - el bloqueo biométrico.
+
+## Restricciones
+
+- Reglas de 0007:
+  - `amount_minor` entero en la unidad mínima ISO 4217 + `currency_code`. Para COP el exponente es 2: `amount_minor = pesos × 100`. La UI sigue trabajando en pesos enteros y la conversión ocurre en el repositorio.
+  - UUID, `created_at`, `updated_at`, `deleted_at` (borrado lógico).
+  - `transaction_date` separado de `created_at`.
+- `src/domain` no depende de React Native.
+- **Lo pendiente (`is_paid = false`) no suma al saldo ni a los totales del mes.**
+- No tocar el diseño (`src/design`, el estilo de las pantallas): solo cambiar la fuente de datos.
+- Al instalar en el A56: `adb shell pm clear com.tmontoya.less` antes de la primera migración real, porque la base del spike tiene una tabla de prueba.
+
+## Configuración
+
+- TDD: **on para `src/domain`**. Fuente: elección del usuario (2026-12-20). Runner: Jest con el preset `jest-expo` (se instala en T1).
+- RDD: off.
+- Modo de orquestador: organic.
+- Autorización de commits locales: sí, uno por tarea (usuario, 2026-12-20).
+- Estrategia de entrega: ask-on-risk. Integración con `merge --no-ff` (0008).
+- Pronóstico de líneas de autoría: unas 900. Conteo acumulado: —.
+- Duración observada de la suite: ~1 s (Jest, 2026-12-20).
+
+## Tareas
+
+- [x] **T1**: Jest + reglas de dominio con TDD: conversión pesos ↔ `amount_minor` (COP), saldo de una cuenta (solo lo pagado; el ingreso suma y el gasto resta), total, y filtro por mes.
+  - Aceptación: hay RED observado antes de cada regla, y luego GREEN; `npm test` pasa.
+  - Risk: alto (cálculo de dinero; el usuario no ha definido la lista de ítems de alto riesgo) → commit propio.
+  - Evidencia (2026-12-20): **RED** con `npx jest`, que falla con «Cannot find module '../ledger'» (7 pruebas escritas antes del código). **GREEN** con `src/domain/ledger.ts`: 7/7 pasan en 0,7 s. REFACTOR: no hizo falta. Las reglas del mes ya existían en `src/domain/dates.ts` (`isInYearMonth`), así que no se duplicaron. typecheck y `eslint --no-cache` pasan.
+  - Commit: el de T1.
+- [ ] **T2**: esquema Drizzle (`accounts`, `categories`, `movements` + índices), migración y datos iniciales de la 0013 (idempotentes).
+  - Aceptación: `drizzle-kit generate` produce la migración; los datos iniciales se crean una sola vez; typecheck y lint pasan.
+  - Risk: none
+- [ ] **T3**: repositorios + `DataStoreProvider` con la misma forma que el store de ejemplo, lecturas con `useLiveQuery` y escrituras con conversión a `amount_minor`; borrado lógico para «Deshacer».
+  - Aceptación: las pantallas compilan cambiando solo el import; las pruebas de los mapeos pasan.
+  - Risk: none
+- [ ] **T4**: conectar las pantallas, quitar los datos de ejemplo y la línea «son de ejemplo» de Más.
+  - Aceptación: typecheck, lint (sin caché) y doctor pasan; no queda ninguna referencia a `features/demo`.
+  - Risk: none
+- [ ] **T5**: verificar en el A56 (build `17a5c393…` con el logo nuevo): registrar un gasto y un ingreso, Deshacer, el pendiente no suma, los datos persisten al reiniciar, y el ícono nuevo.
+  - Aceptación: capturas y evidencia en este documento.
+  - Risk: none
+
+## Slices / PRs
+
+| Slice | Commits | Líneas | Estado |
+|---|---|---|---|
+
+## Evidencia de verificación
+
+## Progreso
+
+- 2026-12-20: se crea el documento y la rama. Se lanzó la build `17a5c393-27ba-4ec2-8682-53af0aa1e90c` (develop con el logo «Sello del menos»).
+
+## Siguiente paso
+
+T2: el esquema Drizzle, la migración y los datos iniciales.
+
+## Log
+
+- 2026-12-20: el usuario define las categorías (6 de ingreso y 16 de gasto), «nombre + nota» sin descripción, las cuentas Nequi/Bancolombia/Efectivo en $0 y las favoritas Comida/Transporte/Supermercado → [[0013 Categorías y cuentas iniciales]]. Pide subir develop (hecho: `abeb9c2`).
+- 2026-12-20: el diseño final ya no muestra las favoritas en el «+» (lista corta por uso reciente, `CaptureLauncher`). Se guarda `is_favorite` en la categoría porque la 0011 y el usuario las piden; usarlo en la UI es trabajo de diseño.
+- 2026-12-20: **conflicto de unidades.** El diseño trabaja en pesos enteros y la 0007 pide `amount_minor` en la unidad ISO (COP = centavos). Se respeta la 0007 en la base y se convierte en el repositorio (`pesos × 100`), sin tocar la UI.
