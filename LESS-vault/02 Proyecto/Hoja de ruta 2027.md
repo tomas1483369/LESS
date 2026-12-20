@@ -1,0 +1,22 @@
+---
+tipo: proyecto
+estado: en curso
+creado: 2026-12-20
+---
+
+# Hoja de ruta: LESS listo para el 1 de enero de 2027
+
+Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de enero, **empezando de cero**.
+
+| # | Qué | Estado |
+|---|---|---|
+| 1 | Copia de seguridad cifrada ([[0017 Formato de la copia de seguridad]]) | Programada; falta probarla en el A56 |
+| 2 | Editar categorías (íconos, colores, crear, archivar, favoritas) | Pendiente |
+| 3 | Bloqueo con huella | Pendiente |
+| 4 | Revisión general de punta a punta | Pendiente |
+| 5 | Versión independiente (sin PC) | Pendiente |
+| 6 | Arranque limpio: borrar los datos de prueba, saldos reales y primera copia | 31 dic o 1 ene |
+
+**Opcional:** actualizaciones por internet (EAS Update).
+
+**Después del 1 de enero:** analítica y gráficas, presupuestos, metas y Pausa. La importación de Budge quedó descartada.
