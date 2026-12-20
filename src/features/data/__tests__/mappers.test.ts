@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { movementPatch, movementToRow, rowToAccount, rowToMovement } from '../mappers';
+import { movementPatch, movementToRow, rowToAccount, rowToMovement, rowToTransfer, transferPatch, transferToRow } from '../mappers';
 
 const stamps = { createdAt: '2026-12-20T12:00:00.000Z', updatedAt: '2026-12-20T12:00:00.000Z', deletedAt: null };
 
@@ -119,5 +119,39 @@ describe('movementPatch (editar un movimiento)', () => {
     expect(() =>
       movementPatch({ type: 'expense', amount: 0, accountId: 'b', categoryId: 'r', name: '', note: '', paid: true, date: '2026-12-19', time: '20:15' }, 'now'),
     ).toThrow();
+  });
+});
+
+describe('transferencias (decisión 0016)', () => {
+  const t = { fromAccountId: 'b', toAccountId: 'n', amount: 50_000, note: 'para el mes', date: '2026-12-20', time: '09:30' };
+
+  it('escribe y lee una transferencia en centavos COP', () => {
+    const row = transferToRow(t, 'tr-1', '2026-12-20T14:00:00.000Z');
+    expect(row).toEqual({
+      id: 'tr-1',
+      fromAccountId: 'b',
+      toAccountId: 'n',
+      amountMinor: 5_000_000,
+      currencyCode: 'COP',
+      note: 'para el mes',
+      transactionDate: '2026-12-20',
+      transactionTime: '09:30',
+      createdAt: '2026-12-20T14:00:00.000Z',
+      updatedAt: '2026-12-20T14:00:00.000Z',
+      deletedAt: null,
+    });
+    expect(rowToTransfer(row)).toEqual({ id: 'tr-1', ...t });
+  });
+
+  it('el parche de edición solo toca updated_at', () => {
+    const patch = transferPatch(t, 'now');
+    expect(patch).toMatchObject({ amountMinor: 5_000_000, updatedAt: 'now' });
+    expect(patch).not.toHaveProperty('id');
+    expect(patch).not.toHaveProperty('createdAt');
+  });
+
+  it('rechaza la misma cuenta de origen y destino, o un monto de cero', () => {
+    expect(() => transferToRow({ ...t, toAccountId: 'b' }, 'x', 'now')).toThrow(/distint/);
+    expect(() => transferPatch({ ...t, amount: 0 }, 'now')).toThrow(/mayor que cero/);
   });
 });

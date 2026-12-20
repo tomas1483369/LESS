@@ -1,27 +1,27 @@
-import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { MovementRow } from '@/design/components/MovementRow';
 import { Text } from '@/design/components/Text';
 import { space } from '@/design/tokens';
 import { dayLabel } from '@/domain/dates';
-import type { Account, Category, Movement } from '@/features/data/store';
+import type { Account, Category } from '@/features/data/store';
+
+import type { FeedEntry } from './feed';
+import { FeedRow } from './FeedRow';
 
 type Props = {
-  movements: Movement[];
+  /** Ya ordenadas del más reciente al más antiguo (`buildFeed`). */
+  entries: FeedEntry[];
   accounts: Account[];
   categories: Category[];
 };
 
-/** Movimientos agrupados por día, del más reciente al más antiguo. */
-export function MovementList({ movements, accounts, categories }: Props) {
-  const router = useRouter();
-  const sorted = [...movements].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  const groups: { date: string; items: Movement[] }[] = [];
-  for (const m of sorted) {
+/** Movimientos y transferencias agrupados por día. */
+export function MovementList({ entries, accounts, categories }: Props) {
+  const groups: { date: string; items: FeedEntry[] }[] = [];
+  for (const e of entries) {
     const last = groups[groups.length - 1];
-    if (last && last.date === m.date) last.items.push(m);
-    else groups.push({ date: m.date, items: [m] });
+    if (last && last.date === e.date) last.items.push(e);
+    else groups.push({ date: e.date, items: [e] });
   }
 
   return (
@@ -31,25 +31,9 @@ export function MovementList({ movements, accounts, categories }: Props) {
           <Text variant="label" tone="muted" accessibilityRole="header">
             {dayLabel(g.date)}
           </Text>
-          {g.items.map((m) => {
-            const account = accounts.find((a) => a.id === m.accountId);
-            const category = categories.find((c) => c.id === m.categoryId);
-            return (
-              <MovementRow
-                key={m.id}
-                title={m.name || category?.name || 'Movimiento'}
-                categoryName={category?.name ?? 'Sin categoría'}
-                categoryIcon={category?.icon ?? 'circle'}
-                categoryTone={category?.tone ?? 'pizarra'}
-                accountName={account?.name ?? 'Cuenta'}
-                accountInk={account?.ink ?? 'acero'}
-                type={m.type}
-                amount={m.amount}
-                paid={m.paid}
-                onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: m.id } })}
-              />
-            );
-          })}
+          {g.items.map((e) => (
+            <FeedRow key={e.id} entry={e} accounts={accounts} categories={categories} />
+          ))}
         </View>
       ))}
     </View>

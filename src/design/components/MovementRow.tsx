@@ -14,7 +14,8 @@ type MovementRowProps = {
   categoryTone: CategoryTone;
   accountName: string;
   accountInk: AccountInk;
-  type: 'expense' | 'income';
+  /** `transfer`: entre cuentas propias; el monto va sin signo (no es gasto ni ingreso). */
+  type: 'expense' | 'income' | 'transfer';
   amount: number;
   /** Pendiente: aún no pagado o no recibido. */
   paid: boolean;
@@ -38,8 +39,10 @@ export function MovementRow({
   const { colors, scheme } = useTheme();
   const tone = categoryTones[categoryTone][scheme];
   const signed = type === 'income' ? amount : -amount;
+  const isTransfer = type === 'transfer';
 
-  const label = `${title}, ${type === 'income' ? 'ingreso' : 'gasto'} de ${formatCOP(amount)}, ${categoryName}, ${accountName}${paid ? '' : ', pendiente'}`;
+  const kindLabel = isTransfer ? 'transferencia' : type === 'income' ? 'ingreso' : 'gasto';
+  const label = `${title}, ${kindLabel} de ${formatCOP(amount)}, ${categoryName}, ${accountName}${paid ? '' : ', pendiente'}`;
   const rowStyle = [styles.row, { borderBottomColor: colors.hairline }];
   const content = (
     <>
@@ -67,12 +70,12 @@ export function MovementRow({
           tabular
           tone={!paid ? 'muted' : type === 'income' ? 'income' : 'ink'}
         >
-          {formatCOP(signed, 'always')}
+          {isTransfer ? formatCOP(amount, 'never') : formatCOP(signed, 'always')}
         </Text>
         <Icon
-          name={paid ? 'check-circle' : 'clock'}
+          name={isTransfer ? 'repeat' : paid ? 'check-circle' : 'clock'}
           size={16}
-          color={paid ? colors.income : colors.inkMuted}
+          color={isTransfer || !paid ? colors.inkMuted : colors.income}
         />
       </View>
     </>

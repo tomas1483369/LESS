@@ -30,22 +30,49 @@ export type LedgerEntry = {
   paid: boolean;
 };
 
-/** Saldo de una cuenta: saldo inicial + ingresos − gastos, solo de lo pagado. */
-export function accountBalance(openingBalance: number, entries: readonly LedgerEntry[], accountId: string): number {
+/** Paso de plata entre cuentas propias (decisión 0016). `amount` en pesos, positivo. */
+export type TransferEntry = {
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+};
+
+/**
+ * Saldo de una cuenta: saldo inicial + ingresos − gastos (solo lo pagado)
+ * − transferencias que salen + transferencias que entran.
+ */
+export function accountBalance(
+  openingBalance: number,
+  entries: readonly LedgerEntry[],
+  accountId: string,
+  transfers: readonly TransferEntry[] = [],
+): number {
   let balance = openingBalance;
   for (const e of entries) {
     if (e.accountId !== accountId || !e.paid) continue;
     balance += e.type === 'income' ? e.amount : -e.amount;
   }
+  for (const t of transfers) {
+    if (t.fromAccountId === accountId) balance -= t.amount;
+    if (t.toAccountId === accountId) balance += t.amount;
+  }
   return balance;
+}
+
+/** Por qué una transferencia no es válida, o null si lo es. */
+export function transferProblem(t: TransferEntry): string | null {
+  if (t.fromAccountId === t.toAccountId) return 'El origen y el destino deben ser cuentas distintas';
+  if (!Number.isSafeInteger(t.amount) || t.amount <= 0) return 'El monto debe ser mayor que cero';
+  return null;
 }
 
 /** Saldo total: la suma de los saldos de todas las cuentas. */
 export function totalBalance(
   accounts: readonly { id: string; openingBalance: number }[],
   entries: readonly LedgerEntry[],
+  transfers: readonly TransferEntry[] = [],
 ): number {
-  return accounts.reduce((sum, a) => sum + accountBalance(a.openingBalance, entries, a.id), 0);
+  return accounts.reduce((sum, a) => sum + accountBalance(a.openingBalance, entries, a.id, transfers), 0);
 }
 
 /** Saldos con signo (el saldo inicial puede ser negativo) → centavos. */
@@ -62,6 +89,11 @@ export function signedPesosFromMinor(minor: number): number {
  * Saldo inicial que hace que la cuenta muestre `currentBalance` hoy (decisión 0014):
  * saldo actual − (ingresos pagados − gastos pagados). Puede ser negativo.
  */
-export function openingBalanceFor(currentBalance: number, entries: readonly LedgerEntry[], accountId: string): number {
-  return currentBalance - accountBalance(0, entries, accountId);
+export function openingBalanceFor(
+  currentBalance: number,
+  entries: readonly LedgerEntry[],
+  accountId: string,
+  transfers: readonly TransferEntry[] = [],
+): number {
+  return currentBalance - accountBalance(0, entries, accountId, transfers);
 }

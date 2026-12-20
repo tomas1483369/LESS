@@ -8,6 +8,7 @@ import {
   signedPesosFromMinor,
   signedPesosToMinor,
   totalBalance,
+  transferProblem,
   type LedgerEntry,
 } from '../ledger';
 
@@ -95,5 +96,36 @@ describe('openingBalanceFor (saldo inicial a partir del saldo actual, decisión 
   it('puede dar un saldo inicial negativo', () => {
     const entries = [entry({ type: 'income', amount: 300_000 })];
     expect(openingBalanceFor(100_000, entries, 'nequi')).toBe(-200_000);
+  });
+});
+
+describe('transferencias (decisión 0016)', () => {
+  const t = (from: string, to: string, amount: number) => ({ fromAccountId: from, toAccountId: to, amount });
+
+  it('restan del origen y suman al destino', () => {
+    const transfers = [t('bancolombia', 'nequi', 50_000)];
+    expect(accountBalance(0, [], 'bancolombia', transfers)).toBe(-50_000);
+    expect(accountBalance(0, [], 'nequi', transfers)).toBe(50_000);
+    expect(accountBalance(10_000, [], 'efectivo', transfers)).toBe(10_000);
+  });
+
+  it('no cambian el saldo total', () => {
+    const accounts = [
+      { id: 'bancolombia', openingBalance: 100_000 },
+      { id: 'nequi', openingBalance: 0 },
+    ];
+    expect(totalBalance(accounts, [], [t('bancolombia', 'nequi', 30_000)])).toBe(100_000);
+  });
+
+  it('openingBalanceFor las tiene en cuenta', () => {
+    const transfers = [t('bancolombia', 'nequi', 40_000)];
+    const opening = openingBalanceFor(100_000, [], 'nequi', transfers);
+    expect(accountBalance(opening, [], 'nequi', transfers)).toBe(100_000);
+  });
+
+  it('valida origen distinto del destino y monto positivo', () => {
+    expect(transferProblem(t('a', 'b', 1_000))).toBeNull();
+    expect(transferProblem(t('a', 'a', 1_000))).toMatch(/distint/);
+    expect(transferProblem(t('a', 'b', 0))).toMatch(/mayor que cero/);
   });
 });

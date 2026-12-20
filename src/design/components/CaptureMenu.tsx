@@ -16,7 +16,7 @@ import { motion, radius, space } from '../tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
-export type CaptureKind = 'expense' | 'income';
+export type CaptureKind = 'expense' | 'income' | 'transfer';
 
 type Props = {
   onSelect: (kind: CaptureKind) => void;
@@ -57,6 +57,7 @@ export function CaptureMenu({ onSelect, bottom }: Props) {
 
 
   const shortcuts: { kind: CaptureKind; label: string; icon: IconName; color: string }[] = [
+    { kind: 'transfer', label: 'Transferencia', icon: 'repeat', color: colors.inkMuted },
     { kind: 'income', label: 'Ingreso', icon: 'arrow-down-left', color: colors.income },
     { kind: 'expense', label: 'Gasto', icon: 'arrow-up-right', color: colors.ink },
   ];

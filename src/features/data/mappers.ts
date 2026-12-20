@@ -2,10 +2,10 @@
 import { cardArts, type CardArtKey } from '@/design/cardArt';
 import type { IconName } from '@/design/components/Icon';
 import type { AccountInk, CategoryTone } from '@/design/tokens';
-import type { AccountRow, CategoryRow, MovementRow } from '@/db/schema';
-import { pesosFromMinor, pesosToMinor, signedPesosFromMinor } from '@/domain/ledger';
+import type { AccountRow, CategoryRow, MovementRow, TransferRow } from '@/db/schema';
+import { pesosFromMinor, pesosToMinor, signedPesosFromMinor, transferProblem } from '@/domain/ledger';
 
-import type { Account, Category, Movement, NewMovement } from './types';
+import type { Account, Category, Movement, NewMovement, NewTransfer, Transfer } from './types';
 
 /** Una clave guardada que ya no existe (diseño retirado) se trata como «sin elección». */
 function toCardArt(key: string | null): CardArtKey | null {
@@ -77,4 +77,35 @@ export function movementPatch(m: NewMovement, now: string) {
     transactionTime: m.time,
     updatedAt: now,
   };
+}
+
+export function rowToTransfer(r: TransferRow): Transfer {
+  return {
+    id: r.id,
+    fromAccountId: r.fromAccountId,
+    toAccountId: r.toAccountId,
+    amount: pesosFromMinor(r.amountMinor),
+    note: r.note,
+    date: r.transactionDate,
+    time: r.transactionTime,
+  };
+}
+
+/** Campos editables de una transferencia, validados (decisión 0016). */
+export function transferPatch(t: NewTransfer, now: string) {
+  const problem = transferProblem(t);
+  if (problem) throw new RangeError(problem);
+  return {
+    fromAccountId: t.fromAccountId,
+    toAccountId: t.toAccountId,
+    amountMinor: pesosToMinor(t.amount),
+    note: t.note,
+    transactionDate: t.date,
+    transactionTime: t.time,
+    updatedAt: now,
+  };
+}
+
+export function transferToRow(t: NewTransfer, id: string, now: string): TransferRow {
+  return { id, currencyCode: 'COP', createdAt: now, deletedAt: null, ...transferPatch(t, now) };
 }

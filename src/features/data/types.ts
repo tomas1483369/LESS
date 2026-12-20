@@ -54,3 +54,18 @@ export type AccountInput = {
   currentBalance: number;
   cardArt: CardArtKey | null;
 };
+
+/** Paso de plata entre cuentas propias (decisión 0016). Pesos enteros, positivo. */
+export type Transfer = {
+  id: string;
+  fromAccountId: string;
+  toAccountId: string;
+  amount: number;
+  note: string;
+  /** Fecha local `YYYY-MM-DD`. */
+  date: string;
+  /** Hora local `HH:mm`. */
+  time: string;
+};
+
+export type NewTransfer = Omit<Transfer, 'id'>;

@@ -1,9 +1,7 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { MovementRow } from '@/design/components/MovementRow';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -11,39 +9,38 @@ import { space } from '@/design/tokens';
 import {
   currentYearMonth,
   dayLabel,
-  isInYearMonth,
   monthLong,
   yearMonthOf,
   type YearMonth,
 } from '@/domain/dates';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
-import { useDataStore, type Movement } from '@/features/data/store';
+import { useDataStore } from '@/features/data/store';
+import { buildFeed, type FeedEntry } from '@/features/movements/feed';
+import { FeedRow } from '@/features/movements/FeedRow';
 
-type Item = { kind: 'day'; key: string; date: string } | { kind: 'movement'; key: string; m: Movement };
+type Item = { kind: 'day'; key: string; date: string } | { kind: 'entry'; key: string; entry: FeedEntry };
 
 export default function MovementsScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { movements, accounts, categories } = useDataStore();
-  const router = useRouter();
+  const { movements, transfers, accounts, categories } = useDataStore();
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
 
   const monthsWithData = new Set(
-    movements.map((m) => {
+    [...movements, ...transfers].map((m) => {
       const ym = yearMonthOf(m.date);
       return `${ym.year}-${ym.month}`;
     }),
   );
-  const inMonth = movements.filter((m) => isInYearMonth(m.date, month));
-  const sorted = [...inMonth].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  const inMonth = buildFeed(movements, transfers, { month });
   const items: Item[] = [];
   let lastDate = '';
-  for (const m of sorted) {
-    if (m.date !== lastDate) {
-      items.push({ kind: 'day', key: `d-${m.date}`, date: m.date });
-      lastDate = m.date;
+  for (const e of inMonth) {
+    if (e.date !== lastDate) {
+      items.push({ kind: 'day', key: `d-${e.date}`, date: e.date });
+      lastDate = e.date;
     }
-    items.push({ kind: 'movement', key: m.id, m });
+    items.push({ kind: 'entry', key: e.id, entry: e });
   }
 
   return (
@@ -83,22 +80,7 @@ export default function MovementsScreen() {
               </Text>
             );
           }
-          const account = accounts.find((a) => a.id === item.m.accountId);
-          const category = categories.find((c) => c.id === item.m.categoryId);
-          return (
-            <MovementRow
-              title={item.m.name || category?.name || 'Movimiento'}
-              categoryName={category?.name ?? 'Sin categoría'}
-              categoryIcon={category?.icon ?? 'circle'}
-              categoryTone={category?.tone ?? 'pizarra'}
-              accountName={account?.name ?? 'Cuenta'}
-              accountInk={account?.ink ?? 'acero'}
-              type={item.m.type}
-              amount={item.m.amount}
-              paid={item.m.paid}
-              onPress={() => router.push({ pathname: '/movimiento/[id]', params: { id: item.m.id } })}
-            />
-          );
+          return <FeedRow entry={item.entry} accounts={accounts} categories={categories} />;
         }}
       />
       <CaptureLauncher bottom={space.xl} />
