@@ -45,9 +45,20 @@ Hoy, si el teléfono se pierde o se cambia, se pierden todos los datos.
     - **GREEN**: 37/37. Cubren ida y vuelta, contraseña incorrecta (`wrong-password`), archivo alterado (se cambia el último byte del cifrado → `BackupError`), archivo ajeno o que no es JSON (`not-a-backup`) y contraseña corta (`weak-password`, mínimo 8).
     - El azar se inyecta; en las pruebas se usa `randomBytes` de noble.
     - typecheck y lint pasan.
-- [ ] **T3**: datos: leer todas las tablas y reemplazarlas en una transacción, con refresco forzado de las pantallas.
+- [x] **T3**: datos: leer todas las tablas y reemplazarlas en una transacción, con refresco forzado de las pantallas.
   - Risk: alto (reemplaza todos los datos) → commit propio.
-- [ ] **T4**: pantalla «Copia de seguridad» (exportar y restaurar) + entrada en Más.
+  - Evidencia (2026-12-20):
+    - `exportTables` lee las 4 tablas completas, incluidos los borrados lógicos.
+    - `replaceAllData` corre en `withTransactionSync`: borra primero lo que referencia a otras tablas, inserta en lotes de 300 respetando las FK y al final hace `onReplaced`.
+    - `Migrated` vuelve a montar `LiveStore` (con `key={generation}`) para que las pantallas lean lo restaurado. Así queda resuelto el hallazgo de `useLiveQuery` y las transacciones del spike.
+    - Commit `82ae393`.
+- [x] **T4**: pantalla «Copia de seguridad» (exportar y restaurar) + entrada en Más.
+  - Evidencia (2026-12-20):
+    - `src/features/backup/BackupScreen.tsx` en la ruta `/respaldo`.
+    - **Crear copia**: contraseña (mínimo 8) y repetirla, con avisos en vivo → cifrar con «Cifrando…» y un indicador → `File` en caché → `Sharing.shareAsync`.
+    - **Restaurar**: elegir el archivo (DocumentPicker) → contraseña → «Abrir copia» → resumen (fecha y conteos) → `ConfirmSheet` destructivo → `replaceAllData`. Los errores salen con su mensaje (contraseña incorrecta, no es una copia, dañado).
+    - En Más, «Copia de seguridad» pasa de «próximamente» a una fila tocable.
+    - typecheck y `eslint --no-cache --max-warnings 0` pasan.
 - [ ] **T5**: verificar en el A56: exportar, guardar en Drive, cambiar datos, restaurar y ver los datos originales; probar una contraseña incorrecta.
 
 ## Progreso
@@ -56,7 +67,7 @@ Hoy, si el teléfono se pierde o se cambia, se pierden todos los datos.
 
 ## Siguiente paso
 
-T3: leer y reemplazar todas las tablas.
+T5: instalar la build `ea9b4f79` y verificar en el A56 (incluida la duración del cifrado con 200 000 iteraciones).
 
 ## Log
 

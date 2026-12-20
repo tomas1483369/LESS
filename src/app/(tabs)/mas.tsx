@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon, type IconName } from '@/design/components/Icon';
 import { ScreenHeader } from '@/design/components/ScreenHeader';
@@ -8,12 +9,12 @@ import { radius, space } from '@/design/tokens';
 
 const upcoming: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'tag', title: 'Categorías', detail: 'Crear y ordenar tus categorías' },
-  { icon: 'download', title: 'Copia de seguridad', detail: 'Exportar un archivo cifrado a tu Drive o iCloud' },
   { icon: 'lock', title: 'Bloqueo', detail: 'Abrir LESS con huella o rostro' },
 ];
 
 export default function MoreScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>
       <ScreenHeader title="Más" />
@@ -24,6 +25,22 @@ export default function MoreScreen() {
             Tus datos se guardan solo en este teléfono, cifrados. LESS no usa analítica ni publicidad.
           </Text>
         </View>
+
+        <Pressable
+          onPress={() => router.push('/respaldo')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, styles.first, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="download" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Copia de seguridad</Text>
+            <Text variant="caption" tone="muted">
+              Exportar o restaurar un archivo cifrado
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
 
         <Text variant="label" tone="muted" style={styles.caption} accessibilityRole="header">
           Llega en las próximas versiones
@@ -56,6 +73,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   noteText: { flex: 1 },
+  first: { marginTop: space.lg },
+  pressed: { opacity: 0.7 },
   caption: { marginTop: space.xxl, marginBottom: space.xs, paddingLeft: space.xs },
   row: {
     flexDirection: 'row',
