@@ -36,6 +36,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0005 Alcance de la versión 1]]
 - [[0006 Datos locales primero]]
 - [[0007 Stack tecnológico]]
+- [[0008 Integrar ramas con merge commit]]
 
 ## Relación con el código
 

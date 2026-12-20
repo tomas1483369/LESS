@@ -31,7 +31,7 @@ tags: [identidad, diseño, design-system]
 - [ ] ¿El verde se queda como color semántico (ingreso, ahorro o progreso)?
 - [ ] ¿Qué familia tipográfica? Candidatas para evaluar: Inter, Geist, Manrope, Plus Jakarta Sans (todas con licencia libre).
 - [x] ¿Ya existe un logo? → hay uno provisional en `assets/brand/logo-provisional.png` (agregado el 2026-12-19): un cuadrado con esquinas redondeadas en verde con degradado y la palabra «LESS» en blanco, en una sans geométrica en negrita.
-- [ ] El logo es verde y la [[0004 Paleta inicial neutra]] dice que el verde no es el color principal. ¿El verde queda solo como color de marca (ícono y splash) o se revisa la 0004?
+- [x] ¿El color del logo cuenta para la paleta? → **No** (2026-12-19): el verde del logo provisional no se queda y no debe influir en el design system. La [[0004 Paleta inicial neutra]] se mantiene.
 - [ ] El PNG tiene píxeles verdes sueltos en los bordes del fondo transparente. Para el ícono de la app hará falta una versión limpia, idealmente en SVG.
 - [ ] ¿Qué gestos concretos tendrá la versión 1 (deslizar una transacción, interactuar con las tarjetas…)?
 - [ ] ¿Qué se diseña primero en el design system: tokens (color, tipografía, espaciado) y luego componentes?
