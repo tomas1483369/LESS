@@ -55,8 +55,9 @@ El usuario delegó la elección («con lo que te parezca adecuado»). Corregir e
     - `MovementRow.onPress` opcional: se envuelve en `Pressable` con ripple y la etiqueta «… Editar»; sin `onPress`, se ve igual que antes.
     - Filas tocables en Inicio (`MovementList`) y en Movimientos.
     - typecheck, `eslint --no-cache --max-warnings 0`, Jest 22/22 y doctor 20/20 pasan.
-- [ ] **T4**: verificar en el A56: editar un monto (cambia el saldo), cambiar de pagado a pendiente, eliminar, y que se conserve al reiniciar.
+- [x] **T4**: verificar en el A56: editar un monto (cambia el saldo), cambiar de pagado a pendiente, eliminar, y que se conserve al reiniciar.
   - Risk: none
+  - Evidencia (2026-12-20): el **usuario probó** en el A56 editar, recibir el pendiente, eliminar y reiniciar: «sí, sí funcionan». (Mi captura automática salió negra porque la pantalla del teléfono estaba apagada; no se forzó a encenderla.)
 
 ## Progreso
 
@@ -64,7 +65,7 @@ El usuario delegó la elección («con lo que te parezca adecuado»). Corregir e
 
 ## Siguiente paso
 
-T4: verificar en el A56.
+Feature cerrada; se integra en develop y se sube.
 
 ## Log
 
