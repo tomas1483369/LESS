@@ -1,4 +1,5 @@
 // Modelos que usan las pantallas. Montos en pesos enteros; la base guarda amount_minor (decisión 0007).
+import type { CardArtKey } from '@/design/cardArt';
 import type { IconName } from '@/design/components/Icon';
 import type { AccountInk, CategoryTone } from '@/design/tokens';
 
@@ -9,6 +10,8 @@ export type Account = {
   ink: AccountInk;
   /** Saldo inicial en pesos; el saldo visible suma los movimientos. */
   openingBalance: number;
+  /** Diseño elegido; nulo = el de su banco por el nombre (decisión 0015). */
+  cardArt: CardArtKey | null;
 };
 
 export type Category = {
@@ -49,4 +52,5 @@ export type AccountInput = {
   kind: string;
   ink: AccountInk;
   currentBalance: number;
+  cardArt: CardArtKey | null;
 };

@@ -175,6 +175,7 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
         kind: input.kind.trim(),
         ink: input.ink,
         openingBalanceMinor: signedPesosToMinor(input.currentBalance),
+        cardArt: input.cardArt,
         currencyCode: 'COP',
         sortOrder,
         createdAt: now,
@@ -199,6 +200,7 @@ function LiveStore({ opened, children, onReady }: ProviderProps & { opened: Open
           kind: input.kind.trim(),
           ink: input.ink,
           openingBalanceMinor: signedPesosToMinor(opening),
+          cardArt: input.cardArt,
           updatedAt: new Date().toISOString(),
         })
         .where(eq(accountsTable.id, id))
