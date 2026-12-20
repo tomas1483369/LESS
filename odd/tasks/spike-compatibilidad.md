@@ -47,6 +47,8 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
 - [ ] **T2**: vincular el proyecto a Expo (EAS), con una development build para Android instalada en el A56 con adb.
   - Aceptación: la app abre en el A56 y se conecta al servidor de desarrollo.
   - Risk: none
+  - Hecho (2026-12-20): sesión de EAS iniciada (cuenta `tmontoya`); proyecto vinculado (ID `431401c2-5c1b-4ca9-b3b8-4566279e1566`, owner `tmontoyas-team`); `expo-dev-client` instalado; `eas.json` con los perfiles development, preview y production; identificador `com.tmontoya.less` (Android e iOS). Primera build de desarrollo lanzada: `424adb76-02e5-4cba-9ad7-b6f314f84ce8` (https://expo.dev/accounts/tmontoyas-team/projects/less/builds/424adb76-02e5-4cba-9ad7-b6f314f84ce8). EAS genera y guarda el keystore.
+  - Falta: confirmar que la build terminó bien, instalar el APK en el A56 con adb, correr `npx expo start` y comprobar que la app abre y conecta.
   - Evidencia:
   - Commit: pendiente
 - [ ] **T3**: expo-sqlite con SQLCipher + Drizzle + una migración, con la clave en SecureStore.
@@ -80,13 +82,15 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
 ## Progreso
 
 - 2026-12-19: se crea el documento y la rama.
-- 2026-12-20: T1 hecha.
+- 2026-12-20: T1 hecha. T2 a medias: la build de desarrollo quedó corriendo en EAS; el usuario apagó el PC por la noche.
 
 ## Siguiente paso
 
-T2: el usuario inicia sesión (`! npx eas-cli@latest login`) y pega el ID completo del proyecto; luego `eas init --id`, el perfil de desarrollo y la build Android.
+Retomar T2: consultar la build `424adb76…` (`npx eas-cli@latest build:list --platform android --limit 1 --json --non-interactive`); si terminó, descargar el APK, `adb install`, `npx expo start` y abrir la app en el A56 (teléfono conectado por USB y PC prendido). Si falló, leer el log de la build.
 
 ## Log
+
+- 2026-12-20, T2: el login interactivo (`! eas login`) falla porque no hay TTY; se usó `eas login --device` (aprobación en el navegador + código). `npx expo install` sí funciona desde PowerShell; el fallo es solo de Git Bash. El identificador `com.tmontoya.less` lo eligió el usuario («aunque de momento no publicaré nada en Play Store»).
 
 - 2026-12-20, T1: plantilla `default` de create-expo-app (SDK 58.1.4, RN 0.88.2, React 19.3.0, TS 6.0). Se quitaron los ejemplos y las dependencias de web y de demo (`@expo/ui`, expo-device, expo-glass-effect, expo-symbols, expo-web-browser, expo-image, react-native-web) y la sección `web` de app.json. **`react-dom` se mantiene en 19.3.0**: es peer de dependencias de expo-router; sin él, npm intenta instalar react-dom 19.3.1, que choca con react 19.3.0. No se copiaron la LICENSE (MIT de Expo), el README, `.vscode` ni el `.claude/settings.json` de la plantilla. Las reglas útiles de su AGENTS.md se pasaron a CLAUDE.md.
 - 2026-12-20, T1: **las rutas viven en `src/app/`**, la convención de la plantilla del SDK 58, en lugar del `app/` en la raíz que dice la 0007. El resto de la arquitectura no cambia.
