@@ -67,11 +67,12 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
   - Conclusión: **FlatList alcanza; FlashList no hace falta por ahora**. Medir de nuevo en una build de release cuando exista la lista real.
   - **Hallazgo:** tras la inserción masiva dentro de `withTransactionSync`, `useLiveQuery` **no se refrescó** (la UI siguió mostrando 1 fila hasta reabrir la app; los datos sí quedaron confirmados: 5 000 al reabrir). Con un insert suelto (T3) sí se refrescaba. Investigarlo en la feature de movimientos (cómo emite eventos el change listener dentro de transacciones) o refrescar a mano tras las operaciones masivas (importar CSV, restaurar respaldo).
   - Commit: el de T5.
-- [ ] **T6**: cerrar la prueba de compatibilidad y registrar los resultados en el vault (decisión 0007 o una nota nueva).
+- [x] **T6**: cerrar la prueba de compatibilidad y registrar los resultados en el vault (decisión 0007 o una nota nueva).
   - Aceptación: cada punto queda con una conclusión (funciona / no funciona / alternativa) y el código de prueba queda eliminado o aislado.
   - Risk: none
-  - Evidencia:
-  - Commit: pendiente
+  - Evidencia (2026-12-20): resultados en la sección «Resultados de la prueba de compatibilidad» de `LESS-vault/03 Decisiones/0007 Stack tecnológico.md`. Se **eliminó** el código de prueba (`src/spike/`, la tabla `spike_movements` y su migración; quedan en el historial, commit `20fff33`). **Se conservan** `src/db/client.ts` (apertura cifrada con verificación de `cipher_version`) y `src/db/key.ts` (clave en SecureStore), que son de producción. `npm run typecheck`, `npm run lint` y `npm run doctor` (20/20) pasan.
+  - Nota: el A56 conserva un `less.db` con la tabla de prueba. Antes de la primera migración real: `adb shell pm clear com.tmontoya.less`.
+  - Commit: el de cierre.
 
 ## Slices / PRs
 
@@ -85,12 +86,20 @@ Es el mayor riesgo técnico. Si falla, cambia el stack. Si funciona, el design s
 - 2026-12-19: se crea el documento y la rama.
 - 2026-12-20: T1 hecha. T2 a medias: la build de desarrollo quedó corriendo en EAS; el usuario apagó el PC por la noche.
 - 2026-12-20: T2 hecha. LESS abre en el A56 conectado a Metro.
+- 2026-12-20: T6 hecha. **Feature cerrada.**
 - 2026-12-20: T5 hecha (FlatList alcanza; hallazgo sobre useLiveQuery y transacciones).
 - 2026-12-20: T3 y T4 hechas y verificadas en el A56. Código de T3 y T4 en el commit `899b23d`. Build de desarrollo nueva `03dc4a99-9b66-4d73-a7f0-b53012bc69a8` (con SQLCipher y MMKV) en curso; falta verificar en el A56.
 
 ## Siguiente paso
 
-T6: cerrar la prueba de compatibilidad, registrar los resultados en el vault y aislar o eliminar el código de prueba.
+Feature cerrada. Siguiente: el design system con Impeccable (chat nuevo), sobre este proyecto. Después, la feature del modelo de datos (cuentas, movimientos, categorías). Antes de su primera migración, limpiar los datos de la app en el A56.
+
+## Cierre (2026-12-20)
+
+- **Resultado verificado:** el stack de la 0007 funciona en el A56 (ver la tabla en la 0007).
+- **Verificaciones pendientes o fallidas:** ninguna fallida. Pendiente: medir de nuevo en una build de release, e investigar el refresco de `useLiveQuery` tras las transacciones.
+- **Costo de verificación:** no hay suite de tests todavía. Los chequeos (`tsc`, `lint`, `expo-doctor`) toman menos de 1 minuto. Se hicieron 2 builds de EAS (~15 min cada una).
+- **Líneas de autoría:** ~650 en total (pronóstico: 300); el código de prueba es casi todo eso y ya se eliminó. La entrega queda como un PR único `feat/spike-compatibilidad → develop` cuando el usuario lo pida.
 
 ## Log
 

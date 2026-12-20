@@ -19,9 +19,9 @@ LESS es una app de finanzas personales para **Android (prioridad) e iPhone**, si
 | Compilación | EAS Build + development build en el Galaxy A56; sin Android Studio |
 | Navegación | Expo Router |
 | Estilos | StyleSheet + tokens propios |
-| Listas | **FlatList al inicio**; FlashList si una medición en el A56 lo justifica |
+| Listas | **FlatList** (confirmado por la medición en el A56); FlashList solo si una medición en release lo justifica |
 | Animación y gestos | Reanimated + Gesture Handler + expo-haptics |
-| Base de datos | expo-sqlite + Drizzle ORM, con migraciones y `useLiveQuery` |
+| Base de datos | expo-sqlite + Drizzle ORM **0.45 (estable)**, con migraciones y `useLiveQuery` |
 | Cifrado | **SQLCipher**, con la clave en expo-secure-store |
 | Bloqueo | expo-local-authentication |
 | Estado de UI | Zustand. **MMKV es opcional**: solo para preferencias, nunca para datos financieros |
@@ -63,6 +63,22 @@ Una **prueba de compatibilidad** sobre la versión vigente del SDK de Expo:
 2. Clave en SecureStore y apertura de la conexión.
 3. MMKV con la Nueva Arquitectura (es opcional).
 4. Una medición de rendimiento en el Galaxy A56: una lista de unos 5 000 movimientos con FlatList.
+
+## Resultados de la prueba de compatibilidad (2026-12-20)
+
+Verificado en el **Galaxy A56** con una development build de EAS (SDK 58, RN 0.88, Nueva Arquitectura). Detalle y evidencia: `odd/tasks/spike-compatibilidad.md`.
+
+| Punto | Resultado |
+|---|---|
+| EAS sin Android Studio | ✅ Build en la nube + instalación con adb + Metro por USB (`adb reverse`) |
+| SQLCipher | ✅ `cipher_version` = 4.17.0 community. El archivo `less.db` en el teléfono está cifrado (cabecera aleatoria, sin texto legible) |
+| Clave en SecureStore | ✅ 256 bits aleatorios; la base vuelve a abrir tras reiniciar la app |
+| Drizzle + migraciones | ✅ Con **Drizzle 0.45 estable** (no la 1.0 RC); migraciones `.sql` con babel inline-import |
+| MMKV 4 | ✅ Persiste entre reinicios |
+| 5 000 movimientos | ✅ Inserción en 813 ms; scroll en FlatList a 120 Hz con p50 5 ms y p99 19 ms **en modo desarrollo**, sin zonas en blanco → **FlatList alcanza; FlashList no hace falta por ahora** |
+| ⚠️ Hallazgo | `useLiveQuery` no se refrescó tras una inserción masiva dentro de una transacción. Resolver en la feature de movimientos (importar CSV, restaurar respaldo) |
+
+**Conclusión:** el stack queda confirmado sin cambios de fondo.
 
 ## Cuándo entra cada cosa
 
