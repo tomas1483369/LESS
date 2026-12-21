@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { formatCOP } from '@/domain/money';
 
 import { useTheme } from '../theme';
-import { accountInks, categoryTones, radius, space, type AccountInk, type CategoryTone } from '../tokens';
+import { accountInks, categorySolid, radius, space, type AccountInk, type CategoryTone } from '../tokens';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 
@@ -36,8 +36,8 @@ export function MovementRow({
   paid,
   onPress,
 }: MovementRowProps) {
-  const { colors, scheme } = useTheme();
-  const tone = categoryTones[categoryTone][scheme];
+  const { colors } = useTheme();
+  const tone = categorySolid[categoryTone];
   const signed = type === 'income' ? amount : -amount;
   const isTransfer = type === 'transfer';
 

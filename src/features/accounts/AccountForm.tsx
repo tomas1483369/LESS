@@ -17,11 +17,11 @@ import { useDataStore } from '@/features/data/store';
 const MAX_DIGITS = 12;
 const INKS = Object.keys(accountInks) as AccountInk[];
 const INK_NAMES: Record<AccountInk, string> = {
-  violeta: 'Violeta',
+  violeta: 'Morado',
   naranja: 'Naranja',
   rojo: 'Rojo',
-  ocre: 'Ocre',
-  acero: 'Acero',
+  ocre: 'Verde',
+  acero: 'Azul',
   turquesa: 'Turquesa',
 };
 

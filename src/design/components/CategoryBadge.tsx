@@ -1,15 +1,13 @@
 import { View } from 'react-native';
 
-import { useTheme } from '../theme';
-import { categoryTones, radius, type CategoryTone } from '../tokens';
+import { categorySolid, radius, type CategoryTone } from '../tokens';
 import { Icon, type IconName } from './Icon';
 
 type Props = { icon: IconName; tone: CategoryTone; size?: number };
 
-/** Círculo de categoría: fondo suave e ícono oscuro del mismo tono. */
+/** Círculo de categoría sólido: fondo en el color vivo de la categoría e ícono blanco. */
 export function CategoryBadge({ icon, tone, size = 40 }: Props) {
-  const { scheme } = useTheme();
-  const t = categoryTones[tone][scheme];
+  const t = categorySolid[tone];
   return (
     <View
       style={{

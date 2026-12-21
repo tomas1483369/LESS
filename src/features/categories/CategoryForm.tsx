@@ -8,7 +8,7 @@ import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { Icon, type IconName } from '@/design/components/Icon';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { categoryTones, fontFamily, radius, space, touchTarget, typeScale, type CategoryTone } from '@/design/tokens';
+import { categorySolid, categoryTones, fontFamily, radius, space, touchTarget, typeScale, type CategoryTone } from '@/design/tokens';
 import { categoryNameProblem, MAX_CATEGORY_NAME } from '@/domain/categories';
 import { useDataStore } from '@/features/data/store';
 
@@ -16,14 +16,22 @@ import { CATEGORY_ICONS } from './icons';
 
 const TONES = Object.keys(categoryTones) as CategoryTone[];
 const TONE_NAMES: Record<CategoryTone, string> = {
-  lila: 'Lila',
-  durazno: 'Durazno',
-  cielo: 'Cielo',
-  arena: 'Arena',
-  rosa: 'Rosa',
-  menta: 'Menta',
-  hoja: 'Hoja',
-  pizarra: 'Pizarra',
+  lila: 'Morado',
+  durazno: 'Naranja',
+  cielo: 'Azul',
+  arena: 'Amarillo',
+  rosa: 'Rojo',
+  menta: 'Cian',
+  hoja: 'Verde',
+  pizarra: 'Gris',
+  fucsia: 'Fucsia',
+  indigo: 'Índigo',
+  petroleo: 'Petróleo',
+  lima: 'Lima',
+  coral: 'Coral',
+  cafe: 'Café',
+  acero: 'Acero',
+  vino: 'Vino',
 };
 
 type Props = { categoryId?: string; type?: 'expense' | 'income' };
@@ -32,7 +40,7 @@ type Props = { categoryId?: string; type?: 'expense' | 'income' };
 export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
   const goBack = useGoBack('/categorias');
   const insets = useSafeAreaInsets();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const { categories, addCategory, updateCategory, categoryUseCount, archiveCategory } = useDataStore();
 
   const existing = categoryId ? categories.find((c) => c.id === categoryId) : undefined;
@@ -129,7 +137,7 @@ export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
           <View style={styles.grid} accessibilityRole="radiogroup">
             {TONES.map((t) => {
               const selected = t === tone;
-              const c = categoryTones[t][scheme];
+              const c = categorySolid[t];
               return (
                 <Pressable
                   key={t}
@@ -153,7 +161,7 @@ export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
           <View style={styles.grid} accessibilityRole="radiogroup">
             {CATEGORY_ICONS.map((ic) => {
               const selected = ic === icon;
-              const c = categoryTones[tone][scheme];
+              const c = categorySolid[tone];
               return (
                 <Pressable
                   key={ic}
@@ -163,7 +171,7 @@ export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
                   accessibilityState={{ selected }}
                   style={[
                     styles.iconCell,
-                    { backgroundColor: selected ? c.bg : 'transparent', borderColor: selected ? c.fg : colors.hairline },
+                    { backgroundColor: selected ? c.bg : 'transparent', borderColor: selected ? c.bg : colors.hairline },
                   ]}
                 >
                   <Icon name={ic} size={20} color={selected ? c.fg : colors.ink} />

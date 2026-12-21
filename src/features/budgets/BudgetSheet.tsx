@@ -172,7 +172,7 @@ export function BudgetSheet({ visible, month, hidden, onClose, onOpenStats }: Pr
                 id: editing.id,
                 name: editing.name,
                 icon: editing.icon,
-                color: categoryChartColors[editing.tone][scheme],
+                tone: editing.tone,
                 limit: editingRow?.limit ?? null,
               }
             : null
@@ -222,9 +222,7 @@ function CategoryLine({
       style={[styles.row, { backgroundColor: colors.surface, borderColor: row.over ? colors.error : colors.hairline }]}
     >
       <View style={styles.rowTop}>
-        <View style={styles.icon}>
-          <Icon name={category?.icon ?? 'circle'} size={24} color={vivid} />
-        </View>
+        <CategoryBadge icon={category?.icon ?? 'circle'} tone={tone} size={40} />
         <View style={styles.flex}>
           <Text variant="body" weight="bold" numberOfLines={1}>
             {name}
@@ -286,7 +284,6 @@ const styles = StyleSheet.create({
   empty: { paddingVertical: space.xl },
   row: { borderRadius: radius.xl, borderWidth: 1, padding: space.md, gap: space.sm },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  icon: { width: 32, alignItems: 'center' },
   right: { alignItems: 'flex-end' },
   track: { flexDirection: 'row', height: 8, borderRadius: radius.pill, overflow: 'hidden' },
   segment: { height: 8 },

@@ -7,6 +7,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/geist';
 import Feather from '@expo/vector-icons/Feather';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -28,6 +29,7 @@ export default function RootLayout() {
     Geist_700Bold,
     Geist_800ExtraBold,
     ...Feather.font,
+    ...MaterialIcons.font,
   });
 
   // La pantalla de inicio se mantiene hasta tener las fuentes y los datos (base cifrada abierta).
