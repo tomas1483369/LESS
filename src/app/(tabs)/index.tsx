@@ -22,6 +22,7 @@ import {
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
+import { ExpensesSheet } from '@/features/stats/ExpensesSheet';
 import { useDataStore } from '@/features/data/store';
 import { buildFeed } from '@/features/movements/feed';
 import { MovementList } from '@/features/movements/MovementList';
@@ -37,6 +38,7 @@ export default function HomeScreen() {
 
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
   const [accountsCollapsed, setAccountsCollapsed] = useState(false);
+  const [expensesOpen, setExpensesOpen] = useState(false);
   const [hideBalances, toggleHideBalances] = useHideBalances();
   const isCurrent = sameYearMonth(month, currentYearMonth());
 
@@ -98,6 +100,7 @@ export default function HomeScreen() {
           hidden={hideBalances}
           onToggleHidden={toggleHideBalances}
           onOpenStats={() => router.push('/estadisticas')}
+          onOpenExpenses={() => setExpensesOpen(true)}
         />
 
         <View style={styles.sectionHead}>
@@ -131,6 +134,17 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+
+      <ExpensesSheet
+        visible={expensesOpen}
+        month={month}
+        hidden={hideBalances}
+        onClose={() => setExpensesOpen(false)}
+        onOpenStats={() => {
+          setExpensesOpen(false);
+          router.push('/estadisticas');
+        }}
+      />
 
       <CaptureLauncher bottom={space.xl} />
 
