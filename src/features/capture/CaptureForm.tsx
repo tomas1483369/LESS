@@ -27,6 +27,7 @@ import { balanceAfter } from '@/domain/ledger';
 import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useSpendingAlerts } from '@/features/alerts/useSpendingAlerts';
 import { useDataStore, type Movement } from '@/features/data/store';
+import { hapticSuccess, hapticWarning } from '@/design/haptics';
 
 export type MovementType = 'expense' | 'income';
 
@@ -145,12 +146,14 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
       setSaveError('No se pudo guardar. Revisa la cuenta y el valor e intenta de nuevo.');
       return;
     }
+    hapticSuccess();
     Keyboard.dismiss();
     goBack();
   };
 
   const remove = () => {
     if (movement) removeMovement(movement.id);
+    hapticWarning();
     Keyboard.dismiss();
     goBack();
   };

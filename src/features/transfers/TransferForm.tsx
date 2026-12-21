@@ -16,6 +16,7 @@ import { dayLabel, localISODate } from '@/domain/dates';
 import { balanceAfter, transferProblem } from '@/domain/ledger';
 import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useDataStore, type Transfer } from '@/features/data/store';
+import { hapticSuccess, hapticWarning } from '@/design/haptics';
 
 const MAX_DIGITS = 10;
 
@@ -87,12 +88,14 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
       setSaveError('No se pudo guardar la transferencia. Revisa las cuentas y el valor.');
       return;
     }
+    hapticSuccess();
     Keyboard.dismiss();
     goBack();
   };
 
   const remove = () => {
     if (transfer) removeTransfer(transfer.id);
+    hapticWarning();
     Keyboard.dismiss();
     goBack();
   };

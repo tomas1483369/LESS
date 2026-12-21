@@ -17,6 +17,7 @@ import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 import { useDataStore, type GoalContribution } from '@/features/data/store';
 import { useGoBack } from '@/features/navigation/useGoBack';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
+import { hapticSuccess } from '@/design/haptics';
 
 import { AmountSheet } from './AmountSheet';
 import { formatDeadline, goalStatusLine } from './status';
@@ -140,7 +141,10 @@ export function GoalDetail({ goalId }: { goalId: string }) {
         title="Agregar ahorro"
         hint={p.perMonth ? `Para llegar a tiempo: ${money(p.perMonth)} al mes.` : undefined}
         actionLabel="Agregar"
-        onSave={(pesos, note) => addContribution(goal.id, pesos, note)}
+        onSave={(pesos, note) => {
+          addContribution(goal.id, pesos, note);
+          hapticSuccess();
+        }}
         onClose={() => setSheet(null)}
       />
       <AmountSheet
