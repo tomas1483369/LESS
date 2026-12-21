@@ -17,6 +17,7 @@ import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 import { monthlyFlow, totalsByCategory } from '@/domain/stats';
 import { useDataStore } from '@/features/data/store';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
+import { useShowStatsChart } from '@/features/prefs/useShowStatsChart';
 
 type Kind = 'expense' | 'income';
 
@@ -30,6 +31,7 @@ export default function StatsScreen() {
   const { colors, scheme } = useTheme();
   const { movements, categories } = useDataStore();
   const [hidden] = useHideBalances();
+  const [chartShown, toggleChart] = useShowStatsChart();
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
   const [kind, setKind] = useState<Kind>('expense');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -102,8 +104,15 @@ export default function StatsScreen() {
 
         <View style={styles.monthLine}>
           <MonthSelector value={month} onChange={changeMonth} hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)} />
+          <IconButton
+            icon="pie-chart"
+            label={chartShown ? 'Ocultar gráfica' : 'Mostrar gráfica'}
+            selected={chartShown}
+            onPress={toggleChart}
+          />
         </View>
 
+        {chartShown ? (
         <DonutChart
           slices={slices}
           selected={selectedIndex >= 0 ? selectedIndex : null}
@@ -135,12 +144,21 @@ export default function StatsScreen() {
               <Text variant="heading" weight="bold" tabular align="center" numberOfLines={1} adjustsFontSizeToFit>
                 {money(total)}
               </Text>
-              <Text variant="caption" tone="muted">
-                Toca una porción
+              <Text variant="caption" tone="muted" align="center">
+                Gírala o toca una porción
               </Text>
             </>
           )}
         </DonutChart>
+        ) : rows.length > 0 ? (
+          <Text variant="bodyRegular" tone="muted">
+            {verb}{' '}
+            <Text variant="body" weight="bold" tabular>
+              {money(total)}
+            </Text>{' '}
+            en {monthLong(month.month)}.
+          </Text>
+        ) : null}
 
         {rows.length === 0 ? (
           <Text variant="caption" tone="muted" align="center">
@@ -310,7 +328,7 @@ const styles = StyleSheet.create({
   body: { paddingHorizontal: space.xl, paddingTop: space.sm, gap: space.sm },
   segment: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: 4 },
   segmentItem: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  monthLine: { alignItems: 'flex-start', marginTop: space.xs },
+  monthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.xs },
   catRow: {
     flexDirection: 'row',
     alignItems: 'center',

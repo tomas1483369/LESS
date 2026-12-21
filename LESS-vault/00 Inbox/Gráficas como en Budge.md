@@ -24,3 +24,12 @@ El autor mostró dos capturas de Budge (2026-12-21) como referencia de estilo, p
 ## Relacionado
 
 - [[App de referencia - Budge]] · [[Identidad visual]]
+
+## Cómo se comporta la dona de Budge (probado en el A56, 2026-12-21)
+
+- **Arrastrar gira el anillo completo**, y las etiquetas con sus líneas guía siguen a cada porción. Al soltar queda en esa posición (no vuelve).
+- **Tocar una porción la hace crecer hacia afuera** y queda resaltada; las demás no se atenúan.
+- Cada porción lleva su % dentro del anillo y el nombre afuera con una línea guía. Con muchas porciones pequeñas, las etiquetas se enciman y se cortan.
+- Un botón redondo a la derecha del título **oculta o muestra la gráfica** (queda solo la lista).
+- Hay filtros **All / Paid / Unpaid** y la lista debajo con un anillo de % por categoría.
+- Arriba, Analytics tiene una gráfica de área del saldo día a día con rangos 1M…5Y (idea para «Evolución del saldo»).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { donutArcs, sliceAt } from '../donut';
+import { angleAt, angleDelta, donutArcs, sliceAt } from '../donut';
 
 describe('donutArcs', () => {
   it('reparte 360° según las partes, empezando arriba (−90°)', () => {
@@ -26,5 +26,23 @@ describe('sliceAt (qué porción hay bajo el dedo)', () => {
   it('fuera del anillo no hay porción', () => {
     expect(sliceAt(shares, c, c, c, 30, 100)).toBeNull(); // en el agujero
     expect(sliceAt(shares, c + 150, c, c, 30, 100)).toBeNull(); // afuera
+  });
+});
+
+describe('dona girada', () => {
+  it('donutArcs y sliceAt tienen en cuenta el giro', () => {
+    expect(donutArcs([0.5, 0.5], 90)).toEqual([
+      { start: 0, end: 180 },
+      { start: 180, end: 360 },
+    ]);
+    // Girada 90°, la primera mitad queda abajo (0°..180°) y la segunda arriba.
+    expect(sliceAt([0.5, 0.5], 100, 160, 100, 30, 100, 90)).toBe(0);
+    expect(sliceAt([0.5, 0.5], 100, 40, 100, 30, 100, 90)).toBe(1);
+  });
+
+  it('angleAt da el ángulo del punto desde el centro', () => {
+    expect(angleAt(150, 100, 100)).toBeCloseTo(0);
+    expect(angleAt(100, 150, 100)).toBeCloseTo(90);
+    expect(angleDelta(170, -170)).toBeCloseTo(20); // cruza ±180 por el camino corto
   });
 });
