@@ -40,7 +40,8 @@ Las 22 categorías tienen íconos y colores provisionales (0013) y no se pueden 
     - En Más, «Categorías» pasa de «próximamente» a una fila tocable.
     - **Favoritas primero** en la lista del «+» (`CaptureLauncher`), para que se cumpla lo que dice el formulario.
     - Jest 44/44; typecheck, lint y doctor pasan.
-- [ ] **T4**: verificar en el A56.
+- [x] **T4**: verificar en el A56.
+  - Evidencia (2026-12-20): la app recarga en el A56 sin errores nuevos en Metro. El **usuario probó** las categorías en su teléfono: «sí me gusta». No se automatizó más porque el usuario estaba usando el teléfono.
 
 ## Progreso
 
@@ -48,7 +49,7 @@ Las 22 categorías tienen íconos y colores provisionales (0013) y no se pueden 
 
 ## Siguiente paso
 
-T4: verificar en el A56.
+Feature cerrada; se integra y se sube. Siguiente: bloqueo con huella.
 
 ## Log
 
