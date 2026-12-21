@@ -47,6 +47,8 @@ export const MATERIAL_EQUIVALENT: Record<string, MaterialIconName> = {
   'minimize-2': 'close-fullscreen',
   flag: 'flag',
   link: 'link',
+  bell: 'notifications',
+  moon: 'dark-mode',
   'external-link': 'open-in-new',
   image: 'image',
   circle: 'circle',

@@ -9,10 +9,12 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { authenticate, lockAvailability } from '@/features/lock/auth';
 import { useAppLock } from '@/features/prefs/useAppLock';
+import { useThemePreference } from '@/features/prefs/themePreference';
 import { UpdatesRow } from '@/features/updates/UpdatesRow';
 
 
 export default function MoreScreen() {
+  const [themePref, setThemePref] = useThemePreference();
   const { colors } = useTheme();
   const router = useRouter();
   const [lockEnabled, setLockEnabled] = useAppLock();
@@ -93,7 +95,7 @@ export default function MoreScreen() {
           android_ripple={{ color: colors.hairline }}
           style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
         >
-          <Icon name="help-circle" size={20} />
+          <Icon name="bell" size={20} />
           <View style={styles.rowText}>
             <Text variant="body">Alertas de gasto</Text>
             <Text variant="caption" tone="muted">
@@ -140,6 +142,31 @@ export default function MoreScreen() {
           </Text>
         ) : null}
 
+        <View style={[styles.row, styles.themeRow, { borderBottomColor: colors.hairline }]}>
+          <Icon name="moon" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Apariencia</Text>
+            <View style={[styles.themeSegment, { backgroundColor: colors.surface, borderColor: colors.hairline }]} accessibilityRole="radiogroup">
+              {(['system', 'light', 'dark'] as const).map((p) => {
+                const on = p === themePref;
+                return (
+                  <Pressable
+                    key={p}
+                    onPress={() => setThemePref(p)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    style={[styles.themeItem, on && { backgroundColor: colors.selected }]}
+                  >
+                    <Text variant="label" style={{ color: on ? colors.onSelected : colors.inkMuted }}>
+                      {p === 'system' ? 'Sistema' : p === 'light' ? 'Claro' : 'Oscuro'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
         <UpdatesRow />
 
       </ScrollView>
@@ -148,6 +175,9 @@ export default function MoreScreen() {
 }
 
 const styles = StyleSheet.create({
+  themeRow: { paddingVertical: space.sm },
+  themeSegment: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: 3, marginTop: space.xs },
+  themeItem: { flex: 1, minHeight: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxxl },
   note: {
