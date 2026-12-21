@@ -2,7 +2,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TextButton } from '@/design/components/Buttons';
-import { CategoryBadge } from '@/design/components/CategoryBadge';
+import { Icon } from '@/design/components/Icon';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { categoryChartColors, categoryTones, radius, space } from '@/design/tokens';
@@ -88,7 +88,9 @@ export function ExpensesSheet({ visible, month, hidden, onClose, onOpenStats }: 
                         { width: `${Math.max(r.share * 100, 3)}%`, backgroundColor: categoryTones[tone][scheme].bg },
                       ]}
                     />
-                    <CategoryBadge icon={c?.icon ?? 'circle'} tone={tone} size={40} />
+                    <View style={styles.icon}>
+                      <Icon name={c?.icon ?? 'circle'} size={26} color={categoryTones[tone][scheme].fg} />
+                    </View>
                     <View style={styles.flex}>
                       <Text variant="body" weight="bold" numberOfLines={1}>
                         {c?.name ?? 'Sin categoría'}
@@ -147,5 +149,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
+  icon: { width: 40, alignItems: 'center' },
   footer: { alignItems: 'center', paddingTop: space.xs },
 });
