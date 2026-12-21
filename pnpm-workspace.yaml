@@ -1,0 +1,18 @@
+# Configuración de pnpm (seguridad de la cadena de suministro).
+# Solo un proyecto en la raíz; no es un monorepo.
+packages:
+  - '.'
+
+# No instalar versiones publicadas hace menos de 3 días (en minutos): una versión maliciosa
+# suele detectarse y retirarse antes.
+minimumReleaseAge: 4320
+
+# No aceptar dependencias que bajan su nivel de confianza (por ejemplo, publicadas sin provenance
+# cuando antes tenían).
+trustPolicy: no-downgrade
+
+# Los scripts de instalación están bloqueados por defecto; solo corren los de esta lista.
+# Revisados el 2026-12-20: ninguno los necesita (traen binarios precompilados por plataforma).
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false

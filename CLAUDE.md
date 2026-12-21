@@ -20,8 +20,9 @@ El vault de Obsidian es el segundo cerebro del proyecto: la fuente de contexto, 
 ## Expo (SDK 58)
 
 - Expo cambia en cada SDK: antes de tocar una API de Expo, EAS o React Native, consulta la documentación de la versión instalada (`https://docs.expo.dev/versions/v58.0.0/`, o `https://docs.expo.dev/llms.txt`). No te fíes de lo que recuerdes.
-- Instala dependencias con `npx expo install <paquete>`, nunca con `npm install <paquete>`.
-- Antes de dar una tarea por terminada: `npm run typecheck`, `npm run lint` y `npm run doctor`.
+- **Gestor de paquetes: pnpm** (no npm). Instala dependencias con `pnpm expo install <paquete>` (resuelve la versión compatible con el SDK), nunca con `npm install`. Para herramientas sueltas: `pnpm dlx <herramienta>`.
+- Seguridad de la cadena de suministro en `pnpm-workspace.yaml`: los scripts de instalación están bloqueados salvo los de `allowBuilds` (revisa cada paquete nuevo que los pida antes de permitirlos), `minimumReleaseAge` en 3 días y `trustPolicy: no-downgrade`.
+- Antes de dar una tarea por terminada: `pnpm run typecheck`, `pnpm exec eslint --no-cache . --max-warnings 0`, `pnpm test` y `pnpm run doctor`.
 - Las rutas viven en `src/app/` (Expo Router). El resto del código va fuera de `src/app/` (`src/design`, `src/features`, `src/domain`, `src/db`).
 - `ios/` y `android/` se generan solos y están en `.gitignore`: nunca los edites a mano; usa `app.json` y config plugins.
-- Los módulos nativos (SQLCipher, MMKV) requieren una development build (`npx eas-cli@latest build --profile development`), no Expo Go. Sin Android Studio: se compila con EAS y se instala en el A56 con adb.
+- Los módulos nativos (SQLCipher, MMKV) requieren una development build (`pnpm dlx eas-cli build --profile development`), no Expo Go. Sin Android Studio: se compila con EAS y se instala en el A56 con adb.
