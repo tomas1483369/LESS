@@ -26,7 +26,13 @@ export function UpdatesRow() {
   const [state, setState] = useState<State>({ kind: 'idle' });
 
   const version = Constants.expoConfig?.version ?? '—';
-  const installed = Updates.createdAt ? ` · actualizada el ${dateShort.format(Updates.createdAt)}` : '';
+  // Qué corre ahora: la versión instalada tal cual, o una actualización descargada (con fecha y código corto).
+  const installed =
+    !Updates.isEnabled || __DEV__
+      ? ''
+      : Updates.isEmbeddedLaunch
+        ? ' · sin actualizaciones descargadas'
+        : ` · actualización del ${Updates.createdAt ? dateShort.format(Updates.createdAt) : '—'} (${(Updates.updateId ?? '').slice(0, 7)})`;
 
   const check = async () => {
     if (!Updates.isEnabled || __DEV__) {
