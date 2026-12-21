@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
@@ -19,6 +19,7 @@ import { monthlyFlow, totalsByCategory } from '@/domain/stats';
 import { useDataStore } from '@/features/data/store';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
 import { useShowStatsChart } from '@/features/prefs/useShowStatsChart';
+import { useStatsCollapsed } from '@/features/prefs/useStatsCollapsed';
 
 type Kind = 'expense' | 'income';
 
@@ -33,7 +34,6 @@ export default function StatsScreen() {
   const { movements } = useDataStore();
   const [hidden] = useHideBalances();
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
-  const [flowIndex, setFlowIndex] = useState(FLOW_MONTHS - 1);
 
   const money = (v: number, sign: 'auto' | 'always' = 'auto') => (hidden ? HIDDEN_AMOUNT : formatCOP(v, sign));
 
@@ -45,11 +45,6 @@ export default function StatsScreen() {
         return `${ym.year}-${ym.month}`;
       }),
   );
-
-  const flow = monthlyFlow(movements, currentYearMonth(), FLOW_MONTHS);
-  const flowMax = Math.max(1, ...flow.flatMap((f) => [f.income, f.expense]));
-  const shownFlow = flow[flowIndex];
-  const barHeight = (v: number) => (v > 0 ? Math.max(3, (v / flowMax) * FLOW_HEIGHT) : 0);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
@@ -66,75 +61,97 @@ export default function StatsScreen() {
         <CategorySection kind="expense" month={month} money={money} />
         <CategorySection kind="income" month={month} money={money} />
 
-        {/* Ingresos contra gastos */}
-        <Text variant="title" accessibilityRole="header" style={styles.section}>
-          Ingresos contra gastos
-        </Text>
-        <View style={styles.legend}>
-          <View style={[styles.legendDot, { backgroundColor: colors.income }]} />
-          <Text variant="caption" tone="muted">
-            Ingresos
-          </Text>
-          <View style={[styles.legendDot, { backgroundColor: colors.ink }]} />
-          <Text variant="caption" tone="muted">
-            Gastos
-          </Text>
-          <Text variant="caption" tone="muted" style={styles.legendNote}>
-            Últimos {FLOW_MONTHS} meses
-          </Text>
-        </View>
-
-        <View style={[styles.columns, { borderBottomColor: colors.hairline }]}>
-          {flow.map((f, i) => {
-            const on = i === flowIndex;
-            return (
-              <Pressable
-                key={`${f.month.year}-${f.month.month}`}
-                onPress={() => setFlowIndex(i)}
-                style={styles.column}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={`${monthLong(f.month.month)} ${f.month.year}: ingresos ${money(f.income)}, gastos ${money(f.expense)}`}
-              >
-                <View style={[styles.bars, on && { backgroundColor: colors.surface }]}>
-                  <View style={[styles.bar, { height: barHeight(f.income), backgroundColor: colors.income }]} />
-                  <View style={[styles.bar, { height: barHeight(f.expense), backgroundColor: colors.ink }]} />
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={styles.columnLabels}>
-          {flow.map((f, i) => (
-            <Text
-              key={`${f.month.year}-${f.month.month}`}
-              variant="caption"
-              tone={i === flowIndex ? 'ink' : 'muted'}
-              weight={i === flowIndex ? 'bold' : undefined}
-              align="center"
-              style={styles.flex}
-            >
-              {monthShort(f.month.month)}
-            </Text>
-          ))}
-        </View>
-
-        <View style={[styles.card, styles.flowDetail, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
-          <Text variant="label" tone="muted">
-            {monthLong(shownFlow.month.month)} {shownFlow.month.year}
-          </Text>
-          <FlowLine label="Ingresos" value={money(shownFlow.income)} tone="income" />
-          <FlowLine label="Gastos" value={money(shownFlow.expense)} />
-          <View style={[styles.divider, { backgroundColor: colors.hairline }]} />
-          <FlowLine
-            label={shownFlow.net < 0 ? 'Gastaste de más' : 'Te quedó'}
-            value={money(shownFlow.net, 'always')}
-            tone={shownFlow.net < 0 ? 'error' : shownFlow.net > 0 ? 'income' : 'muted'}
-            bold
-          />
-        </View>
-
+        <FlowSection money={money} />
       </ScrollView>
+    </View>
+  );
+}
+
+/** Ingresos contra gastos de los últimos meses, en columnas. */
+function FlowSection({ money }: { money: (v: number, sign?: 'auto' | 'always') => string }) {
+  const { colors } = useTheme();
+  const { movements } = useDataStore();
+  const [collapsed, toggle] = useStatsCollapsed('flow');
+  const [flowIndex, setFlowIndex] = useState(FLOW_MONTHS - 1);
+  const flow = monthlyFlow(movements, currentYearMonth(), FLOW_MONTHS);
+  const flowMax = Math.max(1, ...flow.flatMap((f) => [f.income, f.expense]));
+  const shownFlow = flow[flowIndex];
+  const barHeight = (v: number) => (v > 0 ? Math.max(3, (v / flowMax) * FLOW_HEIGHT) : 0);
+
+  return (
+    <View style={styles.sectionBox}>
+      <SectionHead title="Ingresos contra gastos" collapsed={collapsed} onToggle={toggle}>
+        <Text variant="label" tone={shownFlow.net < 0 ? 'error' : shownFlow.net > 0 ? 'income' : 'muted'} tabular>
+          {shownFlow.net < 0 ? 'Gastaste de más' : 'Te quedó'} {money(shownFlow.net, 'always')} en {monthLong(shownFlow.month.month)}
+        </Text>
+      </SectionHead>
+      {collapsed ? null : (
+        <>
+            <View style={styles.legend}>
+              <View style={[styles.legendDot, { backgroundColor: colors.income }]} />
+              <Text variant="caption" tone="muted">
+                Ingresos
+              </Text>
+              <View style={[styles.legendDot, { backgroundColor: colors.ink }]} />
+              <Text variant="caption" tone="muted">
+                Gastos
+              </Text>
+              <Text variant="caption" tone="muted" style={styles.legendNote}>
+                Últimos {FLOW_MONTHS} meses
+              </Text>
+            </View>
+
+            <View style={[styles.columns, { borderBottomColor: colors.hairline }]}>
+              {flow.map((f, i) => {
+                const on = i === flowIndex;
+                return (
+                  <Pressable
+                    key={`${f.month.year}-${f.month.month}`}
+                    onPress={() => setFlowIndex(i)}
+                    style={styles.column}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                    accessibilityLabel={`${monthLong(f.month.month)} ${f.month.year}: ingresos ${money(f.income)}, gastos ${money(f.expense)}`}
+                  >
+                    <View style={[styles.bars, on && { backgroundColor: colors.surface }]}>
+                      <View style={[styles.bar, { height: barHeight(f.income), backgroundColor: colors.income }]} />
+                      <View style={[styles.bar, { height: barHeight(f.expense), backgroundColor: colors.ink }]} />
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <View style={styles.columnLabels}>
+              {flow.map((f, i) => (
+                <Text
+                  key={`${f.month.year}-${f.month.month}`}
+                  variant="caption"
+                  tone={i === flowIndex ? 'ink' : 'muted'}
+                  weight={i === flowIndex ? 'bold' : undefined}
+                  align="center"
+                  style={styles.flex}
+                >
+                  {monthShort(f.month.month)}
+                </Text>
+              ))}
+            </View>
+
+            <View style={[styles.card, styles.flowDetail, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+              <Text variant="label" tone="muted">
+                {monthLong(shownFlow.month.month)} {shownFlow.month.year}
+              </Text>
+              <FlowLine label="Ingresos" value={money(shownFlow.income)} tone="income" />
+              <FlowLine label="Gastos" value={money(shownFlow.expense)} />
+              <View style={[styles.divider, { backgroundColor: colors.hairline }]} />
+              <FlowLine
+                label={shownFlow.net < 0 ? 'Gastaste de más' : 'Te quedó'}
+                value={money(shownFlow.net, 'always')}
+                tone={shownFlow.net < 0 ? 'error' : shownFlow.net > 0 ? 'income' : 'muted'}
+                bold
+              />
+            </View>
+        </>
+      )}
     </View>
   );
 }
@@ -152,6 +169,7 @@ function CategorySection({
   const { colors, scheme } = useTheme();
   const { movements, categories } = useDataStore();
   const [chartShown, toggleChart] = useShowStatsChart(kind);
+  const [collapsed, toggle] = useStatsCollapsed(kind);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [shownFor, setShownFor] = useState(`${month.year}-${month.month}`);
 
@@ -174,29 +192,30 @@ function CategorySection({
 
   return (
     <View style={styles.sectionBox}>
-      <View style={styles.sectionHead}>
-        <View style={styles.flex}>
-          <Text variant="title" accessibilityRole="header">
-            {title}
-          </Text>
+      <SectionHead
+        title={title}
+        collapsed={collapsed}
+        onToggle={toggle}
+        actions={
+          rows.length > 0 ? (
+            <IconButton
+              icon="pie-chart"
+              label={chartShown ? `Ocultar gráfica de ${title.toLowerCase()}` : `Mostrar gráfica de ${title.toLowerCase()}`}
+              selected={chartShown}
+              onPress={toggleChart}
+            />
+          ) : null
+        }
+      >
           <View style={styles.totalLine}>
             <Icon name={isExpense ? 'arrow-up-right' : 'arrow-down-left'} size={18} color={colors.inkMuted} />
             <Text variant="heading" tabular tone={isExpense ? 'ink' : 'income'}>
               {total === 0 ? money(0) : (isExpense ? '−' : '+') + money(total)}
             </Text>
           </View>
-        </View>
-        {rows.length > 0 ? (
-          <IconButton
-            icon="pie-chart"
-            label={chartShown ? `Ocultar gráfica de ${title.toLowerCase()}` : `Mostrar gráfica de ${title.toLowerCase()}`}
-            selected={chartShown}
-            onPress={toggleChart}
-          />
-        ) : null}
-      </View>
+      </SectionHead>
 
-      {rows.length === 0 ? (
+      {collapsed ? null : rows.length === 0 ? (
         <Text variant="bodyRegular" tone="muted">
           Sin {title.toLowerCase()} {isExpense ? 'pagados' : 'recibidos'} en {monthLong(month.month)}.
         </Text>
@@ -272,6 +291,7 @@ function EvolutionSection({ money }: { money: (v: number, sign?: 'auto' | 'alway
   const { colors } = useTheme();
   const { accounts, movements } = useDataStore();
   const [range, setRange] = useState<(typeof RANGES)[number]['key']>('3M');
+  const [collapsed, toggle] = useStatsCollapsed('evolution');
 
   const today = new Date();
   const months = RANGES.find((r) => r.key === range)?.months ?? 3;
@@ -293,11 +313,7 @@ function EvolutionSection({ money }: { money: (v: number, sign?: 'auto' | 'alway
 
   return (
     <View style={styles.sectionBox}>
-      <View style={styles.sectionHead}>
-        <View style={styles.flex}>
-          <Text variant="title" accessibilityRole="header">
-            Evolución del saldo
-          </Text>
+      <SectionHead title="Evolución del saldo" collapsed={collapsed} onToggle={toggle}>
           <Text variant="heading" tabular>
             {money(current)}
           </Text>
@@ -305,8 +321,9 @@ function EvolutionSection({ money }: { money: (v: number, sign?: 'auto' | 'alway
             {money(change.amount, 'always')}
             {change.percent !== null ? ` (${up ? '+' : ''}${change.percent} %)` : ''} en {months === 12 ? 'un año' : months === 1 ? 'un mes' : `${months} meses`}
           </Text>
-        </View>
-      </View>
+      </SectionHead>
+      {collapsed ? null : (
+      <>
       <View style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.hairline }]} accessibilityRole="tablist">
         {RANGES.map((r) => {
           const on = r.key === range;
@@ -338,6 +355,50 @@ function EvolutionSection({ money }: { money: (v: number, sign?: 'auto' | 'alway
       <Text variant="caption" tone="muted">
         Saldo total al cierre de cada día. Solo lo pagado o recibido; las transferencias entre tus cuentas no lo cambian.
       </Text>
+      </>
+      )}
+    </View>
+  );
+}
+
+/**
+ * Encabezado de sección plegable: tocar el título o la flecha pliega o despliega la sección.
+ * `children` va debajo del título (la cifra principal, visible también plegada); `actions`, a la derecha.
+ */
+function SectionHead({
+  title,
+  collapsed,
+  onToggle,
+  children,
+  actions,
+}: {
+  title: string;
+  collapsed: boolean;
+  onToggle: () => void;
+  children?: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <View style={styles.sectionHead}>
+      <Pressable
+        onPress={onToggle}
+        style={styles.flex}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: !collapsed }}
+        accessibilityLabel={`${title}. ${collapsed ? 'Plegada' : 'Desplegada'}`}
+        accessibilityHint={collapsed ? 'Despliega la sección' : 'Pliega la sección'}
+      >
+        <Text variant="title" accessibilityRole="header">
+          {title}
+        </Text>
+        {children}
+      </Pressable>
+      {collapsed ? null : actions}
+      <IconButton
+        icon={collapsed ? 'chevron-down' : 'chevron-up'}
+        label={collapsed ? `Desplegar ${title}` : `Plegar ${title}`}
+        onPress={onToggle}
+      />
     </View>
   );
 }
