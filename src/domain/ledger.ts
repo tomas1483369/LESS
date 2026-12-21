@@ -61,6 +61,7 @@ export function accountBalance(
 
 /** Por qué una transferencia no es válida, o null si lo es. */
 export function transferProblem(t: TransferEntry): string | null {
+  if (!t.fromAccountId || !t.toAccountId) return 'Elige la cuenta de origen y la de destino';
   if (t.fromAccountId === t.toAccountId) return 'El origen y el destino deben ser cuentas distintas';
   if (!Number.isSafeInteger(t.amount) || t.amount <= 0) return 'El monto debe ser mayor que cero';
   return null;

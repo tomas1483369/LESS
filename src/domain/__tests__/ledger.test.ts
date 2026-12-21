@@ -129,3 +129,10 @@ describe('transferencias (decisión 0016)', () => {
     expect(transferProblem(t('a', 'b', 0))).toMatch(/mayor que cero/);
   });
 });
+
+describe('transferProblem con cuentas sin elegir (revisión general)', () => {
+  it('rechaza origen o destino vacíos', () => {
+    expect(transferProblem({ fromAccountId: '', toAccountId: 'n', amount: 1_000 })).toMatch(/cuenta/i);
+    expect(transferProblem({ fromAccountId: 'b', toAccountId: '', amount: 1_000 })).toMatch(/cuenta/i);
+  });
+});

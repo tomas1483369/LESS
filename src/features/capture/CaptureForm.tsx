@@ -92,6 +92,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const [name, setName] = useState(movement?.name ?? '');
   const [note, setNote] = useState(movement?.note ?? '');
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'category' | 'account' | 'date' | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -104,7 +105,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const quick = QUICK.find((q) => startOfToday(q.offset).getTime() === date.getTime());
 
   const save = () => {
-    if (amount <= 0 || !category) return;
+    if (amount <= 0 || !category || !account) return;
     const data = {
       type,
       amount,
@@ -116,8 +117,13 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
       date: localISODate(date),
       time,
     };
-    if (movement) updateMovement(movement.id, data);
-    else addMovement(data);
+    try {
+      if (movement) updateMovement(movement.id, data);
+      else addMovement(data);
+    } catch {
+      setSaveError('No se pudo guardar. Revisa la cuenta y el valor e intenta de nuevo.');
+      return;
+    }
     Keyboard.dismiss();
     router.back();
   };
@@ -130,11 +136,23 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
   const saveButton = (
+    <View style={styles.saveBlock}>
+      {saveError ? (
+        <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+          {saveError}
+        </Text>
+      ) : null}
+      {!account ? (
+        <Text variant="caption" tone="error">
+          Crea una cuenta en Billetera para poder registrar.
+        </Text>
+      ) : null}
     <PrimaryButton
       label={editing ? 'Guardar cambios' : isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
       onPress={save}
-      disabled={amount <= 0}
+      disabled={amount <= 0 || !account}
     />
+    </View>
   );
 
   return (
@@ -482,6 +500,7 @@ const styles = StyleSheet.create({
   },
   noteInput: { minHeight: 56, textAlignVertical: 'top' },
   footer: { paddingTop: space.sm },
+  saveBlock: { gap: space.xs },
   remove: { alignItems: 'center', paddingTop: space.md },
   dock: {
     paddingHorizontal: space.lg,

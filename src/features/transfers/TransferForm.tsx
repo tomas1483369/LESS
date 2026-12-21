@@ -14,7 +14,7 @@ import { accountInks, fontFamily, radius, space, typeScale } from '@/design/toke
 import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { dayLabel, localISODate } from '@/domain/dates';
 import { transferProblem } from '@/domain/ledger';
-import { formatCOPDigits } from '@/domain/money';
+import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useDataStore, type Transfer } from '@/features/data/store';
 
 const MAX_DIGITS = 10;
@@ -55,6 +55,7 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
   const [time] = useState(() => transfer?.time ?? nowTime());
   const [note, setNote] = useState(transfer?.note ?? '');
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'from' | 'to' | 'date' | null>(null);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
@@ -68,8 +69,13 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
   const save = () => {
     if (problem) return;
     const data = { fromAccountId: fromId, toAccountId: toId, amount, note: note.trim(), date: localISODate(date), time };
-    if (transfer) updateTransfer(transfer.id, data);
-    else addTransfer(data);
+    try {
+      if (transfer) updateTransfer(transfer.id, data);
+      else addTransfer(data);
+    } catch {
+      setSaveError('No se pudo guardar la transferencia. Revisa las cuentas y el valor.');
+      return;
+    }
     Keyboard.dismiss();
     router.back();
   };
@@ -117,7 +123,7 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           </Text>
           {account ? (
             <Text variant="caption" tone="muted" tabular>
-              Saldo $ {formatCOPDigits(balanceOf(account.id))}
+              Saldo {formatCOP(balanceOf(account.id))}
             </Text>
           ) : null}
         </View>
@@ -152,6 +158,11 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           <IconButton icon="repeat" label="Intercambiar origen y destino" onPress={swap} />
         </View>
         {accountCell('to')}
+        {saveError ? (
+          <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+            {saveError}
+          </Text>
+        ) : null}
         {sameAccount ? (
           <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
             Elige dos cuentas distintas.
