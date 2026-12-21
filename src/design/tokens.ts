@@ -95,6 +95,14 @@ export const categoryTones = {
   menta: { light: { bg: '#E4F7FB', fg: '#007B83' }, dark: { bg: '#123F45', fg: '#78D9EC' } },
   hoja: { light: { bg: '#E6F4EA', fg: '#137333' }, dark: { bg: '#1E4129', fg: '#81C995' } },
   pizarra: { light: { bg: '#F1F3F4', fg: '#5F6368' }, dark: { bg: '#3C4043', fg: '#BDC1C6' } },
+  fucsia: { light: { bg: '#FDE7F3', fg: '#B80672' }, dark: { bg: '#5C1F42', fg: '#FBA9D6' } },
+  indigo: { light: { bg: '#E8EAF6', fg: '#303F9F' }, dark: { bg: '#2A2F5B', fg: '#C5CAE9' } },
+  petroleo: { light: { bg: '#E0F2F1', fg: '#00695C' }, dark: { bg: '#123D39', fg: '#80CBC4' } },
+  lima: { light: { bg: '#F1F8E9', fg: '#33691E' }, dark: { bg: '#2E3D1B', fg: '#C5E1A5' } },
+  coral: { light: { bg: '#FBE9E7', fg: '#BF360C' }, dark: { bg: '#4E2318', fg: '#FFAB91' } },
+  cafe: { light: { bg: '#EFEBE9', fg: '#4E342E' }, dark: { bg: '#3E2E29', fg: '#BCAAA4' } },
+  acero: { light: { bg: '#ECEFF1', fg: '#37474F' }, dark: { bg: '#2C373D', fg: '#B0BEC5' } },
+  vino: { light: { bg: '#F8E5EC', fg: '#880E4F' }, dark: { bg: '#4A1A2E', fg: '#E8A4BC' } },
 } as const;
 
 export type CategoryTone = keyof typeof categoryTones;
@@ -112,6 +120,37 @@ export const categoryChartColors: Record<CategoryTone, { light: string; dark: st
   menta: { light: '#12B5CB', dark: '#78D9EC' },
   hoja: { light: '#34A853', dark: '#81C995' },
   pizarra: { light: '#9AA0A6', dark: '#BDC1C6' },
+  fucsia: { light: '#F439A0', dark: '#FBA9D6' },
+  indigo: { light: '#5C6BC0', dark: '#9FA8DA' },
+  petroleo: { light: '#009688', dark: '#80CBC4' },
+  lima: { light: '#7CB342', dark: '#AED581' },
+  coral: { light: '#FF5722', dark: '#FF8A65' },
+  cafe: { light: '#8D6E63', dark: '#BCAAA4' },
+  acero: { light: '#607D8B', dark: '#90A4AE' },
+  vino: { light: '#C2185B', dark: '#E8A4BC' },
+};
+
+/**
+ * Círculo de categoría sólido: fondo en color vivo (un punto más profundo que el de gráficas para
+ * que el ícono blanco se lea) e ícono blanco; amarillo y lima llevan ícono oscuro.
+ */
+export const categorySolid: Record<CategoryTone, { bg: string; fg: string }> = {
+  lila: { bg: '#9334E6', fg: '#FFFFFF' },
+  durazno: { bg: '#E8710A', fg: '#FFFFFF' },
+  cielo: { bg: '#1A73E8', fg: '#FFFFFF' },
+  arena: { bg: '#F9AB00', fg: '#202124' },
+  rosa: { bg: '#D93025', fg: '#FFFFFF' },
+  menta: { bg: '#129EAF', fg: '#FFFFFF' },
+  hoja: { bg: '#1E8E3E', fg: '#FFFFFF' },
+  pizarra: { bg: '#80868B', fg: '#FFFFFF' },
+  fucsia: { bg: '#E52592', fg: '#FFFFFF' },
+  indigo: { bg: '#3F51B5', fg: '#FFFFFF' },
+  petroleo: { bg: '#00897B', fg: '#FFFFFF' },
+  lima: { bg: '#7CB342', fg: '#202124' },
+  coral: { bg: '#F4511E', fg: '#FFFFFF' },
+  cafe: { bg: '#795548', fg: '#FFFFFF' },
+  acero: { bg: '#546E7A', fg: '#FFFFFF' },
+  vino: { bg: '#AD1457', fg: '#FFFFFF' },
 };
 
 /** Escala de espaciado en dp, base 4. */
