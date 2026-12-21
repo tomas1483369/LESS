@@ -49,6 +49,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0016 Transferencias entre cuentas]]
 - [[0017 Formato de la copia de seguridad]]
 - [[0018 Bloqueo de la app]]
+- [[0019 Aviso de saldo negativo]]
 
 ## Relación con el código
 

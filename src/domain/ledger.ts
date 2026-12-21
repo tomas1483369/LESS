@@ -98,3 +98,20 @@ export function openingBalanceFor(
 ): number {
   return currentBalance - accountBalance(0, entries, accountId, transfers);
 }
+
+/** Efecto de un movimiento o transferencia sobre el saldo de una cuenta (negativo = resta). */
+export type BalanceEffect = { accountId: string; delta: number };
+
+/**
+ * Saldo que tendría `accountId` después de guardar: el actual, sin el efecto que ya tenía lo
+ * que se está editando (`previous`) y con el nuevo (`next`). Para avisar si queda en negativo (0019).
+ */
+export function balanceAfter(
+  currentBalance: number,
+  accountId: string,
+  change: { previous?: BalanceEffect; next: BalanceEffect },
+): number {
+  const undo = change.previous?.accountId === accountId ? change.previous.delta : 0;
+  const apply = change.next.accountId === accountId ? change.next.delta : 0;
+  return currentBalance - undo + apply;
+}

@@ -13,7 +13,7 @@ import { useTheme } from '@/design/theme';
 import { accountInks, fontFamily, radius, space, typeScale } from '@/design/tokens';
 import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { dayLabel, localISODate } from '@/domain/dates';
-import { transferProblem } from '@/domain/ledger';
+import { balanceAfter, transferProblem } from '@/domain/ledger';
 import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useDataStore, type Transfer } from '@/features/data/store';
 
@@ -61,6 +61,17 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
   const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
 
   const amount = Number(digits || '0');
+  // Aviso (no bloqueo) si la cuenta de origen queda en negativo (decisión 0019).
+  const fromCurrent = fromId ? balanceOf(fromId) : 0;
+  const previousEffectOnFrom = transfer
+    ? (transfer.toAccountId === fromId ? transfer.amount : 0) - (transfer.fromAccountId === fromId ? transfer.amount : 0)
+    : 0;
+  const fromAfter = fromId
+    ? balanceAfter(fromCurrent, fromId, {
+        previous: { accountId: fromId, delta: previousEffectOnFrom },
+        next: { accountId: fromId, delta: -amount },
+      })
+    : 0;
   const from = accounts.find((a) => a.id === fromId);
   const to = accounts.find((a) => a.id === toId);
   const problem = transferProblem({ fromAccountId: fromId, toAccountId: toId, amount });
@@ -192,6 +203,11 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           <Text variant="caption" tone="muted">
             No cuenta como gasto ni ingreso.
           </Text>
+          {amount > 0 && from && fromAfter < 0 && fromAfter < fromCurrent ? (
+            <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+              {from.name} quedaría en {formatCOP(fromAfter)}. Puedes transferir igual.
+            </Text>
+          ) : null}
         </View>
 
         <Pressable

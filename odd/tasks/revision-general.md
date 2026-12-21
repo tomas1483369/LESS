@@ -27,6 +27,8 @@ Un revisor independiente (subagente, sin conocer mis conclusiones) leyó el domi
 - [x] **6 (baja)** Una fila con centavos sueltos (de una copia) cerraba la app → dentro de la transacción de restaurar se verifican los montos y, si hay alguno así, se hace rollback.
 - [x] **7 (baja)** Restaurar remontaba el bloqueo y la navegación → `LockGate` pasa por encima de `DataStoreProvider`.
 
+- [x] **8 (pedido del usuario al probar)** Una transferencia o un gasto podía dejar una cuenta en negativo sin aviso → **aviso en rojo, se puede guardar igual** ([[0019 Aviso de saldo negativo]]). `balanceAfter` con TDD: RED «is not a function» → GREEN 54/54.
+
 **Nota a futuro (del revisor):** las migraciones nuevas deben ser nulas o tener DEFAULT, para que las copias viejas se sigan restaurando.
 
 ## Evidencia
