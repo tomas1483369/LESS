@@ -129,7 +129,7 @@ export default function StatsScreen() {
             </>
           ) : (
             <>
-              <Text variant="caption" tone="muted">
+              <Text variant="caption" tone="muted" align="center">
                 {verb} en {monthLong(month.month)}
               </Text>
               <Text variant="heading" weight="bold" tabular align="center" numberOfLines={1} adjustsFontSizeToFit>
