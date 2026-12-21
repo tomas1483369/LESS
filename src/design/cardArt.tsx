@@ -87,8 +87,8 @@ export const cardArtFamilies: { family: string; keys: CardArtKey[] }[] = [
   { family: 'Nequi', keys: ['nequi-vueltiao', 'nequi-teleferico', 'nequi-flores', 'nequi-wayuu'] },
   { family: 'Bancolombia', keys: ['bancolombia-arcos', 'bancolombia-cafe', 'bancolombia-noche', 'bancolombia-vueltiao'] },
   { family: 'Nu', keys: ['nu-morado', 'nu-degradado', 'nu-metal', 'nu-formas'] },
-  { family: 'Davivienda', keys: ['davivienda-balcones', 'davivienda-colonial', 'davivienda-acordeon', 'davivienda-zocalos'] },
-  { family: 'Efectivo', keys: ['efectivo-ruana', 'efectivo-esmeraldas', 'efectivo-chiva', 'efectivo-mono'] },
+  { family: 'Davivienda', keys: ['davivienda-rojo', 'davivienda-degradado', 'davivienda-metal', 'davivienda-portal'] },
+  { family: 'Efectivo', keys: ['efectivo-verde', 'efectivo-degradado', 'efectivo-metal', 'efectivo-billete'] },
   { family: 'Otras cuentas', keys: ['generico'] },
 ];
 
@@ -103,8 +103,8 @@ export function defaultArtFor(accountName: string): CardArtKey {
     .toLowerCase();
   if (n.includes('nequi')) return 'nequi-vueltiao';
   if (n.includes('bancolombia')) return 'bancolombia-arcos';
-  if (n.includes('davivienda')) return 'davivienda-balcones';
+  if (n.includes('davivienda')) return 'davivienda-rojo';
   if (n.includes('nubank') || /\bnu\b/.test(n)) return 'nu-morado';
-  if (n.includes('efectivo')) return 'efectivo-ruana';
+  if (n.includes('efectivo')) return 'efectivo-verde';
   return 'generico';
 }
