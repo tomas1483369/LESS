@@ -8,31 +8,13 @@ import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { Icon, type IconName } from '@/design/components/Icon';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { categorySolid, categoryTones, fontFamily, radius, space, touchTarget, typeScale, type CategoryTone } from '@/design/tokens';
+import { categorySolid, fontFamily, radius, space, touchTarget, typeScale, type CategoryTone } from '@/design/tokens';
 import { categoryNameProblem, MAX_CATEGORY_NAME } from '@/domain/categories';
+import { TONES, TONE_NAMES } from './tones';
 import { useDataStore } from '@/features/data/store';
 
 import { CATEGORY_ICONS } from './icons';
 
-const TONES = Object.keys(categoryTones) as CategoryTone[];
-const TONE_NAMES: Record<CategoryTone, string> = {
-  lila: 'Morado',
-  durazno: 'Naranja',
-  cielo: 'Azul',
-  arena: 'Amarillo',
-  rosa: 'Rojo',
-  menta: 'Cian',
-  hoja: 'Verde',
-  pizarra: 'Gris',
-  fucsia: 'Fucsia',
-  indigo: 'Índigo',
-  petroleo: 'Petróleo',
-  lima: 'Lima',
-  coral: 'Coral',
-  cafe: 'Café',
-  acero: 'Acero',
-  vino: 'Vino',
-};
 
 type Props = { categoryId?: string; type?: 'expense' | 'income' };
 

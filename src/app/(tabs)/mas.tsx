@@ -13,10 +13,7 @@ import { UpdatesRow } from '@/features/updates/UpdatesRow';
 
 // Lo que viene después de la versión del 1 de enero de 2027 (hoja de ruta).
 const upcoming: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'pie-chart', title: 'Analítica', detail: 'En qué se va tu plata, mes a mes' },
-  { icon: 'target', title: 'Presupuestos', detail: 'Cuánto asignas a cada categoría y cuánto queda' },
-  { icon: 'flag', title: 'Metas de ahorro', detail: 'Ahorrar para lo que de verdad importa' },
-  { icon: 'pause-circle', title: 'Pausa', detail: 'Un momento para pensar antes de un gasto grande' },
+  { icon: 'help-circle', title: 'Alertas de gasto', detail: 'Avisos cuando se está gastando mucho (decisión 0025)' },
 ];
 
 export default function MoreScreen() {
@@ -60,6 +57,21 @@ export default function MoreScreen() {
             <Text variant="body">Categorías</Text>
             <Text variant="caption" tone="muted">
               Íconos, colores, favoritas y nuevas categorías
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/metas')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="flag" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Metas de ahorro</Text>
+            <Text variant="caption" tone="muted">
+              Ahorrar para lo que de verdad importa
             </Text>
           </View>
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
