@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.tmontoya.less"
+      "package": "com.tmontoya.less",
+      "allowBackup": false
     },
     "plugins": [
       "expo-router",

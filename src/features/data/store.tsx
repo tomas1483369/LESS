@@ -5,9 +5,11 @@ import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import * as Crypto from 'expo-crypto';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { openEncryptedDatabase, type OpenedDatabase } from '@/db/client';
+import { File, Paths } from 'expo-file-system';
+
+import { DATABASE_NAME, DatabaseKeyMismatchError, openEncryptedDatabase, type OpenedDatabase } from '@/db/client';
 import { getOrCreateDatabaseKey } from '@/db/key';
 import migrations from '@/db/migrations/migrations';
 import {
@@ -85,8 +87,11 @@ type DataStore = {
   updateAccount: (id: string, input: AccountInput) => void;
   /** Movimientos (no borrados) de una cuenta. */
   movementCountOf: (accountId: string) => number;
-  /** Archiva una cuenta sin movimientos. Devuelve false si tiene movimientos. */
-  archiveAccount: (id: string) => boolean;
+  /**
+   * Archiva una cuenta sin movimientos y con saldo $0 (para que el total no cambie en silencio).
+   * Si no se puede, dice por qué.
+   */
+  archiveAccount: (id: string) => 'archived' | 'has-movements' | 'has-balance';
   /** Crea una categoría; lanza un error si el nombre no sirve. */
   addCategory: (type: 'expense' | 'income', input: CategoryInput) => Category;
   updateCategory: (id: string, input: CategoryInput) => void;
@@ -109,18 +114,41 @@ type ProviderProps = { children: ReactNode; onReady?: () => void };
 export function DataStoreProvider({ children, onReady }: ProviderProps) {
   const [opened, setOpened] = useState<OpenedDatabase | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [keyMismatch, setKeyMismatch] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     getOrCreateDatabaseKey()
       .then((key) => setOpened(openEncryptedDatabase(key)))
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, []);
+      .catch((e: unknown) => {
+        setKeyMismatch(e instanceof DatabaseKeyMismatchError);
+        setError(e instanceof Error ? e.message : String(e));
+      });
+  }, [attempt]);
 
   useEffect(() => {
     if (error) onReady?.();
   }, [error, onReady]);
 
-  if (error) return <DataError message={error} />;
+  // Aparta la base que no abre (no la borra) y vuelve a intentar con una base nueva, para poder
+  // restaurar la copia de seguridad.
+  const setAsideAndStartFresh = useCallback(async () => {
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    try {
+      for (const suffix of ['', '-wal', '-shm']) {
+        const f = new File(Paths.document, 'SQLite', `${DATABASE_NAME}${suffix}`);
+        if (f.exists) await f.move(new File(Paths.document, 'SQLite', `${DATABASE_NAME}.no-abre-${stamp}${suffix}`));
+      }
+    } catch {
+      setError('No se pudieron apartar los datos. Cierra LESS y vuelve a intentarlo.');
+      return;
+    }
+    setError(null);
+    setKeyMismatch(false);
+    setAttempt((a) => a + 1);
+  }, []);
+
+  if (error) return <DataError message={error} onStartFresh={keyMismatch ? () => void setAsideAndStartFresh() : undefined} />;
   if (!opened) return null;
   return (
     <Migrated opened={opened} onReady={onReady}>
@@ -304,12 +332,13 @@ function LiveStore({
 
   const archiveAccount = useCallback(
     (id: string) => {
-      if (movementCountOf(id) > 0) return false;
+      if (movementCountOf(id) > 0) return 'has-movements' as const;
+      if (balanceOf(id) !== 0) return 'has-balance' as const;
       const now = new Date().toISOString();
       db.update(accountsTable).set({ deletedAt: now, updatedAt: now }).where(eq(accountsTable.id, id)).run();
-      return true;
+      return 'archived' as const;
     },
-    [db, movementCountOf],
+    [db, movementCountOf, balanceOf],
   );
 
   const addTransfer = useCallback(
@@ -477,13 +506,24 @@ function LiveStore({
 }
 
 /** Si la base no abre (por ejemplo, sin cifrado), LESS no muestra datos ni deja registrar. */
-function DataError({ message }: { message: string }) {
+function DataError({ message, onStartFresh }: { message: string; onStartFresh?: () => void }) {
   return (
     <View style={styles.error}>
       <Text style={styles.errorTitle}>No se pudo abrir tus datos</Text>
       <Text style={styles.errorBody} selectable>
         {message}
       </Text>
+      {onStartFresh ? (
+        <>
+          <Text style={styles.errorBody}>
+            Pasa si los datos vienen de otro teléfono. Puedes apartarlos (no se borran) y empezar con LESS vacía; después
+            restaura tu copia de seguridad desde Más → Copia de seguridad.
+          </Text>
+          <Pressable onPress={onStartFresh} accessibilityRole="button" style={styles.errorButton}>
+            <Text style={styles.errorButtonText}>Apartar y empezar de cero</Text>
+          </Pressable>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -492,6 +532,8 @@ const styles = StyleSheet.create({
   error: { flex: 1, padding: 24, justifyContent: 'center', gap: 8 },
   errorTitle: { fontSize: 20, fontWeight: '700' },
   errorBody: { fontSize: 14 },
+  errorButton: { marginTop: 16, minHeight: 48, borderRadius: 16, backgroundColor: '#2A2F3A', alignItems: 'center', justifyContent: 'center' },
+  errorButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
 });
 
 export function useDataStore(): DataStore {

@@ -5,6 +5,14 @@ import * as schema from './schema';
 
 export const DATABASE_NAME = 'less.db';
 
+/** La base existe pero no abre con la clave de este teléfono (por ejemplo, copiada de otro teléfono). */
+export class DatabaseKeyMismatchError extends Error {
+  constructor() {
+    super('Tus datos no se pueden abrir con la clave de este teléfono');
+    this.name = 'DatabaseKeyMismatchError';
+  }
+}
+
 export type Database = ExpoSQLiteDatabase<typeof schema>;
 
 export type OpenedDatabase = {
@@ -28,6 +36,14 @@ export function openEncryptedDatabase(hexKey: string): OpenedDatabase {
   if (!row?.cipher_version) {
     sqlite.closeSync();
     throw new Error('SQLCipher no está activo en esta compilación: la base de datos no se abre sin cifrado');
+  }
+
+  // `cipher_version` no lee páginas: comprobar que la clave abre de verdad la base.
+  try {
+    sqlite.getFirstSync('SELECT count(*) AS n FROM sqlite_master');
+  } catch {
+    sqlite.closeSync();
+    throw new DatabaseKeyMismatchError();
   }
 
   // SQLite no exige las claves foráneas si no se activan en cada conexión.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { AppState, Image, StyleSheet, View } from 'react-native';
+import { AppState, Image, Modal, StyleSheet, View } from 'react-native';
 
 import { PrimaryButton } from '@/design/components/Buttons';
 import { Text } from '@/design/components/Text';
@@ -21,6 +21,8 @@ export function LockGate({ children }: { children: ReactNode }) {
   const [enabled] = useAppLock();
   const [locked, setLocked] = useState(() => shouldLock({ enabled, event: 'launch' }));
   const leftAt = useRef<number | undefined>(undefined);
+  // Tapa mientras la app no está en primer plano: oculta los montos en la vista de apps recientes.
+  const [covered, setCovered] = useState(false);
   // El diálogo de huella o la pantalla de PIN sacan la app de primer plano: eso no debe volver a bloquear.
   const authenticating = useRef(false);
 
@@ -37,9 +39,11 @@ export function LockGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {
       if (authenticating.current) return;
-      if (state === 'background') {
-        leftAt.current = Date.now();
+      if (state === 'background' || state === 'inactive') {
+        if (state === 'background') leftAt.current = Date.now();
+        if (enabled) setCovered(true);
       } else if (state === 'active') {
+        setCovered(false);
         const awayMs = leftAt.current === undefined ? 0 : Date.now() - leftAt.current;
         leftAt.current = undefined;
         if (shouldLock({ enabled, event: 'resume', awayMs })) setLocked(true);
@@ -59,8 +63,16 @@ export function LockGate({ children }: { children: ReactNode }) {
   return (
     <View style={styles.root}>
       {children}
-      {showLock ? (
-        <View style={[StyleSheet.absoluteFill, styles.lock, { backgroundColor: colors.ground }]} accessibilityViewIsModal>
+      {covered && !showLock ? <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.ground }]} /> : null}
+      {/* Un Modal propio queda por encima de las hojas y pantallas modales abiertas. */}
+      <Modal
+        visible={showLock}
+        animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
+        onRequestClose={() => undefined}
+      >
+        <View style={[styles.lock, { backgroundColor: colors.ground }]} accessibilityViewIsModal>
           <Image source={logo} style={styles.logo} accessibilityIgnoresInvertColors />
           <Text variant="title" align="center">
             LESS está bloqueada
@@ -72,14 +84,14 @@ export function LockGate({ children }: { children: ReactNode }) {
             <PrimaryButton label="Desbloquear" onPress={() => void unlock()} />
           </View>
         </View>
-      ) : null}
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  lock: { alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xxl },
+  lock: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xxl },
   logo: { width: 88, height: 88, borderRadius: radius.xl, marginBottom: space.md },
   button: { alignSelf: 'stretch', marginTop: space.lg },
 });

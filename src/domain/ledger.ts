@@ -61,6 +61,7 @@ export function accountBalance(
 
 /** Por qué una transferencia no es válida, o null si lo es. */
 export function transferProblem(t: TransferEntry): string | null {
+  if (!t.fromAccountId || !t.toAccountId) return 'Elige la cuenta de origen y la de destino';
   if (t.fromAccountId === t.toAccountId) return 'El origen y el destino deben ser cuentas distintas';
   if (!Number.isSafeInteger(t.amount) || t.amount <= 0) return 'El monto debe ser mayor que cero';
   return null;
@@ -96,4 +97,21 @@ export function openingBalanceFor(
   transfers: readonly TransferEntry[] = [],
 ): number {
   return currentBalance - accountBalance(0, entries, accountId, transfers);
+}
+
+/** Efecto de un movimiento o transferencia sobre el saldo de una cuenta (negativo = resta). */
+export type BalanceEffect = { accountId: string; delta: number };
+
+/**
+ * Saldo que tendría `accountId` después de guardar: el actual, sin el efecto que ya tenía lo
+ * que se está editando (`previous`) y con el nuevo (`next`). Para avisar si queda en negativo (0019).
+ */
+export function balanceAfter(
+  currentBalance: number,
+  accountId: string,
+  change: { previous?: BalanceEffect; next: BalanceEffect },
+): number {
+  const undo = change.previous?.accountId === accountId ? change.previous.delta : 0;
+  const apply = change.next.accountId === accountId ? change.next.delta : 0;
+  return currentBalance - undo + apply;
 }

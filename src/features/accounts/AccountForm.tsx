@@ -74,11 +74,15 @@ export function AccountForm({ accountId }: { accountId?: string }) {
 
   const archive = () => {
     if (!existing) return;
-    if (archiveAccount(existing.id)) {
+    const result = archiveAccount(existing.id);
+    if (result === 'archived') {
       Keyboard.dismiss();
       router.back();
+    } else if (result === 'has-balance') {
+      setArchiveNote('Tiene saldo: déjalo en $ 0 (o transfiérelo a otra cuenta) antes de archivarla.');
+    } else {
+      setArchiveNote(`Tiene ${movementCount} ${movementCount === 1 ? 'movimiento' : 'movimientos'}: por ahora solo se archivan cuentas sin movimientos.`);
     }
-    else setArchiveNote(`Tiene ${movementCount} ${movementCount === 1 ? 'movimiento' : 'movimientos'}: por ahora solo se archivan cuentas sin movimientos.`);
   };
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };

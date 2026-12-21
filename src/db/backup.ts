@@ -107,6 +107,14 @@ export function restoreEncryptedBackup(sqlite: SQLiteDatabase, path: string, pas
           .join(', ');
         sqlite.execSync(`INSERT INTO main.${t} (${cols}) SELECT ${cols} FROM ${ALIAS}.${t}`);
       }
+      // LESS guarda pesos enteros (centavos múltiplos de 100). Un monto con centavos sueltos
+      // rompería la app al leerlo: si la copia trae alguno, se cancela todo (rollback).
+      const bad = sqlite.getFirstSync<{ n: number }>(
+        `SELECT (SELECT count(*) FROM main.movements WHERE amount_minor % 100 <> 0)
+              + (SELECT count(*) FROM main.transfers WHERE amount_minor % 100 <> 0)
+              + (SELECT count(*) FROM main.accounts WHERE opening_balance_minor % 100 <> 0) AS n`,
+      );
+      if ((bad?.n ?? 0) > 0) throw new BackupError('corrupt', 'La copia tiene montos que LESS no puede leer');
     });
     return summary;
   } finally {

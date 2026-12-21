@@ -22,7 +22,8 @@ import { useTheme } from '@/design/theme';
 import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { accountInks, fontFamily, radius, space, touchTarget, typeScale } from '@/design/tokens';
 import { localISODate, monthShort } from '@/domain/dates';
-import { formatCOPDigits } from '@/domain/money';
+import { balanceAfter } from '@/domain/ledger';
+import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useDataStore, type Movement } from '@/features/data/store';
 
 export type MovementType = 'expense' | 'income';
@@ -75,7 +76,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { accounts, categories, addMovement, updateMovement, removeMovement } = useDataStore();
+  const { accounts, categories, balanceOf, addMovement, updateMovement, removeMovement } = useDataStore();
   const editing = movement !== undefined;
   const params = useLocalSearchParams<{ categoria?: string }>();
 
@@ -92,6 +93,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const [name, setName] = useState(movement?.name ?? '');
   const [note, setNote] = useState(movement?.note ?? '');
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'category' | 'account' | 'date' | null>(null);
   const [quickOpen, setQuickOpen] = useState(false);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
@@ -100,11 +102,21 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const category = typeCategories.find((c) => c.id === categoryId);
   const account = accounts.find((a) => a.id === accountId);
   const amount = Number(digits || '0');
+  // Aviso (no bloqueo) si lo que se guarda deja la cuenta en negativo (decisión 0019).
+  const signedEffect = (t: MovementType, value: number, isPaid: boolean) => (isPaid ? (t === 'income' ? value : -value) : 0);
+  const currentAccountBalance = accountId ? balanceOf(accountId) : 0;
+  const projected = accountId
+    ? balanceAfter(currentAccountBalance, accountId, {
+        previous: movement ? { accountId: movement.accountId, delta: signedEffect(movement.type, movement.amount, movement.paid) } : undefined,
+        next: { accountId, delta: signedEffect(type, amount, paid) },
+      })
+    : 0;
+  const goesNegative = amount > 0 && projected < 0 && projected < currentAccountBalance;
   const isExpense = type === 'expense';
   const quick = QUICK.find((q) => startOfToday(q.offset).getTime() === date.getTime());
 
   const save = () => {
-    if (amount <= 0 || !category) return;
+    if (amount <= 0 || !category || !account) return;
     const data = {
       type,
       amount,
@@ -116,8 +128,13 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
       date: localISODate(date),
       time,
     };
-    if (movement) updateMovement(movement.id, data);
-    else addMovement(data);
+    try {
+      if (movement) updateMovement(movement.id, data);
+      else addMovement(data);
+    } catch {
+      setSaveError('No se pudo guardar. Revisa la cuenta y el valor e intenta de nuevo.');
+      return;
+    }
     Keyboard.dismiss();
     router.back();
   };
@@ -130,11 +147,23 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
   const saveButton = (
+    <View style={styles.saveBlock}>
+      {saveError ? (
+        <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+          {saveError}
+        </Text>
+      ) : null}
+      {!account ? (
+        <Text variant="caption" tone="error">
+          Crea una cuenta en Billetera para poder registrar.
+        </Text>
+      ) : null}
     <PrimaryButton
       label={editing ? 'Guardar cambios' : isExpense ? 'Guardar gasto' : 'Guardar ingreso'}
       onPress={save}
-      disabled={amount <= 0}
+      disabled={amount <= 0 || !account}
     />
+    </View>
   );
 
   return (
@@ -203,6 +232,12 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
               </View>
             </View>
           </View>
+
+          {goesNegative && account ? (
+            <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+              {account.name} quedaría en {formatCOP(projected)}. Puedes guardarlo igual.
+            </Text>
+          ) : null}
 
           {/* Cuenta · Pagado */}
           <View style={styles.pair}>
@@ -482,6 +517,7 @@ const styles = StyleSheet.create({
   },
   noteInput: { minHeight: 56, textAlignVertical: 'top' },
   footer: { paddingTop: space.sm },
+  saveBlock: { gap: space.xs },
   remove: { alignItems: 'center', paddingTop: space.md },
   dock: {
     paddingHorizontal: space.lg,

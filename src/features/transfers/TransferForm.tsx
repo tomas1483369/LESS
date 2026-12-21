@@ -13,8 +13,8 @@ import { useTheme } from '@/design/theme';
 import { accountInks, fontFamily, radius, space, typeScale } from '@/design/tokens';
 import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { dayLabel, localISODate } from '@/domain/dates';
-import { transferProblem } from '@/domain/ledger';
-import { formatCOPDigits } from '@/domain/money';
+import { balanceAfter, transferProblem } from '@/domain/ledger';
+import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useDataStore, type Transfer } from '@/features/data/store';
 
 const MAX_DIGITS = 10;
@@ -55,11 +55,23 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
   const [time] = useState(() => transfer?.time ?? nowTime());
   const [note, setNote] = useState(transfer?.note ?? '');
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [sheet, setSheet] = useState<'from' | 'to' | 'date' | null>(null);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
 
   const amount = Number(digits || '0');
+  // Aviso (no bloqueo) si la cuenta de origen queda en negativo (decisión 0019).
+  const fromCurrent = fromId ? balanceOf(fromId) : 0;
+  const previousEffectOnFrom = transfer
+    ? (transfer.toAccountId === fromId ? transfer.amount : 0) - (transfer.fromAccountId === fromId ? transfer.amount : 0)
+    : 0;
+  const fromAfter = fromId
+    ? balanceAfter(fromCurrent, fromId, {
+        previous: { accountId: fromId, delta: previousEffectOnFrom },
+        next: { accountId: fromId, delta: -amount },
+      })
+    : 0;
   const from = accounts.find((a) => a.id === fromId);
   const to = accounts.find((a) => a.id === toId);
   const problem = transferProblem({ fromAccountId: fromId, toAccountId: toId, amount });
@@ -68,8 +80,13 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
   const save = () => {
     if (problem) return;
     const data = { fromAccountId: fromId, toAccountId: toId, amount, note: note.trim(), date: localISODate(date), time };
-    if (transfer) updateTransfer(transfer.id, data);
-    else addTransfer(data);
+    try {
+      if (transfer) updateTransfer(transfer.id, data);
+      else addTransfer(data);
+    } catch {
+      setSaveError('No se pudo guardar la transferencia. Revisa las cuentas y el valor.');
+      return;
+    }
     Keyboard.dismiss();
     router.back();
   };
@@ -117,7 +134,7 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           </Text>
           {account ? (
             <Text variant="caption" tone="muted" tabular>
-              Saldo $ {formatCOPDigits(balanceOf(account.id))}
+              Saldo {formatCOP(balanceOf(account.id))}
             </Text>
           ) : null}
         </View>
@@ -152,6 +169,11 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           <IconButton icon="repeat" label="Intercambiar origen y destino" onPress={swap} />
         </View>
         {accountCell('to')}
+        {saveError ? (
+          <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+            {saveError}
+          </Text>
+        ) : null}
         {sameAccount ? (
           <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
             Elige dos cuentas distintas.
@@ -181,6 +203,11 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           <Text variant="caption" tone="muted">
             No cuenta como gasto ni ingreso.
           </Text>
+          {amount > 0 && from && fromAfter < 0 && fromAfter < fromCurrent ? (
+            <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+              {from.name} quedaría en {formatCOP(fromAfter)}. Puedes transferir igual.
+            </Text>
+          ) : null}
         </View>
 
         <Pressable

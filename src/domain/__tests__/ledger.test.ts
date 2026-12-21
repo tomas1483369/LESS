@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 
 import {
   accountBalance,
+  balanceAfter,
   openingBalanceFor,
   pesosFromMinor,
   pesosToMinor,
@@ -127,5 +128,31 @@ describe('transferencias (decisión 0016)', () => {
     expect(transferProblem(t('a', 'b', 1_000))).toBeNull();
     expect(transferProblem(t('a', 'a', 1_000))).toMatch(/distint/);
     expect(transferProblem(t('a', 'b', 0))).toMatch(/mayor que cero/);
+  });
+});
+
+describe('transferProblem con cuentas sin elegir (revisión general)', () => {
+  it('rechaza origen o destino vacíos', () => {
+    expect(transferProblem({ fromAccountId: '', toAccountId: 'n', amount: 1_000 })).toMatch(/cuenta/i);
+    expect(transferProblem({ fromAccountId: 'b', toAccountId: '', amount: 1_000 })).toMatch(/cuenta/i);
+  });
+});
+
+describe('balanceAfter (aviso de saldo negativo, decisión 0019)', () => {
+  it('nuevo gasto: resta del saldo actual', () => {
+    expect(balanceAfter(10_000, 'n', { next: { accountId: 'n', delta: -15_000 } })).toBe(-5_000);
+  });
+
+  it('otra cuenta: no cambia', () => {
+    expect(balanceAfter(10_000, 'n', { next: { accountId: 'b', delta: -15_000 } })).toBe(10_000);
+  });
+
+  it('al editar, descuenta lo que el movimiento ya restaba', () => {
+    // El saldo actual (2.000) ya incluye un gasto de 8.000; se cambia a 9.000.
+    expect(balanceAfter(2_000, 'n', { previous: { accountId: 'n', delta: -8_000 }, next: { accountId: 'n', delta: -9_000 } })).toBe(1_000);
+  });
+
+  it('al cambiar de cuenta al editar, la cuenta vieja recupera el valor', () => {
+    expect(balanceAfter(2_000, 'n', { previous: { accountId: 'n', delta: -8_000 }, next: { accountId: 'b', delta: -8_000 } })).toBe(10_000);
   });
 });
