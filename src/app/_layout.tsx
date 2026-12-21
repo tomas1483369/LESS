@@ -63,6 +63,9 @@ export default function RootLayout() {
           <Stack.Screen name="categorias" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="metas" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="alertas" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="deseos" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="deseo/nuevo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="deseo/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="meta/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="meta/nueva" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="meta/editar/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

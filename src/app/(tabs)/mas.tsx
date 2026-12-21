@@ -73,6 +73,21 @@ export default function MoreScreen() {
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
         </Pressable>
         <Pressable
+          onPress={() => router.push('/deseos')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="gift" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Lista de deseos</Text>
+            <Text variant="caption" tone="muted">
+              Lo que quieres comprar, con foto y precio, para pensarlo antes
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
           onPress={() => router.push('/alertas')}
           accessibilityRole="button"
           android_ripple={{ color: colors.hairline }}
