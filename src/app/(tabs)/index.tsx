@@ -21,6 +21,7 @@ import {
 } from '@/domain/dates';
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
+import { BackupNudge } from '@/features/backup/BackupNudge';
 import { MonthSwipe } from '@/features/navigation/MonthSwipe';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { BudgetSheet } from '@/features/budgets/BudgetSheet';
@@ -106,6 +107,8 @@ export default function HomeScreen() {
           onOpenStats={() => router.push('/estadisticas')}
           onOpenExpenses={() => setExpensesOpen(true)}
         />
+
+        {isCurrent ? <BackupNudge /> : null}
 
         <View style={styles.sectionHead}>
           <Text variant="heading" accessibilityRole="header">

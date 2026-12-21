@@ -18,6 +18,7 @@ import { BackupError, MIN_PASSWORD_LENGTH } from '@/domain/backup';
 import { localISODate } from '@/domain/dates';
 import { SAMPLE_NOTE, sampleMovements } from '@/features/dev/sampleData';
 import { useDataStore } from '@/features/data/store';
+import { markBackupDone } from './backupReminderPrefs';
 
 type Status = { tone: 'muted' | 'error' | 'income'; text: string } | null;
 
@@ -85,6 +86,7 @@ export function BackupScreen() {
       await Sharing.shareAsync(out.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Guardar copia de LESS' });
       setPassword('');
       setConfirm('');
+      markBackupDone();
       setExportStatus({
         tone: 'income',
         text: `Copia lista en ${seconds} s: ${summary.counts.movements} movimientos y ${summary.counts.accounts} cuentas. Guárdala en Drive y no olvides la contraseña.`,

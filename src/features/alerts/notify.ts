@@ -68,3 +68,21 @@ export async function scheduleDailyReminder(time: { hour: number; minute: number
     trigger: { type: N.SchedulableTriggerInputTypes.DAILY, hour: time.hour, minute: time.minute, channelId: CHANNEL },
   });
 }
+
+const BACKUP_REMINDER_ID = 'recordatorio-copia';
+
+/** Programa (o quita, con null) un único aviso de «haz tu copia de seguridad» en la fecha dada. */
+export async function scheduleBackupReminder(at: Date | null): Promise<void> {
+  if (!N) return;
+  await N.cancelScheduledNotificationAsync(BACKUP_REMINDER_ID).catch(() => undefined);
+  if (!at || at.getTime() <= Date.now() || !(await notificationsAllowed())) return;
+  await ensureChannel();
+  await N.scheduleNotificationAsync({
+    identifier: BACKUP_REMINDER_ID,
+    content: {
+      title: 'Es hora de una copia de seguridad',
+      body: 'Tus datos solo viven en este teléfono. Exporta una copia y guárdala en Drive.',
+    },
+    trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
+  });
+}

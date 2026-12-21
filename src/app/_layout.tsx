@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTheme } from '@/design/theme';
 import { setupNotificationHandler } from '@/features/alerts/notify';
 import { ReminderScheduler } from '@/features/alerts/ReminderScheduler';
+import { initBackupReminder } from '@/features/backup/backupReminderPrefs';
 import { applySavedTheme } from '@/features/prefs/themePreference';
 import { DataStoreProvider } from '@/features/data/store';
 import { LockGate } from '@/features/lock/LockGate';
@@ -27,6 +28,8 @@ SplashScreen.preventAutoHideAsync();
 setupNotificationHandler();
 // La apariencia elegida en Más (Sistema, Claro u Oscuro).
 applySavedTheme();
+// Primer día de uso y aviso de copia de seguridad cada 3 meses.
+initBackupReminder();
 
 export default function RootLayout() {
   const { scheme, colors } = useTheme();
