@@ -33,4 +33,10 @@ Un revisor independiente (subagente, sin conocer mis conclusiones) leyó el domi
 
 ## Evidencia
 
-typecheck, `eslint --no-cache --max-warnings 0`, Jest 50/50 y doctor 20/20 pasan con pnpm (2026-12-20). Falta verificarlo en el A56 (con la build que incluya `allowBackup`).
+typecheck, `eslint --no-cache --max-warnings 0`, Jest 54/54 y doctor 20/20 pasan con pnpm (2026-12-20).
+
+En el A56:
+- La build `4f133d78` (la primera **compilada con pnpm** en EAS) terminó `FINISHED` y se instaló.
+- `dumpsys package` ya no muestra `ALLOW_BACKUP`.
+- Metro arma 2 238 módulos desde `node_modules/.pnpm`, sin errores.
+- El usuario probó la app con estos cambios y pidió el aviso de saldo negativo (punto 8), que también probó antes de pedir la instalación.
