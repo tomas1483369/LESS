@@ -9,11 +9,24 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { authenticate, lockAvailability } from '@/features/lock/auth';
 import { useAppLock } from '@/features/prefs/useAppLock';
+import { shareMovementsCsv } from '@/features/backup/exportCsv';
+import { useDataStore } from '@/features/data/store';
 import { useThemePreference } from '@/features/prefs/themePreference';
 import { UpdatesRow } from '@/features/updates/UpdatesRow';
 
 
 export default function MoreScreen() {
+  const store = useDataStore();
+  const [csvNote, setCsvNote] = useState<{ text: string; error: boolean } | null>(null);
+  const exportCsv = async () => {
+    setCsvNote(null);
+    try {
+      await shareMovementsCsv(store);
+      setCsvNote({ text: `Listo: ${store.movements.length + store.transfers.length} filas exportadas`, error: false });
+    } catch {
+      setCsvNote({ text: 'No se pudo crear el archivo. Inténtalo de nuevo.', error: true });
+    }
+  };
   const [themePref, setThemePref] = useThemePreference();
   const { colors } = useTheme();
   const router = useRouter();
@@ -118,6 +131,22 @@ export default function MoreScreen() {
             </Text>
           </View>
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+
+        <Pressable
+          onPress={() => void exportCsv()}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="file-text" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Exportar a Excel</Text>
+            <Text variant="caption" tone={csvNote?.error ? 'error' : 'muted'}>
+              {csvNote?.text ?? 'Todos tus movimientos en un archivo CSV'}
+            </Text>
+          </View>
+          <Icon name="share-2" size={18} color={colors.inkMuted} />
         </Pressable>
 
         <View style={[styles.row, { borderBottomColor: colors.hairline }]}>
