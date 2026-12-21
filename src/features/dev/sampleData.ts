@@ -1,0 +1,94 @@
+// Datos de ejemplo para mirar las estadísticas en la versión de desarrollo. Nunca en la versión real.
+import { localISODate } from '@/domain/dates';
+import type { Category, NewMovement } from '@/features/data/types';
+
+/** Nota con la que se marcan, para reconocerlos (y borrarlos con «Empezar de cero»). */
+export const SAMPLE_NOTE = 'Dato de ejemplo';
+
+type Plan = { category: string; type: 'expense' | 'income'; names: string[]; times: [number, number]; amount: [number, number] };
+
+// Un mes típico: cuántas veces aparece cada categoría y entre qué montos (pesos).
+const PLANS: Plan[] = [
+  { category: 'Salario', type: 'income', names: ['Salario'], times: [1, 1], amount: [3_500_000, 3_500_000] },
+  { category: 'Negocio', type: 'income', names: ['Venta', 'Trabajo extra'], times: [0, 2], amount: [150_000, 600_000] },
+  { category: 'Regalos', type: 'income', names: ['Regalo'], times: [0, 1], amount: [50_000, 200_000] },
+  { category: 'Inversión', type: 'income', names: ['Rendimientos'], times: [0, 1], amount: [20_000, 90_000] },
+  { category: 'Casa', type: 'expense', names: ['Arriendo'], times: [1, 1], amount: [1_200_000, 1_200_000] },
+  { category: 'Casa', type: 'expense', names: ['Servicios', 'Aseo'], times: [1, 2], amount: [60_000, 220_000] },
+  { category: 'Supermercado', type: 'expense', names: ['Mercado', 'D1', 'Éxito'], times: [3, 6], amount: [40_000, 250_000] },
+  { category: 'Comida', type: 'expense', names: ['Almuerzo', 'Corrientazo', 'Café', 'Empanadas'], times: [6, 12], amount: [6_000, 32_000] },
+  { category: 'Transporte', type: 'expense', names: ['Bus', 'Taxi', 'Gasolina'], times: [6, 12], amount: [3_000, 60_000] },
+  { category: 'Restaurante', type: 'expense', names: ['Cena', 'Hamburguesa', 'Pizza'], times: [1, 4], amount: [35_000, 130_000] },
+  { category: 'Entretenimiento', type: 'expense', names: ['Cine', 'Netflix', 'Concierto'], times: [1, 3], amount: [18_000, 150_000] },
+  { category: 'Comunicaciones', type: 'expense', names: ['Plan celular'], times: [1, 1], amount: [55_000, 65_000] },
+  { category: 'Deporte', type: 'expense', names: ['Gimnasio'], times: [0, 1], amount: [77_000, 77_000] },
+  { category: 'Salud', type: 'expense', names: ['Farmacia', 'Cita médica'], times: [0, 2], amount: [15_000, 120_000] },
+  { category: 'Ropa', type: 'expense', names: ['Camisa', 'Zapatos', 'Pantalón'], times: [0, 2], amount: [60_000, 250_000] },
+  { category: 'Educación', type: 'expense', names: ['Curso', 'Libro'], times: [0, 1], amount: [40_000, 180_000] },
+  { category: 'Regalos', type: 'expense', names: ['Regalo'], times: [0, 2], amount: [30_000, 150_000] },
+  { category: 'Electrónica', type: 'expense', names: ['Audífonos', 'Cargador'], times: [0, 1], amount: [30_000, 220_000] },
+  { category: 'Viaje', type: 'expense', names: ['Pasajes', 'Hotel'], times: [0, 1], amount: [150_000, 600_000] },
+];
+
+/** Generador pseudoaleatorio con semilla (mulberry32): los mismos datos cada vez. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Movimientos de ejemplo de los últimos `months` meses hasta `today` (incluido el mes actual, sin
+ * pasar de hoy). Solo usa categorías que existan (por nombre y tipo) y las cuentas dadas. En el mes
+ * actual, algunos gastos quedan pendientes.
+ */
+export function sampleMovements(
+  categories: readonly Category[],
+  accountIds: readonly string[],
+  today: Date,
+  months = 6,
+  seed = 2027,
+): NewMovement[] {
+  if (accountIds.length === 0) return [];
+  const rand = seeded(seed);
+  const between = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1));
+  const pick = <T,>(xs: readonly T[]) => xs[Math.floor(rand() * xs.length)];
+  const out: NewMovement[] = [];
+
+  for (let back = months - 1; back >= 0; back--) {
+    const first = new Date(today.getFullYear(), today.getMonth() - back, 1);
+    const isCurrent = back === 0;
+    const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    const lastDay = isCurrent ? today.getDate() : daysInMonth;
+
+    for (const plan of PLANS) {
+      const category = categories.find((c) => c.name === plan.category && c.type === plan.type);
+      if (!category) continue;
+      const times = between(plan.times[0], plan.times[1]);
+      for (let k = 0; k < times; k++) {
+        // El salario y el arriendo, a comienzo de mes; lo demás, cualquier día.
+        const fixedDay = plan.names[0] === 'Salario' || plan.names[0] === 'Arriendo';
+        const day = fixedDay ? 1 : between(1, lastDay);
+        const date = localISODate(new Date(first.getFullYear(), first.getMonth(), day));
+        const amount = Math.round(between(plan.amount[0], plan.amount[1]) / 1000) * 1000;
+        out.push({
+          type: plan.type,
+          amount,
+          accountId: pick(accountIds),
+          categoryId: category.id,
+          name: pick(plan.names),
+          note: SAMPLE_NOTE,
+          paid: !(isCurrent && plan.type === 'expense' && rand() < 0.12),
+          date,
+          time: `${String(between(7, 21)).padStart(2, '0')}:${String(between(0, 59)).padStart(2, '0')}`,
+        });
+      }
+    }
+  }
+  return out;
+}
