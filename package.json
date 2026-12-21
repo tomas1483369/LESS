@@ -54,14 +54,12 @@
     "ios": "expo start --ios",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "doctor": "expo-doctor",
+    "doctor": "pnpm dlx expo-doctor",
     "test": "jest"
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo",
-    "transformIgnorePatterns": [
-      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg)"
-    ]
-  }
+    "preset": "jest-expo"
+  },
+  "packageManager": "pnpm@12.21.0"
 }
