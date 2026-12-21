@@ -16,6 +16,7 @@ import { fontFamily, radius, space, typeScale } from '@/design/tokens';
 import { fileUriToPath, type BackupSummary } from '@/db/backup';
 import { BackupError, MIN_PASSWORD_LENGTH } from '@/domain/backup';
 import { localISODate } from '@/domain/dates';
+import { SAMPLE_NOTE, sampleMovements } from '@/features/dev/sampleData';
 import { useDataStore } from '@/features/data/store';
 
 type Status = { tone: 'muted' | 'error' | 'income'; text: string } | null;
@@ -32,7 +33,14 @@ export function BackupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers } = useDataStore();
+  const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers, categories, accounts, addMovement } =
+    useDataStore();
+  const [sampleStatus, setSampleStatus] = useState<string | null>(null);
+  const loadSample = () => {
+    const sample = sampleMovements(categories, accounts.map((a) => a.id), new Date());
+    for (const m of sample) addMovement(m);
+    setSampleStatus(`Se cargaron ${sample.length} movimientos de ejemplo.`);
+  };
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -264,6 +272,27 @@ export function BackupScreen() {
           <Text variant="caption" tone={clearStatus.tone} accessibilityLiveRegion="polite">
             {clearStatus.text}
           </Text>
+        ) : null}
+
+        {/* Solo en la versión de desarrollo: nunca aparece en la versión real. */}
+        {__DEV__ ? (
+          <>
+            <Text variant="title" accessibilityRole="header" style={styles.section}>
+              Datos de ejemplo
+            </Text>
+            <Text variant="bodyRegular" tone="muted">
+              Solo en desarrollo. Agrega ingresos y gastos variados de los últimos 6 meses, con la nota «{SAMPLE_NOTE}»,
+              para ver cómo se ven las estadísticas. Se quitan con «Empezar de cero».
+            </Text>
+            <View style={styles.pick}>
+              <TextButton label="Cargar datos de ejemplo" onPress={loadSample} />
+            </View>
+            {sampleStatus ? (
+              <Text variant="caption" tone="income" accessibilityLiveRegion="polite">
+                {sampleStatus}
+              </Text>
+            ) : null}
+          </>
         ) : null}
       </ScrollView>
 

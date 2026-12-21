@@ -99,6 +99,21 @@ export const categoryTones = {
 
 export type CategoryTone = keyof typeof categoryTones;
 
+/**
+ * Color vivo de cada tono para gráficas (porciones de la dona). Los tonos de arriba son para
+ * íconos y fondos; en una gráfica se ven apagados.
+ */
+export const categoryChartColors: Record<CategoryTone, { light: string; dark: string }> = {
+  lila: { light: '#7C5CD6', dark: '#A58BF0' },
+  durazno: { light: '#EE8546', dark: '#F5A271' },
+  cielo: { light: '#3A86D6', dark: '#6AA9E8' },
+  arena: { light: '#D9A21F', dark: '#E6BF5C' },
+  rosa: { light: '#DD4A61', dark: '#EC7D8E' },
+  menta: { light: '#22AE9D', dark: '#4FCBBB' },
+  hoja: { light: '#45A862', dark: '#6FC88A' },
+  pizarra: { light: '#76808F', dark: '#9AA3B1' },
+};
+
 /** Escala de espaciado en dp, base 4. */
 export const space = {
   xxs: 2,
