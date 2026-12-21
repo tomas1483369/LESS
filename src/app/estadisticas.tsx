@@ -212,6 +212,7 @@ function CategorySection({
       ) : (
         <>
           {chartShown ? (
+            <View style={styles.chartBleed}>
             <DonutChart
               slices={slices}
               selected={selectedIndex >= 0 ? selectedIndex : null}
@@ -229,6 +230,7 @@ function CategorySection({
                 </>
               ) : null}
             </DonutChart>
+            </View>
           ) : null}
 
           {rows.map((r) => {
@@ -314,6 +316,7 @@ const styles = StyleSheet.create({
   sectionBox: { gap: space.sm, marginBottom: space.xl },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
   totalLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 2 },
+  chartBleed: { marginHorizontal: -space.md, marginVertical: space.xs },
   card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth },
   catCard: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 76, paddingHorizontal: space.lg },
   catCardOn: { borderWidth: 1.5 },

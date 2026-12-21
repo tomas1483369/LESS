@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
-import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -12,8 +12,7 @@ import Animated, {
   withDecay,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, ClipPath, Defs, G, Path } from 'react-native-svg';
-import { scheduleOnRN } from 'react-native-worklets';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -36,11 +35,11 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 /** Cuánto sobresale la porción elegida. */
 const SHIFT = 9;
 /** Largo del primer tramo de la línea guía (hacia afuera) y del segundo (horizontal). */
-const ELBOW = 16;
-const RUN = 14;
+const ELBOW = 12;
+const RUN = 10;
 /** Separación mínima entre etiquetas del mismo lado. */
 const LABEL_GAP = 18;
-const LABEL_W = 104;
+const LABEL_W = 80;
 /** Partes mínimas para mostrar el nombre afuera y el % adentro. */
 const MIN_NAME_SHARE = 0.015;
 const MIN_PERCENT_SHARE = 0.06;
@@ -115,8 +114,8 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
 
-  const outer = Math.max(40, Math.min(96, width / 2 - LABEL_W - RUN - ELBOW + 8));
-  const inner = outer * 0.56;
+  const outer = Math.max(48, Math.min(104, width / 2 - LABEL_W - RUN - ELBOW - 6));
+  const inner = outer * 0.55;
   const height = Math.round(outer * 2 + 2 * (ELBOW + LABEL_GAP) + 8);
   const cx = width / 2;
   const cy = height / 2;
@@ -136,11 +135,11 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
     selectedSV.set(selected ?? -1);
   }, [selected, selectedSV]);
 
-  // Al cambiar los datos, la dona se dibuja con un barrido y un pequeño giro.
+  // Al cambiar los datos, la dona entra girando y creciendo.
   const dataKey = slices.map((s) => `${s.key}:${s.share.toFixed(4)}`).join('|');
   useEffect(() => {
     cancelAnimation(rotation);
-    rotation.set(-70);
+    rotation.set(-120);
     reveal.set(0);
     rotation.set(withTiming(0, { duration: 900, easing: Easing.out(Easing.cubic) }));
     reveal.set(withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
@@ -183,51 +182,35 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
       rotation.set(withDecay({ velocity: omega, deceleration: 0.996 }));
     },
   });
-  const tap = useTapGesture({
-    maxDistance: 10,
-    onActivate: (e) => {
-      'worklet';
-      scheduleOnRN(handleTap, e.x, e.y);
-    },
-  });
-  const gesture = useCompetingGestures(pan, tap);
 
-  const ringStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.get()}deg` }] }));
-  const revealProps = useAnimatedProps(() => {
-    const p = Math.min(reveal.get(), 0.9999);
-    const c = box / 2;
-    const end = -90 + 360 * p;
-    const rad = (d: number) => (d * Math.PI) / 180;
-    const r = c * 1.5;
-    return {
-      d:
-        reveal.get() >= 1
-          ? `M 0 0 H ${box} V ${box} H 0 Z`
-          : `M ${c} ${c} L ${c} ${c - r} A ${r} ${r} 0 ${p > 0.5 ? 1 : 0} 1 ${c + r * Math.cos(rad(end))} ${c + r * Math.sin(rad(end))} Z`,
-    };
-  });
+  const ringStyle = useAnimatedStyle(() => ({
+    opacity: Math.min(1, reveal.get() * 2),
+    transform: [{ rotate: `${rotation.get()}deg` }, { scale: 0.7 + 0.3 * reveal.get() }],
+  }));
   const labelsStyle = useAnimatedStyle(() => ({ opacity: reveal.get() < 0.7 ? 0 : (reveal.get() - 0.7) / 0.3 }));
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
   const c = box / 2;
 
   return (
-    <View onLayout={onLayout} style={{ height }} accessible accessibilityLabel={accessibilityLabel}>
+    <View onLayout={onLayout} style={{ height }} accessibilityLabel={accessibilityLabel}>
       {width > 0 && slices.length > 0 ? (
-        <GestureDetector gesture={gesture}>
-          <View style={StyleSheet.absoluteFill}>
+        <GestureDetector gesture={pan}>
+          <Animated.View
+            style={StyleSheet.absoluteFill}
+            collapsable={false}
+            // Toque: lo atiende el sistema de toques de React Native. Si empieza un giro, el
+            // gesto de arrastre se queda con el dedo y este toque se cancela solo.
+            onStartShouldSetResponder={() => true}
+            onResponderRelease={(e) => handleTap(e.nativeEvent.locationX, e.nativeEvent.locationY)}
+          >
             {/* Anillo: gira entero con transform (barato y fluido). */}
             <Animated.View
               style={[styles.abs, { left: cx - c, top: cy - c, width: box, height: box }, ringStyle]}
               pointerEvents="none"
             >
               <Svg width={box} height={box}>
-                <Defs>
-                  <ClipPath id="donut-reveal">
-                    <AnimatedPath animatedProps={revealProps} />
-                  </ClipPath>
-                </Defs>
-                <G clipPath="url(#donut-reveal)">
+                <G>
                   {slices.map((s, i) => (
                     <Path
                       key={s.key}
@@ -264,7 +247,7 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
             >
               {children}
             </View>
-          </View>
+          </Animated.View>
         </GestureDetector>
       ) : null}
     </View>
