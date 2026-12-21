@@ -22,3 +22,11 @@ Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de ene
 **Actualizaciones por internet:** ✅ configuradas (2026-12-21), a mano desde Más.
 
 **Después del 1 de enero:** analítica y gráficas, presupuestos, metas y Pausa. La importación de Budge quedó descartada.
+
+## Después de la versión 1 (hecho el 2026-12-21)
+
+- Presupuestos por categoría ([[0023 Presupuestos]]).
+- Colores e íconos de Google ([[0024 Colores e íconos de Google]]).
+- Evolución del saldo y secciones plegables en Estadísticas.
+
+Pendientes posibles: metas de ahorro, movimientos recurrentes, Pausa, nuevo ícono de la app.
