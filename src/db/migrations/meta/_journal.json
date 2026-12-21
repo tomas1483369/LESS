@@ -50,6 +50,13 @@
       "when": 1797878886978,
       "tag": "0006_category_icons",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1797884905721,
+      "tag": "0007_goals",
+      "breakpoints": true
     }
   ]
 }

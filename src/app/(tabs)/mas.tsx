@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
-import { Icon, type IconName } from '@/design/components/Icon';
+import { Icon } from '@/design/components/Icon';
 import { ScreenHeader } from '@/design/components/ScreenHeader';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -11,13 +11,6 @@ import { authenticate, lockAvailability } from '@/features/lock/auth';
 import { useAppLock } from '@/features/prefs/useAppLock';
 import { UpdatesRow } from '@/features/updates/UpdatesRow';
 
-// Lo que viene después de la versión del 1 de enero de 2027 (hoja de ruta).
-const upcoming: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'pie-chart', title: 'Analítica', detail: 'En qué se va tu plata, mes a mes' },
-  { icon: 'target', title: 'Presupuestos', detail: 'Cuánto asignas a cada categoría y cuánto queda' },
-  { icon: 'flag', title: 'Metas de ahorro', detail: 'Ahorrar para lo que de verdad importa' },
-  { icon: 'pause-circle', title: 'Pausa', detail: 'Un momento para pensar antes de un gasto grande' },
-];
 
 export default function MoreScreen() {
   const { colors } = useTheme();
@@ -65,6 +58,36 @@ export default function MoreScreen() {
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
         </Pressable>
         <Pressable
+          onPress={() => router.push('/metas')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="flag" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Metas de ahorro</Text>
+            <Text variant="caption" tone="muted">
+              Ahorrar para lo que de verdad importa
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/alertas')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="help-circle" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Alertas de gasto</Text>
+            <Text variant="caption" tone="muted">
+              Avisos cuando estás gastando mucho
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
           onPress={() => router.push('/respaldo')}
           accessibilityRole="button"
           android_ripple={{ color: colors.hairline }}
@@ -104,20 +127,6 @@ export default function MoreScreen() {
 
         <UpdatesRow />
 
-        <Text variant="label" tone="muted" style={styles.caption} accessibilityRole="header">
-          Llega en las próximas versiones
-        </Text>
-        {upcoming.map((u) => (
-          <View key={u.title} style={[styles.row, { borderBottomColor: colors.hairline }]} accessible>
-            <Icon name={u.icon} size={20} color={colors.inkMuted} />
-            <View style={styles.rowText}>
-              <Text variant="body">{u.title}</Text>
-              <Text variant="caption" tone="muted">
-                {u.detail}
-              </Text>
-            </View>
-          </View>
-        ))}
       </ScrollView>
     </View>
   );

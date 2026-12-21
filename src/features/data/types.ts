@@ -77,3 +77,24 @@ export type CategoryInput = {
   tone: CategoryTone;
   isFavorite: boolean;
 };
+
+/** Meta de ahorro (decisión 0026). Pesos enteros; `deadline` es `AAAA-MM-DD` o null. */
+export type Goal = {
+  id: string;
+  name: string;
+  icon: IconName;
+  tone: CategoryTone;
+  target: number;
+  deadline: string | null;
+};
+
+export type GoalInput = Omit<Goal, 'id'>;
+
+/** Aporte (positivo) o retiro (negativo) a una meta, en pesos enteros. No mueve saldos. */
+export type GoalContribution = {
+  id: string;
+  goalId: string;
+  amount: number;
+  date: string;
+  note: string;
+};
