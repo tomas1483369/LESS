@@ -1,6 +1,7 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { TextButton } from '@/design/components/Buttons';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -11,7 +12,7 @@ import { useDataStore } from '@/features/data/store';
 export default function EditMovementScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { movements } = useDataStore();
-  const router = useRouter();
+  const goBack = useGoBack('/movimientos');
   const { colors } = useTheme();
   const movement = movements.find((m) => m.id === id);
 
@@ -19,7 +20,7 @@ export default function EditMovementScreen() {
     return (
       <View style={[styles.missing, { backgroundColor: colors.ground }]}>
         <Text variant="body">Este movimiento ya no existe.</Text>
-        <TextButton label="Volver" onPress={() => router.back()} />
+        <TextButton label="Volver" onPress={() => goBack()} />
       </View>
     );
   }

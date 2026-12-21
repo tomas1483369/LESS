@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { Icon, type IconName } from '@/design/components/Icon';
@@ -30,7 +30,7 @@ type Props = { categoryId?: string; type?: 'expense' | 'income' };
 
 /** Crear o editar una categoría: nombre, ícono, color y favorita. */
 export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
-  const router = useRouter();
+  const goBack = useGoBack('/categorias');
   const insets = useSafeAreaInsets();
   const { colors, scheme } = useTheme();
   const { categories, addCategory, updateCategory, categoryUseCount, archiveCategory } = useDataStore();
@@ -51,14 +51,14 @@ export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
     return (
       <View style={[styles.screen, styles.center, { backgroundColor: colors.ground }]}>
         <Text variant="body">Esta categoría ya no existe.</Text>
-        <TextButton label="Volver" onPress={() => router.back()} />
+        <TextButton label="Volver" onPress={() => goBack()} />
       </View>
     );
   }
 
   const close = () => {
     Keyboard.dismiss();
-    router.back();
+    goBack();
   };
 
   const save = () => {

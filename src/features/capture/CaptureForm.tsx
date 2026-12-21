@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import {
   Keyboard,
@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { ConfirmSheet } from '@/design/components/ConfirmSheet';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
@@ -73,7 +74,7 @@ function fromISODate(iso: string): Date {
 
 /** Sin `movement`, registra uno nuevo; con `movement`, lo edita (mismo formulario, datos precargados). */
 export function CaptureForm({ type, movement }: { type: MovementType; movement?: Movement }) {
-  const router = useRouter();
+  const goBack = useGoBack('/');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { accounts, categories, balanceOf, addMovement, updateMovement, removeMovement } = useDataStore();
@@ -136,13 +137,13 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
       return;
     }
     Keyboard.dismiss();
-    router.back();
+    goBack();
   };
 
   const remove = () => {
     if (movement) removeMovement(movement.id);
     Keyboard.dismiss();
-    router.back();
+    goBack();
   };
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
@@ -177,7 +178,7 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
           label="Cerrar sin guardar"
           onPress={() => {
             Keyboard.dismiss();
-            router.back();
+            goBack();
           }}
         />
         <Text variant="heading" accessibilityRole="header">

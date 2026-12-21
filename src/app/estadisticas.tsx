@@ -1,9 +1,9 @@
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton } from '@/design/components/Buttons';
 import { DonutChart } from '@/design/components/DonutChart';
 import { Icon } from '@/design/components/Icon';
@@ -25,7 +25,7 @@ const FLOW_HEIGHT = 140;
 
 /** Estadísticas: gastos e ingresos del mes por categoría (dona) y columnas de ingresos contra gastos. */
 export default function StatsScreen() {
-  const router = useRouter();
+  const goBack = useGoBack('/');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { movements } = useDataStore();
@@ -52,7 +52,7 @@ export default function StatsScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
       <View style={styles.header}>
-        <IconButton icon="arrow-left" label="Volver" onPress={() => router.back()} />
+        <IconButton icon="arrow-left" label="Volver" onPress={() => goBack()} />
         <Text variant="title" accessibilityRole="header" style={styles.flex}>
           Estadísticas
         </Text>

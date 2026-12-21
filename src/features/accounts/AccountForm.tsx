@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { cardArtFamilies, cardArts, defaultArtFor, type CardArtKey } from '@/design/cardArt';
 import { AccountCard } from '@/design/components/AccountCard';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
@@ -30,7 +30,7 @@ const INK_NAMES: Record<AccountInk, string> = {
  * El saldo actual se guarda como saldo inicial calculado (decisión 0014).
  */
 export function AccountForm({ accountId }: { accountId?: string }) {
-  const router = useRouter();
+  const goBack = useGoBack('/billetera');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { accounts, balanceOf, addAccount, updateAccount, movementCountOf, archiveAccount } = useDataStore();
@@ -61,7 +61,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
     return (
       <View style={[styles.screen, styles.center, { backgroundColor: colors.ground }]}>
         <Text variant="body">Esta cuenta ya no existe.</Text>
-        <TextButton label="Volver" onPress={() => router.back()} />
+        <TextButton label="Volver" onPress={() => goBack()} />
       </View>
     );
   }
@@ -72,7 +72,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
     if (existing) updateAccount(existing.id, input);
     else addAccount(input);
     Keyboard.dismiss();
-    router.back();
+    goBack();
   };
 
   const archive = () => {
@@ -80,7 +80,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
     const result = archiveAccount(existing.id);
     if (result === 'archived') {
       Keyboard.dismiss();
-      router.back();
+      goBack();
     } else if (result === 'has-balance') {
       setArchiveNote('Tiene saldo: déjalo en $ 0 (o transfiérelo a otra cuenta) antes de archivarla.');
     } else {
@@ -99,7 +99,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           label="Cerrar sin guardar"
           onPress={() => {
             Keyboard.dismiss();
-            router.back();
+            goBack();
           }}
         />
         <Text variant="heading" accessibilityRole="header">

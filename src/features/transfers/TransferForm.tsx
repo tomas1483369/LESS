@@ -1,8 +1,8 @@
-import { useRouter } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { ConfirmSheet } from '@/design/components/ConfirmSheet';
 import { DatePickerSheet } from '@/design/components/DatePickerSheet';
@@ -40,7 +40,7 @@ function nowTime(): string {
  * No es gasto ni ingreso. Sin `transfer` crea una; con `transfer` la edita.
  */
 export function TransferForm({ transfer }: { transfer?: Transfer }) {
-  const router = useRouter();
+  const goBack = useGoBack('/');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { accounts, balanceOf, addTransfer, updateTransfer, removeTransfer } = useDataStore();
@@ -88,13 +88,13 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
       return;
     }
     Keyboard.dismiss();
-    router.back();
+    goBack();
   };
 
   const remove = () => {
     if (transfer) removeTransfer(transfer.id);
     Keyboard.dismiss();
-    router.back();
+    goBack();
   };
 
   const swap = () => {
@@ -154,7 +154,7 @@ export function TransferForm({ transfer }: { transfer?: Transfer }) {
           label="Cerrar sin guardar"
           onPress={() => {
             Keyboard.dismiss();
-            router.back();
+            goBack();
           }}
         />
         <Text variant="heading" accessibilityRole="header">
