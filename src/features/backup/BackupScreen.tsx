@@ -1,12 +1,12 @@
 import Constants from 'expo-constants';
 import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
-import { useRouter } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { ActivityIndicator, Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { ConfirmSheet } from '@/design/components/ConfirmSheet';
 import { Icon } from '@/design/components/Icon';
@@ -30,7 +30,7 @@ const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeStyle
 
 /** Exportar y restaurar la copia de seguridad cifrada (decisión 0017). */
 export function BackupScreen() {
-  const router = useRouter();
+  const goBack = useGoBack('/mas');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers, categories, accounts, addMovement } =
@@ -141,7 +141,7 @@ export function BackupScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
       <View style={styles.header}>
-        <IconButton icon="arrow-left" label="Volver" onPress={() => router.back()} />
+        <IconButton icon="arrow-left" label="Volver" onPress={() => goBack()} />
         <Text variant="heading" accessibilityRole="header">
           Copia de seguridad
         </Text>

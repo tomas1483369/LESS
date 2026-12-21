@@ -2,7 +2,7 @@
 // amount_minor + currency_code (ISO 4217), transaction_date separado de created_at,
 // UUID, created_at, updated_at y deleted_at (borrado lógico).
 import { sql } from 'drizzle-orm';
-import { check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 const timestamps = {
   createdAt: text('created_at').notNull(),
@@ -104,7 +104,32 @@ export const transfers = sqliteTable(
   ],
 );
 
+/**
+ * Límites mensuales por categoría de gasto (decisión 0023). Cada fila rige desde `from_month`
+ * (`AAAA-MM`) hasta que otra más reciente la reemplace; `amount_minor` nulo = sin límite.
+ */
+export const budgets = sqliteTable(
+  'budgets',
+  {
+    id: text('id').primaryKey(),
+    categoryId: text('category_id')
+      .notNull()
+      .references(() => categories.id),
+    fromMonth: text('from_month').notNull(),
+    /** Unidad mínima ISO 4217 (COP: centavos). Nulo = sin límite desde ese mes. */
+    amountMinor: integer('amount_minor'),
+    currencyCode: text('currency_code').notNull().default('COP'),
+    ...timestamps,
+  },
+  (t) => [
+    check('budgets_amount_check', sql`${t.amountMinor} IS NULL OR ${t.amountMinor} >= 0`),
+    check('budgets_month_check', sql`length(${t.fromMonth}) = 7`),
+    uniqueIndex('budgets_category_month_idx').on(t.categoryId, t.fromMonth),
+  ],
+);
+
 export type AccountRow = typeof accounts.$inferSelect;
 export type CategoryRow = typeof categories.$inferSelect;
 export type MovementRow = typeof movements.$inferSelect;
 export type TransferRow = typeof transfers.$inferSelect;
+export type BudgetRow = typeof budgets.$inferSelect;

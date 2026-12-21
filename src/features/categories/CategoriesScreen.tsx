@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton, TextButton } from '@/design/components/Buttons';
 import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { Icon } from '@/design/components/Icon';
@@ -16,6 +17,7 @@ type Kind = 'expense' | 'income';
 /** Lista de categorías de gasto o de ingreso; cada una se toca para editarla. */
 export function CategoriesScreen() {
   const router = useRouter();
+  const goBack = useGoBack('/mas');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { categories, categoryUseCount } = useDataStore();
@@ -26,7 +28,7 @@ export function CategoriesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
       <View style={styles.header}>
-        <IconButton icon="arrow-left" label="Volver" onPress={() => router.back()} />
+        <IconButton icon="arrow-left" label="Volver" onPress={() => goBack()} />
         <Text variant="heading" accessibilityRole="header">
           Categorías
         </Text>

@@ -14,6 +14,7 @@ import { getOrCreateDatabaseKey } from '@/db/key';
 import migrations from '@/db/migrations/migrations';
 import {
   accounts as accountsTable,
+  budgets as budgetsTable,
   categories as categoriesTable,
   movements as movementsTable,
   transfers as transfersTable,
@@ -25,8 +26,17 @@ import {
   restoreEncryptedBackup,
   type BackupSummary,
 } from '@/db/backup';
+import { monthKey, type BudgetEntry } from '@/domain/budgets';
 import { categoryNameProblem } from '@/domain/categories';
-import { accountBalance, openingBalanceFor, signedPesosToMinor, totalBalance } from '@/domain/ledger';
+import { currentYearMonth } from '@/domain/dates';
+import {
+  accountBalance,
+  openingBalanceFor,
+  pesosFromMinor,
+  pesosToMinor,
+  signedPesosToMinor,
+  totalBalance,
+} from '@/domain/ledger';
 
 import {
   movementPatch,
@@ -67,6 +77,10 @@ type DataStore = {
   /** Transferencias entre cuentas propias (decisión 0016), de la más reciente a la más antigua. */
   transfers: Transfer[];
   addTransfer: (t: NewTransfer) => Transfer;
+  /** Límites mensuales por categoría, con el mes desde el que rige cada valor (decisión 0023). */
+  budgets: BudgetEntry[];
+  /** Fija (pesos enteros) o quita (null) el límite de una categoría desde el mes actual. */
+  setBudget: (categoryId: string, pesos: number | null) => void;
   updateTransfer: (id: string, t: NewTransfer) => void;
   /** Borrado lógico. */
   removeTransfer: (id: string) => void;
@@ -225,10 +239,43 @@ function LiveStore({
       .orderBy(desc(transfersTable.transactionDate), desc(transfersTable.transactionTime), desc(transfersTable.createdAt)),
   );
 
+  const { data: budgetRows } = useLiveQuery(db.select().from(budgetsTable).where(isNull(budgetsTable.deletedAt)));
+
   const accounts = useMemo(() => accountRows.map(rowToAccount), [accountRows]);
   const categories = useMemo(() => categoryRows.map(rowToCategory), [categoryRows]);
   const movements = useMemo(() => movementRows.map(rowToMovement), [movementRows]);
   const transfers = useMemo(() => transferRows.map(rowToTransfer), [transferRows]);
+  const budgets = useMemo<BudgetEntry[]>(
+    () =>
+      budgetRows.map((b) => ({
+        categoryId: b.categoryId,
+        fromMonth: b.fromMonth,
+        amount: b.amountMinor === null ? null : pesosFromMinor(b.amountMinor),
+      })),
+    [budgetRows],
+  );
+
+  const setBudget = useCallback(
+    (categoryId: string, pesos: number | null) => {
+      const fromMonth = monthKey(currentYearMonth());
+      const amountMinor = pesos === null ? null : pesosToMinor(pesos);
+      const now = new Date().toISOString();
+      // Un valor por categoría y mes: si ya se cambió este mes, se corrige; si no, rige desde este mes.
+      const existing = db
+        .select({ id: budgetsTable.id })
+        .from(budgetsTable)
+        .where(and(eq(budgetsTable.categoryId, categoryId), eq(budgetsTable.fromMonth, fromMonth)))
+        .get();
+      if (existing) {
+        db.update(budgetsTable).set({ amountMinor, updatedAt: now, deletedAt: null }).where(eq(budgetsTable.id, existing.id)).run();
+      } else {
+        db.insert(budgetsTable)
+          .values({ id: Crypto.randomUUID(), categoryId, fromMonth, amountMinor, createdAt: now, updatedAt: now })
+          .run();
+      }
+    },
+    [db],
+  );
 
   const ready = accountsAt !== undefined;
   useEffect(() => {
@@ -469,6 +516,8 @@ function LiveStore({
       addTransfer,
       updateTransfer,
       removeTransfer,
+      budgets,
+      setBudget,
       addMovement,
       updateMovement,
       removeMovement,
@@ -496,6 +545,8 @@ function LiveStore({
       addTransfer,
       updateTransfer,
       removeTransfer,
+      budgets,
+      setBudget,
       balanceOf,
       addMovement,
       updateMovement,

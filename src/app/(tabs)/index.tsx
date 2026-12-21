@@ -22,7 +22,7 @@ import {
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
-import { ExpensesSheet } from '@/features/stats/ExpensesSheet';
+import { BudgetSheet } from '@/features/budgets/BudgetSheet';
 import { useDataStore } from '@/features/data/store';
 import { buildFeed } from '@/features/movements/feed';
 import { MovementList } from '@/features/movements/MovementList';
@@ -135,7 +135,7 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      <ExpensesSheet
+      <BudgetSheet
         visible={expensesOpen}
         month={month}
         hidden={hideBalances}

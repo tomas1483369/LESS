@@ -1,6 +1,7 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { useGoBack } from '@/features/navigation/useGoBack';
 import { TextButton } from '@/design/components/Buttons';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -11,7 +12,7 @@ import { TransferForm } from '@/features/transfers/TransferForm';
 export default function EditTransferScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { transfers } = useDataStore();
-  const router = useRouter();
+  const goBack = useGoBack('/movimientos');
   const { colors } = useTheme();
   const transfer = transfers.find((t) => t.id === id);
 
@@ -19,7 +20,7 @@ export default function EditTransferScreen() {
     return (
       <View style={[styles.missing, { backgroundColor: colors.ground }]}>
         <Text variant="body">Esta transferencia ya no existe.</Text>
-        <TextButton label="Volver" onPress={() => router.back()} />
+        <TextButton label="Volver" onPress={() => goBack()} />
       </View>
     );
   }
