@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
@@ -10,11 +11,13 @@ import { fontFamily, radius, space, typeScale } from '@/design/tokens';
 import {
   currentYearMonth,
   dayLabel,
+  sameYearMonth,
   monthLong,
   yearMonthOf,
   type YearMonth,
 } from '@/domain/dates';
 import { matchesSearch } from '@/domain/search';
+import { MonthSwipe } from '@/features/navigation/MonthSwipe';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDataStore } from '@/features/data/store';
 import { buildFeed, type FeedEntry } from '@/features/movements/feed';
@@ -93,11 +96,15 @@ export default function MovementsScreen() {
               hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
             />
           )}
+          {!searching && !sameYearMonth(month, currentYearMonth()) ? (
+            <TextButton label="Volver a hoy" onPress={() => setMonth(currentYearMonth())} />
+          ) : null}
           <Text variant="label" tone="muted">
             {inMonth.length} {searching ? (inMonth.length === 1 ? 'resultado' : 'resultados') : inMonth.length === 1 ? 'movimiento' : 'movimientos'}
           </Text>
         </View>
       </View>
+      <MonthSwipe month={month} onChange={setMonth}>
       <FlatList
         data={items}
         keyExtractor={(i) => i.key}
@@ -124,6 +131,7 @@ export default function MovementsScreen() {
           return <FeedRow entry={item.entry} accounts={accounts} categories={categories} />;
         }}
       />
+      </MonthSwipe>
       <CaptureLauncher bottom={space.xl} />
     </View>
   );

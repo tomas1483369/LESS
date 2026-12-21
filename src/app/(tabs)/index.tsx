@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHero } from '@/design/components/BalanceHero';
-import { IconButton } from '@/design/components/Buttons';
+import { IconButton, TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Snackbar } from '@/design/components/Snackbar';
@@ -21,6 +21,7 @@ import {
 } from '@/domain/dates';
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
+import { MonthSwipe } from '@/features/navigation/MonthSwipe';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { BudgetSheet } from '@/features/budgets/BudgetSheet';
 import { useDataStore } from '@/features/data/store';
@@ -67,6 +68,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>
+      <MonthSwipe month={month} onChange={setMonth}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xs }]}
         showsVerticalScrollIndicator={false}
@@ -77,6 +79,8 @@ export default function HomeScreen() {
             onChange={setMonth}
             hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
           />
+          {!isCurrent ? <TextButton label="Volver a hoy" onPress={() => setMonth(currentYearMonth())} /> : null}
+          <View style={styles.flexSpacer} />
           <Pressable
             onPress={() => router.navigate('/mas')}
             accessibilityRole="button"
@@ -134,6 +138,7 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+      </MonthSwipe>
 
       <BudgetSheet
         visible={expensesOpen}
@@ -173,6 +178,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  flexSpacer: { flex: 1 },
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: 120 },
   top: {
