@@ -57,6 +57,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0024 Colores e íconos de Google]]
 - [[0025 Alertas en lugar de Pausa]]
 - [[0026 Metas de ahorro]]
+- [[0027 Lista de deseos]]
 
 ## Relación con el código
 

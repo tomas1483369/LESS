@@ -52,6 +52,14 @@
           "icon": "./assets/images/notification-icon.png",
           "color": "#0B57D0"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "LESS usa la cámara solo para tomar fotos de tu lista de deseos.",
+          "photosPermission": "LESS abre tus fotos solo para adjuntar una imagen a tu lista de deseos.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

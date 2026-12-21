@@ -19,7 +19,7 @@ export const BACKUP_FORMAT_VERSION = 2;
 export const BACKUP_FORMAT = 'less-backup';
 
 /** Tablas de datos que se copian y se restauran, en orden de inserción (las referenciadas primero). */
-export const BACKUP_TABLES = ['categories', 'accounts', 'movements', 'transfers', 'budgets', 'goals', 'goal_contributions'] as const;
+export const BACKUP_TABLES = ['categories', 'accounts', 'movements', 'transfers', 'budgets', 'goals', 'goal_contributions', 'wishes'] as const;
 
 export function assertBackupPassword(password: string): void {
   if (password.length < MIN_PASSWORD_LENGTH) {
