@@ -100,7 +100,7 @@ export function BalanceHero({
           disabled={!onOpenExpenses}
           accessibilityRole={onOpenExpenses ? 'button' : undefined}
           accessibilityLabel={`Gastos ${period}: ${hidden ? 'oculto' : formatCOP(monthExpense)}`}
-          accessibilityHint={onOpenExpenses ? 'Muestra los gastos por categoría' : undefined}
+          accessibilityHint={onOpenExpenses ? 'Muestra el presupuesto y los gastos por categoría' : undefined}
           hitSlop={8}
         >
           <View style={styles.label}>
