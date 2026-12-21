@@ -14,7 +14,7 @@ type SeedCategory = { name: string; icon: IconName; tone: CategoryTone; favorite
 export const incomeCategories: SeedCategory[] = [
   { name: 'Salario', icon: 'briefcase', tone: 'hoja' },
   { name: 'Inversión', icon: 'trending-up', tone: 'petroleo' },
-  { name: 'Recompensas', icon: 'award', tone: 'arena' },
+  { name: 'Recompensas', icon: 'star', tone: 'arena' },
   { name: 'Regalos', icon: 'gift', tone: 'vino' },
   { name: 'Negocio', icon: 'shopping-bag', tone: 'durazno' },
   { name: 'Otro', icon: 'more-horizontal', tone: 'pizarra' },
@@ -33,7 +33,7 @@ export const expenseCategories: SeedCategory[] = [
   { name: 'Trabajo', icon: 'briefcase', tone: 'cafe' },
   { name: 'Electrónica', icon: 'monitor', tone: 'acero' },
   { name: 'Deporte', icon: 'activity', tone: 'lima' },
-  { name: 'Restaurante', icon: 'star', tone: 'arena' },
+  { name: 'Restaurante', icon: 'restaurant', tone: 'arena' },
   { name: 'Salud', icon: 'heart', tone: 'rosa' },
   { name: 'Comunicaciones', icon: 'smartphone', tone: 'menta' },
   { name: 'Otro', icon: 'more-horizontal', tone: 'pizarra' },

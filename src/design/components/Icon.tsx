@@ -5,8 +5,11 @@ import type { ComponentProps } from 'react';
 import { MATERIAL_EQUIVALENT } from '../iconMap';
 import { useTheme } from '../theme';
 
-/** Nombres de ícono de LESS (los de Feather, también guardados en las categorías). */
-export type IconName = ComponentProps<typeof Feather>['name'];
+/**
+ * Nombres de ícono de LESS: los de Feather (también guardados en las categorías) más algunos
+ * propios que solo existen en la familia de Google (por ejemplo, los cubiertos).
+ */
+export type IconName = ComponentProps<typeof Feather>['name'] | 'restaurant';
 
 type IconProps = {
   name: IconName;
@@ -27,6 +30,6 @@ export function Icon({ name, size = 20, color }: IconProps) {
   return material ? (
     <MaterialIcons name={material} size={size} color={tint} {...hidden} />
   ) : (
-    <Feather name={name} size={size} color={tint} {...hidden} />
+    <Feather name={name as ComponentProps<typeof Feather>['name']} size={size} color={tint} {...hidden} />
   );
 }

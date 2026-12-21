@@ -54,6 +54,7 @@ export const MATERIAL_EQUIVALENT: Record<string, MaterialIconName> = {
   gift: 'card-giftcard',
   coffee: 'local-cafe',
   star: 'star',
+  restaurant: 'restaurant',
   key: 'key',
   tool: 'build',
   droplet: 'water-drop',

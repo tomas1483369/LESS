@@ -43,6 +43,13 @@
       "when": 1797877687721,
       "tag": "0005_category_colors_meaning",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1797878886978,
+      "tag": "0006_category_icons",
+      "breakpoints": true
     }
   ]
 }
