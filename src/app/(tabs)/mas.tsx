@@ -8,7 +8,6 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 
 const upcoming: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'tag', title: 'Categorías', detail: 'Crear y ordenar tus categorías' },
   { icon: 'lock', title: 'Bloqueo', detail: 'Abrir LESS con huella o rostro' },
 ];
 
@@ -27,10 +26,25 @@ export default function MoreScreen() {
         </View>
 
         <Pressable
-          onPress={() => router.push('/respaldo')}
+          onPress={() => router.push('/categorias')}
           accessibilityRole="button"
           android_ripple={{ color: colors.hairline }}
           style={({ pressed }) => [styles.row, styles.first, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="tag" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Categorías</Text>
+            <Text variant="caption" tone="muted">
+              Íconos, colores, favoritas y nuevas categorías
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/respaldo')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
         >
           <Icon name="download" size={20} />
           <View style={styles.rowText}>

@@ -31,8 +31,15 @@ Las 22 categorías tienen íconos y colores provisionales (0013) y no se pueden 
 
 - [x] **T1**: dominio con TDD: `categoryNameProblem` (vacío, largo y repetido sin distinguir mayúsculas ni tildes dentro del mismo tipo).
   - Evidencia (2026-12-20): **RED** con «Cannot find module '../categories'» (6 pruebas); **GREEN** con Jest 44/44. typecheck y lint pasan.
-- [ ] **T2**: store: `addCategory`, `updateCategory`, `categoryUseCount` y `archiveCategory`.
-- [ ] **T3**: pantallas: lista de categorías, formulario (ícono, color, favorita) y entrada en Más.
+- [x] **T2**: store: `addCategory`, `updateCategory`, `categoryUseCount` y `archiveCategory`.
+  - Evidencia: commit `14b218c`. Validan con `categoryNameProblem` y archivan solo las categorías sin movimientos. typecheck y lint pasan.
+- [x] **T3**: pantallas: lista de categorías, formulario (ícono, color, favorita) y entrada en Más.
+  - Evidencia (2026-12-20):
+    - `CategoriesScreen` (`/categorias`): selector Gastos | Ingresos, filas con insignia, conteo de usos y estrella si es favorita, y «Nueva categoría de …».
+    - `CategoryForm` (modales `/categoria/[id]` y `/categoria/nueva?tipo=`): vista previa, nombre con validación, 8 tonos, 48 íconos curados (`icons.ts`), favorita y archivar.
+    - En Más, «Categorías» pasa de «próximamente» a una fila tocable.
+    - **Favoritas primero** en la lista del «+» (`CaptureLauncher`), para que se cumpla lo que dice el formulario.
+    - Jest 44/44; typecheck, lint y doctor pasan.
 - [ ] **T4**: verificar en el A56.
 
 ## Progreso
@@ -41,7 +48,7 @@ Las 22 categorías tienen íconos y colores provisionales (0013) y no se pueden 
 
 ## Siguiente paso
 
-T2.
+T4: verificar en el A56.
 
 ## Log
 
