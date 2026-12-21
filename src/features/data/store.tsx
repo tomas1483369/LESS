@@ -294,12 +294,15 @@ function LiveStore({
   const transfers = useMemo(() => transferRows.map(rowToTransfer), [transferRows]);
   const budgets = useMemo<BudgetEntry[]>(
     () =>
-      budgetRows.map((b) => ({
+      budgetRows
+        // Solo los de categorías activas (por si quedó alguno de una categoría archivada antes de esta corrección).
+        .filter((b) => categoryRows.some((c) => c.id === b.categoryId && c.deletedAt === null))
+        .map((b) => ({
         categoryId: b.categoryId,
         fromMonth: b.fromMonth,
         amount: b.amountMinor === null ? null : pesosFromMinor(b.amountMinor),
       })),
-    [budgetRows],
+    [budgetRows, categoryRows],
   );
 
   const goals = useMemo<Goal[]>(
@@ -667,10 +670,14 @@ function LiveStore({
     (id: string) => {
       if (categoryUseCount(id) > 0) return false;
       const now = new Date().toISOString();
-      db.update(categoriesTable).set({ deletedAt: now, updatedAt: now }).where(eq(categoriesTable.id, id)).run();
+      sqlite.withTransactionSync(() => {
+        db.update(categoriesTable).set({ deletedAt: now, updatedAt: now }).where(eq(categoriesTable.id, id)).run();
+        // Sin categoría no hay presupuesto: si no, seguiría sumando al total sin poder editarse.
+        db.update(budgetsTable).set({ deletedAt: now, updatedAt: now }).where(eq(budgetsTable.categoryId, id)).run();
+      });
       return true;
     },
-    [db, categoryUseCount],
+    [db, sqlite, categoryUseCount],
   );
 
   const exportBackup = useCallback(

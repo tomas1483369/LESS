@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/design/theme';
 import { setupNotificationHandler } from '@/features/alerts/notify';
+import { ReminderScheduler } from '@/features/alerts/ReminderScheduler';
 import { DataStoreProvider } from '@/features/data/store';
 import { LockGate } from '@/features/lock/LockGate';
 
@@ -50,6 +51,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ground }}>
       <LockGate>
+        <ReminderScheduler />
         <DataStoreProvider onReady={onDataReady}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack

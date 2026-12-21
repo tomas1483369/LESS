@@ -295,8 +295,12 @@ function EvolutionSection({ money }: { money: (v: number, sign?: 'auto' | 'alway
 
   const today = new Date();
   const months = RANGES.find((r) => r.key === range)?.months ?? 3;
-  const start = new Date(today.getFullYear(), today.getMonth() - months, today.getDate() + 1);
-  const series = balanceSeries(accounts, movements, localISODate(start), localISODate(today));
+  // Mismo día de hace N meses (sin pasarse del último día de ese mes) + 1: el rango no queda corto a fin de mes.
+  const lastDay = new Date(today.getFullYear(), today.getMonth() - months + 1, 0).getDate();
+  const start = new Date(today.getFullYear(), today.getMonth() - months, Math.min(today.getDate(), lastDay) + 1);
+  // Hasta hoy, o hasta el último movimiento pagado con fecha futura: así el saldo final coincide con el del Inicio.
+  const latest = movements.reduce((max, m) => (m.paid && m.date > max ? m.date : max), localISODate(today));
+  const series = balanceSeries(accounts, movements, localISODate(start), latest);
   const change = seriesChange(series);
   const asDate = (iso: string) => {
     const [y, m, d] = iso.split('-').map(Number);
