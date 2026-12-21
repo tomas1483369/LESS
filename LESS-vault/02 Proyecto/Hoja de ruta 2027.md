@@ -29,4 +29,4 @@ Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de ene
 - Colores e íconos de Google ([[0024 Colores e íconos de Google]]).
 - Evolución del saldo y secciones plegables en Estadísticas.
 
-Pendientes posibles: metas de ahorro, movimientos recurrentes, Pausa, nuevo ícono de la app.
+Siguientes (elegidos por el autor): [[Metas de ahorro]], alertas de gasto ([[0025 Alertas en lugar de Pausa]]) y [[Nuevo ícono de LESS]]. Descartados: Pausa y movimientos recurrentes.
