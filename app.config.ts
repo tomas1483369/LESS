@@ -17,6 +17,23 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   name: IS_DEV ? 'LESS Dev' : 'LESS',
   slug: config.slug ?? 'less',
   scheme: IS_DEV ? 'less-dev' : 'less',
-  ios: { ...config.ios, bundleIdentifier: IS_DEV ? 'com.tmontoya.less.dev' : 'com.tmontoya.less' },
-  android: { ...config.android, package: IS_DEV ? 'com.tmontoya.less.dev' : 'com.tmontoya.less' },
+  // LESS Dev lleva el mismo ícono en gris, para distinguirla de la app real en el teléfono.
+  icon: IS_DEV ? './assets/images/icon-dev.png' : config.icon,
+  ios: {
+    ...config.ios,
+    bundleIdentifier: IS_DEV ? 'com.tmontoya.less.dev' : 'com.tmontoya.less',
+    icon: IS_DEV ? './assets/images/icon-dev.png' : config.ios?.icon,
+  },
+  android: {
+    ...config.android,
+    package: IS_DEV ? 'com.tmontoya.less.dev' : 'com.tmontoya.less',
+    adaptiveIcon: IS_DEV
+      ? {
+          ...config.android?.adaptiveIcon,
+          backgroundColor: '#3C4043',
+          foregroundImage: './assets/images/android-icon-foreground-dev.png',
+          backgroundImage: './assets/images/android-icon-background-dev.png',
+        }
+      : config.android?.adaptiveIcon,
+  },
 });
