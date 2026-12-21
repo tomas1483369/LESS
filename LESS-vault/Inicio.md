@@ -51,6 +51,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0018 Bloqueo de la app]]
 - [[0019 Aviso de saldo negativo]]
 - [[0020 Actualizaciones a mano]]
+- [[0021 Dos apps en el teléfono]]
 
 ## Relación con el código
 
