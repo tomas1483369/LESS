@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -6,7 +6,6 @@ import Animated, {
   Easing,
   type SharedValue,
   useAnimatedProps,
-  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -131,6 +130,7 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
   const rotation = useSharedValue(0);
   const reveal = useSharedValue(0);
   const lastAngle = useSharedValue(0);
+  const dragged = useSharedValue(false);
   const selectedSV = useSharedValue(selected ?? -1);
 
   useEffect(() => {
@@ -147,27 +147,14 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
     reveal.set(withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
   }, [dataKey, rotation, reveal]);
 
-  // Copia del giro en JavaScript para saber qué porción se toca (leerlo directo desde aquí
-  // puede dar un valor viejo mientras el giro corre en el hilo de la interfaz).
-  const rotationJS = useRef(0);
-  const keepRotation = (r: number) => {
-    rotationJS.current = r;
-  };
-  useAnimatedReaction(
-    () => rotation.get(),
-    (r) => {
-      scheduleOnRN(keepRotation, r);
-    },
-  );
-
   const layout = useDerivedValue(() =>
     layoutLabels(rotation.get(), mids, named, selectedSV.get(), cx, cy, outer, inner, height),
   );
 
-  const handleTap = (x: number, y: number) => {
-    const i = sliceAt(shares, x, y, cx, inner * 0.9, outer + SHIFT + 4, rotationJS.current);
-    if (i !== null) onSelect(i === selected ? null : i);
-    else if (Math.hypot(x - cx, y - cy) < inner) onSelect(null);
+  /** Resultado del toque, calculado en el hilo de la interfaz: índice, −1 (agujero) o −2 (fuera). */
+  const handlePick = (i: number) => {
+    if (i >= 0) onSelect(i === selected ? null : i);
+    else if (i === -1) onSelect(null);
   };
 
   const pan = usePanGesture({
@@ -177,9 +164,11 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
     onBegin: () => {
       'worklet';
       cancelAnimation(rotation);
+      dragged.set(false);
     },
     onActivate: (e) => {
       'worklet';
+      dragged.set(true);
       lastAngle.set((Math.atan2(e.y - cy, e.x - cx) * 180) / Math.PI);
     },
     onUpdate: (e) => {
@@ -195,6 +184,14 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
       const r2 = Math.max(dx * dx + dy * dy, 400);
       const omega = (((dx * e.velocityY - dy * e.velocityX) / r2) * 180) / Math.PI; // grados por segundo
       rotation.set(withDecay({ velocity: omega, deceleration: 0.996 }));
+    },
+    // Si el dedo no arrastró, fue un toque: se calcula la porción con el giro exacto de este instante.
+    onFinalize: (e) => {
+      'worklet';
+      if (dragged.get()) return;
+      const i = sliceAt(shares, e.x, e.y, cx, cy, inner * 0.9, outer + SHIFT + 4, rotation.get());
+      const inHole = (e.x - cx) * (e.x - cx) + (e.y - cy) * (e.y - cy) < inner * inner;
+      scheduleOnRN(handlePick, i !== null ? i : inHole ? -1 : -2);
     },
   });
 
@@ -214,17 +211,13 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
           <Animated.View
             style={StyleSheet.absoluteFill}
             collapsable={false}
-            // Toque: lo atiende el sistema de toques de React Native. Si empieza un giro, el
-            // gesto de arrastre se queda con el dedo y este toque se cancela solo.
-            onStartShouldSetResponder={() => true}
-            onResponderRelease={(e) => handleTap(e.nativeEvent.locationX, e.nativeEvent.locationY)}
           >
             {/* Anillo: gira entero con transform (barato y fluido). */}
             <Animated.View
               style={[styles.abs, { left: cx - c, top: cy - c, width: box, height: box }, ringStyle]}
               pointerEvents="none"
             >
-              <Svg width={box} height={box}>
+              <Svg width={box} height={box} pointerEvents="none">
                 <G>
                   {slices.map((s, i) => (
                     <Path
@@ -243,7 +236,7 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
 
             {/* Líneas guía, nombres y porcentajes: siguen el giro pero quedan derechos. */}
             <Animated.View style={[StyleSheet.absoluteFill, labelsStyle]} pointerEvents="none">
-              <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+              <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
                 {slices.map((s, i) => (named[i] ? <LeaderLine key={s.key} index={i} layout={layout} color={s.color} /> : null))}
               </Svg>
               {slices.map((s, i) =>
