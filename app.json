@@ -38,7 +38,13 @@
           "useSQLCipher": true
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "LESS usa Face ID para proteger tus finanzas."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
