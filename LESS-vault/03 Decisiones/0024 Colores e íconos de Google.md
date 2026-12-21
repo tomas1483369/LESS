@@ -18,7 +18,7 @@ La paleta «Billete colombiano» usaba neutros pastel con tinte verdoso y tonos 
 - **16 colores de categoría** con significado (Supermercado verde, Salud rojo, Transporte azul…); ninguna categoría inicial repite color. Las migraciones 0004–0006 recolorean e iconizan las categorías iniciales solo si conservan el valor de fábrica.
 - **Tintas de cuenta** en tonos 700 de Google (ocre pasa a verde, acero a azul; las claves se conservan).
 - Se mantiene: los diseños de marca de las tarjetas y la regla de que los gastos van en el color del texto, no en rojo.
-- Pendiente: si el violeta de la marca (ícono de la app y pantalla de carga) pasa a azul; requiere una compilación nativa.
+- El ícono de la app y la pantalla de carga se quedan como están por ahora: el autor piensa rediseñar el ícono (2026-12-21). Cuando lo tenga, se cambian juntos en una compilación nativa.
 
 ## Consecuencias
 
