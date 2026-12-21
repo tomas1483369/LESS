@@ -37,3 +37,17 @@ Billetera con tarjetas y diseños, registro rápido con favoritas, movimientos c
 - **No:** 3 Inicio como dashboard («el Inicio ya está bien») y 5 sugerencias al registrar.
 - **Hoy:** la **lista de deseos**, con **foto** (cámara o galería) o **enlace** (al pegar el enlace, LESS trae la foto, el nombre y el precio), para empezar a usar la versión real antes de enero. Y limpiar caché y archivos residuales en la carpeta, el PC y el teléfono.
 - Fotos y vibraciones necesitan módulos nativos: van juntas en una compilación.
+
+## Estado (2026-12-21, noche) — rama `feat/deseos`
+
+Todo lo elegido está hecho; falta probarlo en el teléfono y hacer **una sola compilación** para el autor y sus amigos (APK).
+
+- [x] 1 Revisión de calidad — 3 fallos reales corregidos (metas en negativo, presupuestos de categorías archivadas, alertas antes de guardar).
+- [x] 2 Modo oscuro — selector Sistema/Claro/Oscuro en Más; porcentajes de la dona legibles en oscuro.
+- [x] 4 Resumen mensual y anual — pantalla «Resumen», tarjeta en Inicio la primera semana del mes, avisos el día 1 y el 1 de enero.
+- [x] 6 Deslizar entre meses — Inicio y Movimientos, con «Volver a hoy».
+- [x] 7 Copia de seguridad — aviso a los 90 días de la última (o a los 14 días de uso si nunca hubo); «Más tarde» pospone 14 días.
+- [x] 8 Exportar a Excel — CSV con «;» y tildes correctas, desde Más.
+- [x] 9 Vibraciones — guardar, borrar, aportar a una meta, cambiar de mes.
+- [x] 10 Lista de deseos — ver [[0027 Lista de deseos]].
+- [x] Limpieza — `dist/` y archivos de propuestas borrados; en el teléfono no había residuos de LESS.
