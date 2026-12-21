@@ -5,13 +5,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
 import { IconButton } from '@/design/components/Buttons';
-import { CategoryBadge } from '@/design/components/CategoryBadge';
 import { DonutChart } from '@/design/components/DonutChart';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { categoryTones, radius, space } from '@/design/tokens';
+import { categoryChartColors, radius, space } from '@/design/tokens';
 import { currentYearMonth, monthLong, monthShort, yearMonthOf, type YearMonth } from '@/domain/dates';
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 import { monthlyFlow, totalsByCategory } from '@/domain/stats';
@@ -24,178 +23,48 @@ type Kind = 'expense' | 'income';
 const FLOW_MONTHS = 6;
 const FLOW_HEIGHT = 140;
 
-/** Estadísticas: dona por categoría (gastos o ingresos) y columnas de ingresos contra gastos. */
+/** Estadísticas: gastos e ingresos del mes por categoría (dona) y columnas de ingresos contra gastos. */
 export default function StatsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colors, scheme } = useTheme();
-  const { movements, categories } = useDataStore();
+  const { colors } = useTheme();
+  const { movements } = useDataStore();
   const [hidden] = useHideBalances();
-  const [chartShown, toggleChart] = useShowStatsChart();
   const [month, setMonth] = useState<YearMonth>(currentYearMonth);
-  const [kind, setKind] = useState<Kind>('expense');
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [flowIndex, setFlowIndex] = useState(FLOW_MONTHS - 1);
 
   const money = (v: number, sign: 'auto' | 'always' = 'auto') => (hidden ? HIDDEN_AMOUNT : formatCOP(v, sign));
 
   const monthsWithData = new Set(
     movements
-      .filter((m) => m.type === kind && m.paid)
+      .filter((m) => m.paid)
       .map((m) => {
         const ym = yearMonthOf(m.date);
         return `${ym.year}-${ym.month}`;
       }),
   );
 
-  const { total, rows } = totalsByCategory(movements, month, kind);
-  const catOf = (id: string) => categories.find((c) => c.id === id);
-  const colorOf = (id: string) => categoryTones[catOf(id)?.tone ?? 'pizarra'][scheme].fg;
-  const slices = rows.map((r) => ({ key: r.categoryId, share: r.share, color: colorOf(r.categoryId) }));
-  const selectedIndex = rows.findIndex((r) => r.categoryId === selectedId);
-  const selected = selectedIndex >= 0 ? rows[selectedIndex] : null;
-  const select = (id: string | null) => setSelectedId((cur) => (cur === id ? null : id));
-
   const flow = monthlyFlow(movements, currentYearMonth(), FLOW_MONTHS);
   const flowMax = Math.max(1, ...flow.flatMap((f) => [f.income, f.expense]));
   const shownFlow = flow[flowIndex];
   const barHeight = (v: number) => (v > 0 ? Math.max(3, (v / flowMax) * FLOW_HEIGHT) : 0);
 
-  const changeKind = (k: Kind) => {
-    setKind(k);
-    setSelectedId(null);
-  };
-  const changeMonth = (ym: YearMonth) => {
-    setMonth(ym);
-    setSelectedId(null);
-  };
-
-  const verb = kind === 'expense' ? 'Gastaste' : 'Recibiste';
-
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
       <View style={styles.header}>
         <IconButton icon="arrow-left" label="Volver" onPress={() => router.back()} />
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" style={styles.flex}>
           Estadísticas
         </Text>
+        <MonthSelector value={month} onChange={setMonth} hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)} />
       </View>
 
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xxxl }]}>
-        {/* Por categoría */}
-        <View style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.hairline }]} accessibilityRole="tablist">
-          {(['expense', 'income'] as const).map((k) => {
-            const on = kind === k;
-            return (
-              <Pressable
-                key={k}
-                onPress={() => changeKind(k)}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={[styles.segmentItem, on && { backgroundColor: colors.ink }]}
-              >
-                <Text variant="label" tone={on ? 'onInk' : 'muted'}>
-                  {k === 'expense' ? 'Gastos' : 'Ingresos'}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        <View style={styles.monthLine}>
-          <MonthSelector value={month} onChange={changeMonth} hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)} />
-          <IconButton
-            icon="pie-chart"
-            label={chartShown ? 'Ocultar gráfica' : 'Mostrar gráfica'}
-            selected={chartShown}
-            onPress={toggleChart}
-          />
-        </View>
-
-        {chartShown ? (
-        <DonutChart
-          slices={slices}
-          selected={selectedIndex >= 0 ? selectedIndex : null}
-          onSelect={(i) => setSelectedId(i === null ? null : (rows[i]?.categoryId ?? null))}
-          accessibilityLabel={`Gráfica de ${kind === 'expense' ? 'gastos' : 'ingresos'} por categoría`}
-        >
-          {rows.length === 0 ? (
-            <Text variant="caption" tone="muted" align="center">
-              Sin {kind === 'expense' ? 'gastos' : 'ingresos'}
-              {'\n'}en {monthLong(month.month)}
-            </Text>
-          ) : selected ? (
-            <>
-              <Text variant="label" align="center" numberOfLines={2}>
-                {catOf(selected.categoryId)?.name ?? 'Sin categoría'}
-              </Text>
-              <Text variant="heading" weight="bold" tabular align="center" numberOfLines={1} adjustsFontSizeToFit>
-                {money(selected.amount)}
-              </Text>
-              <Text variant="caption" tone="muted" tabular>
-                {Math.round(selected.share * 100)} % del total
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text variant="caption" tone="muted" align="center">
-                {verb} en {monthLong(month.month)}
-              </Text>
-              <Text variant="heading" weight="bold" tabular align="center" numberOfLines={1} adjustsFontSizeToFit>
-                {money(total)}
-              </Text>
-              <Text variant="caption" tone="muted" align="center">
-                Gírala o toca una porción
-              </Text>
-            </>
-          )}
-        </DonutChart>
-        ) : rows.length > 0 ? (
-          <Text variant="bodyRegular" tone="muted">
-            {verb}{' '}
-            <Text variant="body" weight="bold" tabular>
-              {money(total)}
-            </Text>{' '}
-            en {monthLong(month.month)}.
-          </Text>
-        ) : null}
-
-        {rows.length === 0 ? (
-          <Text variant="caption" tone="muted" align="center">
-            Solo cuenta lo {kind === 'expense' ? 'pagado' : 'recibido'}: los pendientes y las transferencias no entran.
-          </Text>
-        ) : (
-          rows.map((r) => {
-            const c = catOf(r.categoryId);
-            const percent = Math.round(r.share * 100);
-            const on = r.categoryId === selectedId;
-            return (
-              <Pressable
-                key={r.categoryId}
-                onPress={() => select(r.categoryId)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                accessibilityLabel={`${c?.name ?? 'Sin categoría'}: ${money(r.amount)}, ${percent} por ciento`}
-                style={[
-                  styles.catRow,
-                  { backgroundColor: on ? colors.surface : 'transparent', borderColor: on ? colors.hairline : 'transparent' },
-                ]}
-              >
-                <PercentRing share={r.share} color={colorOf(r.categoryId)} track={colors.hairline} />
-                <CategoryBadge icon={c?.icon ?? 'circle'} tone={c?.tone ?? 'pizarra'} size={32} />
-                <Text variant="body" numberOfLines={1} style={styles.flex}>
-                  {c?.name ?? 'Sin categoría'}
-                </Text>
-                <Text variant="body" weight="bold" tabular>
-                  {money(r.amount)}
-                </Text>
-              </Pressable>
-            );
-          })
-        )}
+        <CategorySection kind="expense" month={month} money={money} />
+        <CategorySection kind="income" month={month} money={money} />
 
         {/* Ingresos contra gastos */}
-        <Text variant="heading" accessibilityRole="header" style={styles.section}>
+        <Text variant="title" accessibilityRole="header" style={styles.section}>
           Ingresos contra gastos
         </Text>
         <View style={styles.legend}>
@@ -247,7 +116,7 @@ export default function StatsScreen() {
           ))}
         </View>
 
-        <View style={[styles.flowDetail, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+        <View style={[styles.card, styles.flowDetail, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
           <Text variant="label" tone="muted">
             {monthLong(shownFlow.month.month)} {shownFlow.month.year}
           </Text>
@@ -262,7 +131,7 @@ export default function StatsScreen() {
           />
         </View>
 
-        <Text variant="label" tone="muted" style={styles.coming} accessibilityRole="header">
+        <Text variant="label" tone="muted" style={styles.section} accessibilityRole="header">
           Llega después
         </Text>
         <View style={[styles.comingRow, { borderBottomColor: colors.hairline }]} accessible>
@@ -279,10 +148,126 @@ export default function StatsScreen() {
   );
 }
 
-/** Anillo pequeño con el porcentaje en el centro. */
+/** Una sección al estilo de Budge: título, total, botón de gráfica, dona y tarjetas por categoría. */
+function CategorySection({
+  kind,
+  month,
+  money,
+}: {
+  kind: Kind;
+  month: YearMonth;
+  money: (v: number, sign?: 'auto' | 'always') => string;
+}) {
+  const { colors, scheme } = useTheme();
+  const { movements, categories } = useDataStore();
+  const [chartShown, toggleChart] = useShowStatsChart(kind);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState(`${month.year}-${month.month}`);
+
+  // Al cambiar de mes se quita la selección.
+  const monthKey = `${month.year}-${month.month}`;
+  if (shownFor !== monthKey) {
+    setShownFor(monthKey);
+    setSelectedId(null);
+  }
+
+  const { total, rows } = totalsByCategory(movements, month, kind);
+  const catOf = (id: string) => categories.find((c) => c.id === id);
+  const colorOf = (id: string) => categoryChartColors[catOf(id)?.tone ?? 'pizarra'][scheme];
+  const nameOf = (id: string) => catOf(id)?.name ?? 'Sin categoría';
+  const slices = rows.map((r) => ({ key: r.categoryId, share: r.share, color: colorOf(r.categoryId), label: nameOf(r.categoryId) }));
+  const selectedIndex = rows.findIndex((r) => r.categoryId === selectedId);
+  const selected = selectedIndex >= 0 ? rows[selectedIndex] : null;
+  const isExpense = kind === 'expense';
+  const title = isExpense ? 'Gastos' : 'Ingresos';
+
+  return (
+    <View style={styles.sectionBox}>
+      <View style={styles.sectionHead}>
+        <View style={styles.flex}>
+          <Text variant="title" accessibilityRole="header">
+            {title}
+          </Text>
+          <View style={styles.totalLine}>
+            <Icon name={isExpense ? 'arrow-up-right' : 'arrow-down-left'} size={18} color={colors.inkMuted} />
+            <Text variant="heading" tabular tone={isExpense ? 'ink' : 'income'}>
+              {total === 0 ? money(0) : (isExpense ? '−' : '+') + money(total)}
+            </Text>
+          </View>
+        </View>
+        {rows.length > 0 ? (
+          <IconButton
+            icon="pie-chart"
+            label={chartShown ? `Ocultar gráfica de ${title.toLowerCase()}` : `Mostrar gráfica de ${title.toLowerCase()}`}
+            selected={chartShown}
+            onPress={toggleChart}
+          />
+        ) : null}
+      </View>
+
+      {rows.length === 0 ? (
+        <Text variant="bodyRegular" tone="muted">
+          Sin {title.toLowerCase()} {isExpense ? 'pagados' : 'recibidos'} en {monthLong(month.month)}.
+        </Text>
+      ) : (
+        <>
+          {chartShown ? (
+            <DonutChart
+              slices={slices}
+              selected={selectedIndex >= 0 ? selectedIndex : null}
+              onSelect={(i) => setSelectedId(i === null ? null : (rows[i]?.categoryId ?? null))}
+              accessibilityLabel={`Gráfica de ${title.toLowerCase()} por categoría`}
+            >
+              {selected ? (
+                <>
+                  <Text variant="caption" align="center" numberOfLines={2}>
+                    {nameOf(selected.categoryId)}
+                  </Text>
+                  <Text variant="label" weight="bold" tabular align="center" numberOfLines={1} adjustsFontSizeToFit>
+                    {money(selected.amount)}
+                  </Text>
+                </>
+              ) : null}
+            </DonutChart>
+          ) : null}
+
+          {rows.map((r) => {
+            const percent = Math.round(r.share * 100);
+            const on = r.categoryId === selectedId;
+            return (
+              <Pressable
+                key={r.categoryId}
+                onPress={() => setSelectedId((cur) => (cur === r.categoryId ? null : r.categoryId))}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${nameOf(r.categoryId)}: ${money(r.amount)}, ${percent} por ciento`}
+                style={[
+                  styles.card,
+                  styles.catCard,
+                  { backgroundColor: colors.surface, borderColor: on ? colorOf(r.categoryId) : colors.hairline },
+                  on && styles.catCardOn,
+                ]}
+              >
+                <PercentRing share={r.share} color={colorOf(r.categoryId)} track={colors.hairline} />
+                <Text variant="body" weight="bold" numberOfLines={1} style={styles.flex}>
+                  {nameOf(r.categoryId)}
+                </Text>
+                <Text variant="body" tabular>
+                  {money(r.amount)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Anillo con el porcentaje en el centro. */
 function PercentRing({ share, color, track }: { share: number; color: string; track: string }) {
-  const size = 44;
-  const stroke = 4;
+  const size = 52;
+  const stroke = 5;
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
   return (
@@ -301,7 +286,7 @@ function PercentRing({ share, color, track }: { share: number; color: string; tr
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
       </Svg>
-      <Text variant="caption" tabular style={styles.ringText}>
+      <Text variant="caption" tone="muted" tabular style={styles.ringText}>
         {Math.round(share * 100)}%
       </Text>
     </View>
@@ -324,23 +309,17 @@ function FlowLine({ label, value, tone, bold }: { label: string; value: string; 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, minHeight: 56 },
-  body: { paddingHorizontal: space.xl, paddingTop: space.sm, gap: space.sm },
-  segment: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: 4 },
-  segmentItem: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  monthLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.xs },
-  catRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    minHeight: 64,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  ring: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  ringText: { fontSize: 11 },
-  section: { marginTop: space.xl },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingRight: space.lg, minHeight: 56 },
+  body: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
+  sectionBox: { gap: space.sm, marginBottom: space.xl },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
+  totalLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 2 },
+  card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  catCard: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 76, paddingHorizontal: space.lg },
+  catCardOn: { borderWidth: 1.5 },
+  ring: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  ringText: { fontSize: 12 },
+  section: { marginTop: space.lg },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   legendDot: { width: 10, height: 10, borderRadius: 5 },
   legendNote: { marginLeft: 'auto' },
@@ -364,10 +343,9 @@ const styles = StyleSheet.create({
   },
   bar: { width: 14, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
   columnLabels: { flexDirection: 'row' },
-  flowDetail: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, padding: space.lg, gap: space.xs, marginTop: space.sm },
+  flowDetail: { padding: space.lg, gap: space.xs, marginTop: space.sm },
   flowLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   divider: { height: StyleSheet.hairlineWidth, marginVertical: space.xs },
-  coming: { marginTop: space.xl },
   comingRow: {
     flexDirection: 'row',
     alignItems: 'center',
