@@ -1,49 +1,309 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle } from 'react-native-svg';
 
 import { IconButton } from '@/design/components/Buttons';
-import { Icon, type IconName } from '@/design/components/Icon';
+import { DonutChart } from '@/design/components/DonutChart';
+import { Icon } from '@/design/components/Icon';
+import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { space } from '@/design/tokens';
+import { categoryChartColors, radius, space } from '@/design/tokens';
+import { currentYearMonth, monthLong, monthShort, yearMonthOf, type YearMonth } from '@/domain/dates';
+import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
+import { monthlyFlow, totalsByCategory } from '@/domain/stats';
+import { useDataStore } from '@/features/data/store';
+import { useHideBalances } from '@/features/prefs/useHideBalances';
+import { useShowStatsChart } from '@/features/prefs/useShowStatsChart';
 
-const coming: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'pie-chart', title: 'Gastos por categoría', detail: 'En qué se va tu dinero cada mes' },
-  { icon: 'trending-up', title: 'Evolución del saldo', detail: 'Cómo cambia tu saldo mes a mes' },
-  { icon: 'bar-chart-2', title: 'Ingresos contra gastos', detail: 'Comparación de los últimos meses' },
-];
+type Kind = 'expense' | 'income';
 
-/** Estadísticas e informes. La analítica llega después de la versión 1 (decisión 0005). */
+const FLOW_MONTHS = 6;
+const FLOW_HEIGHT = 140;
+
+/** Estadísticas: gastos e ingresos del mes por categoría (dona) y columnas de ingresos contra gastos. */
 export default function StatsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { movements } = useDataStore();
+  const [hidden] = useHideBalances();
+  const [month, setMonth] = useState<YearMonth>(currentYearMonth);
+  const [flowIndex, setFlowIndex] = useState(FLOW_MONTHS - 1);
+
+  const money = (v: number, sign: 'auto' | 'always' = 'auto') => (hidden ? HIDDEN_AMOUNT : formatCOP(v, sign));
+
+  const monthsWithData = new Set(
+    movements
+      .filter((m) => m.paid)
+      .map((m) => {
+        const ym = yearMonthOf(m.date);
+        return `${ym.year}-${ym.month}`;
+      }),
+  );
+
+  const flow = monthlyFlow(movements, currentYearMonth(), FLOW_MONTHS);
+  const flowMax = Math.max(1, ...flow.flatMap((f) => [f.income, f.expense]));
+  const shownFlow = flow[flowIndex];
+  const barHeight = (v: number) => (v > 0 ? Math.max(3, (v / flowMax) * FLOW_HEIGHT) : 0);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
       <View style={styles.header}>
         <IconButton icon="arrow-left" label="Volver" onPress={() => router.back()} />
-        <Text variant="title" accessibilityRole="header">
+        <Text variant="title" accessibilityRole="header" style={styles.flex}>
           Estadísticas
         </Text>
+        <MonthSelector value={month} onChange={setMonth} hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)} />
       </View>
-      <View style={styles.body}>
-        <Text variant="bodyRegular" tone="muted">
-          Aquí vivirán tus informes y gráficas. Llegan en una próxima versión:
+
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xxxl }]}>
+        <CategorySection kind="expense" month={month} money={money} />
+        <CategorySection kind="income" month={month} money={money} />
+
+        {/* Ingresos contra gastos */}
+        <Text variant="title" accessibilityRole="header" style={styles.section}>
+          Ingresos contra gastos
         </Text>
-        {coming.map((c) => (
-          <View key={c.title} style={[styles.row, { borderBottomColor: colors.hairline }]} accessible>
-            <Icon name={c.icon} size={22} color={colors.inkMuted} />
-            <View style={styles.flex}>
-              <Text variant="body">{c.title}</Text>
-              <Text variant="caption" tone="muted">
-                {c.detail}
-              </Text>
-            </View>
+        <View style={styles.legend}>
+          <View style={[styles.legendDot, { backgroundColor: colors.income }]} />
+          <Text variant="caption" tone="muted">
+            Ingresos
+          </Text>
+          <View style={[styles.legendDot, { backgroundColor: colors.ink }]} />
+          <Text variant="caption" tone="muted">
+            Gastos
+          </Text>
+          <Text variant="caption" tone="muted" style={styles.legendNote}>
+            Últimos {FLOW_MONTHS} meses
+          </Text>
+        </View>
+
+        <View style={[styles.columns, { borderBottomColor: colors.hairline }]}>
+          {flow.map((f, i) => {
+            const on = i === flowIndex;
+            return (
+              <Pressable
+                key={`${f.month.year}-${f.month.month}`}
+                onPress={() => setFlowIndex(i)}
+                style={styles.column}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${monthLong(f.month.month)} ${f.month.year}: ingresos ${money(f.income)}, gastos ${money(f.expense)}`}
+              >
+                <View style={[styles.bars, on && { backgroundColor: colors.surface }]}>
+                  <View style={[styles.bar, { height: barHeight(f.income), backgroundColor: colors.income }]} />
+                  <View style={[styles.bar, { height: barHeight(f.expense), backgroundColor: colors.ink }]} />
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.columnLabels}>
+          {flow.map((f, i) => (
+            <Text
+              key={`${f.month.year}-${f.month.month}`}
+              variant="caption"
+              tone={i === flowIndex ? 'ink' : 'muted'}
+              weight={i === flowIndex ? 'bold' : undefined}
+              align="center"
+              style={styles.flex}
+            >
+              {monthShort(f.month.month)}
+            </Text>
+          ))}
+        </View>
+
+        <View style={[styles.card, styles.flowDetail, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+          <Text variant="label" tone="muted">
+            {monthLong(shownFlow.month.month)} {shownFlow.month.year}
+          </Text>
+          <FlowLine label="Ingresos" value={money(shownFlow.income)} tone="income" />
+          <FlowLine label="Gastos" value={money(shownFlow.expense)} />
+          <View style={[styles.divider, { backgroundColor: colors.hairline }]} />
+          <FlowLine
+            label={shownFlow.net < 0 ? 'Gastaste de más' : 'Te quedó'}
+            value={money(shownFlow.net, 'always')}
+            tone={shownFlow.net < 0 ? 'error' : shownFlow.net > 0 ? 'income' : 'muted'}
+            bold
+          />
+        </View>
+
+        <Text variant="label" tone="muted" style={styles.section} accessibilityRole="header">
+          Llega después
+        </Text>
+        <View style={[styles.comingRow, { borderBottomColor: colors.hairline }]} accessible>
+          <Icon name="trending-up" size={22} color={colors.inkMuted} />
+          <View style={styles.flex}>
+            <Text variant="body">Evolución del saldo</Text>
+            <Text variant="caption" tone="muted">
+              Cómo cambia tu saldo mes a mes
+            </Text>
           </View>
-        ))}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+/** Una sección al estilo de Budge: título, total, botón de gráfica, dona y tarjetas por categoría. */
+function CategorySection({
+  kind,
+  month,
+  money,
+}: {
+  kind: Kind;
+  month: YearMonth;
+  money: (v: number, sign?: 'auto' | 'always') => string;
+}) {
+  const { colors, scheme } = useTheme();
+  const { movements, categories } = useDataStore();
+  const [chartShown, toggleChart] = useShowStatsChart(kind);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [shownFor, setShownFor] = useState(`${month.year}-${month.month}`);
+
+  // Al cambiar de mes se quita la selección.
+  const monthKey = `${month.year}-${month.month}`;
+  if (shownFor !== monthKey) {
+    setShownFor(monthKey);
+    setSelectedId(null);
+  }
+
+  const { total, rows } = totalsByCategory(movements, month, kind);
+  const catOf = (id: string) => categories.find((c) => c.id === id);
+  const colorOf = (id: string) => categoryChartColors[catOf(id)?.tone ?? 'pizarra'][scheme];
+  const nameOf = (id: string) => catOf(id)?.name ?? 'Sin categoría';
+  const slices = rows.map((r) => ({ key: r.categoryId, share: r.share, color: colorOf(r.categoryId), label: nameOf(r.categoryId) }));
+  const selectedIndex = rows.findIndex((r) => r.categoryId === selectedId);
+  const selected = selectedIndex >= 0 ? rows[selectedIndex] : null;
+  const isExpense = kind === 'expense';
+  const title = isExpense ? 'Gastos' : 'Ingresos';
+
+  return (
+    <View style={styles.sectionBox}>
+      <View style={styles.sectionHead}>
+        <View style={styles.flex}>
+          <Text variant="title" accessibilityRole="header">
+            {title}
+          </Text>
+          <View style={styles.totalLine}>
+            <Icon name={isExpense ? 'arrow-up-right' : 'arrow-down-left'} size={18} color={colors.inkMuted} />
+            <Text variant="heading" tabular tone={isExpense ? 'ink' : 'income'}>
+              {total === 0 ? money(0) : (isExpense ? '−' : '+') + money(total)}
+            </Text>
+          </View>
+        </View>
+        {rows.length > 0 ? (
+          <IconButton
+            icon="pie-chart"
+            label={chartShown ? `Ocultar gráfica de ${title.toLowerCase()}` : `Mostrar gráfica de ${title.toLowerCase()}`}
+            selected={chartShown}
+            onPress={toggleChart}
+          />
+        ) : null}
       </View>
+
+      {rows.length === 0 ? (
+        <Text variant="bodyRegular" tone="muted">
+          Sin {title.toLowerCase()} {isExpense ? 'pagados' : 'recibidos'} en {monthLong(month.month)}.
+        </Text>
+      ) : (
+        <>
+          {chartShown ? (
+            <View style={styles.chartBleed}>
+            <DonutChart
+              slices={slices}
+              selected={selectedIndex >= 0 ? selectedIndex : null}
+              onSelect={(i) => setSelectedId(i === null ? null : (rows[i]?.categoryId ?? null))}
+              accessibilityLabel={`Gráfica de ${title.toLowerCase()} por categoría`}
+            >
+              {selected ? (
+                <>
+                  <Text variant="caption" align="center" numberOfLines={2}>
+                    {nameOf(selected.categoryId)}
+                  </Text>
+                  <Text variant="label" weight="bold" tabular align="center" numberOfLines={1} adjustsFontSizeToFit>
+                    {money(selected.amount)}
+                  </Text>
+                </>
+              ) : null}
+            </DonutChart>
+            </View>
+          ) : null}
+
+          {rows.map((r) => {
+            const percent = Math.round(r.share * 100);
+            const on = r.categoryId === selectedId;
+            return (
+              <Pressable
+                key={r.categoryId}
+                onPress={() => setSelectedId((cur) => (cur === r.categoryId ? null : r.categoryId))}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={`${nameOf(r.categoryId)}: ${money(r.amount)}, ${percent} por ciento`}
+                style={[
+                  styles.card,
+                  styles.catCard,
+                  { backgroundColor: colors.surface, borderColor: on ? colorOf(r.categoryId) : colors.hairline },
+                  on && styles.catCardOn,
+                ]}
+              >
+                <PercentRing share={r.share} color={colorOf(r.categoryId)} track={colors.hairline} />
+                <Text variant="body" weight="bold" numberOfLines={1} style={styles.flex}>
+                  {nameOf(r.categoryId)}
+                </Text>
+                <Text variant="body" tabular>
+                  {money(r.amount)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </>
+      )}
+    </View>
+  );
+}
+
+/** Anillo con el porcentaje en el centro. */
+function PercentRing({ share, color, track }: { share: number; color: string; track: string }) {
+  const size = 52;
+  const stroke = 5;
+  const r = (size - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  return (
+    <View style={styles.ring}>
+      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
+        <Circle cx={size / 2} cy={size / 2} r={r} stroke={track} strokeWidth={stroke} fill="none" />
+        <Circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={color}
+          strokeWidth={stroke}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={`${circumference * share} ${circumference}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      </Svg>
+      <Text variant="caption" tone="muted" tabular style={styles.ringText}>
+        {Math.round(share * 100)}%
+      </Text>
+    </View>
+  );
+}
+
+function FlowLine({ label, value, tone, bold }: { label: string; value: string; tone?: 'income' | 'error' | 'muted'; bold?: boolean }) {
+  return (
+    <View style={styles.flowLine}>
+      <Text variant="body" style={styles.flex}>
+        {label}
+      </Text>
+      <Text variant="body" weight={bold ? 'bold' : undefined} tone={tone} tabular>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -51,9 +311,45 @@ export default function StatsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, minHeight: 56 },
-  body: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.xs },
-  row: {
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingRight: space.lg, minHeight: 56 },
+  body: { paddingHorizontal: space.lg, paddingTop: space.md, gap: space.sm },
+  sectionBox: { gap: space.sm, marginBottom: space.xl },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
+  totalLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 2 },
+  chartBleed: { marginHorizontal: -space.md, marginVertical: space.xs },
+  card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth },
+  catCard: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 76, paddingHorizontal: space.lg },
+  catCardOn: { borderWidth: 1.5 },
+  ring: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
+  ringText: { fontSize: 12 },
+  section: { marginTop: space.lg },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  legendDot: { width: 10, height: 10, borderRadius: 5 },
+  legendNote: { marginLeft: 'auto' },
+  columns: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    height: FLOW_HEIGHT + space.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    marginTop: space.sm,
+  },
+  column: { flex: 1, height: '100%', justifyContent: 'flex-end' },
+  bars: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'center',
+    gap: 3,
+    height: '100%',
+    paddingTop: space.sm,
+    borderTopLeftRadius: radius.md,
+    borderTopRightRadius: radius.md,
+  },
+  bar: { width: 14, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  columnLabels: { flexDirection: 'row' },
+  flowDetail: { padding: space.lg, gap: space.xs, marginTop: space.sm },
+  flowLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  divider: { height: StyleSheet.hairlineWidth, marginVertical: space.xs },
+  comingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.lg,
