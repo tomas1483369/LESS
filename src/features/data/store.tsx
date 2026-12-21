@@ -105,6 +105,11 @@ type DataStore = {
   readBackup: (path: string, password: string) => BackupSummary;
   /** Reemplaza todos los datos por los de la copia (todo o nada) y recarga las pantallas. */
   restoreBackup: (path: string, password: string) => BackupSummary;
+  /**
+   * Arranque limpio: borra todos los movimientos y transferencias (también los archivados) y deja
+   * los saldos de las cuentas en $0. Conserva cuentas, categorías y diseños. En una transacción.
+   */
+  clearActivity: () => void;
 };
 
 const DataStoreContext = createContext<DataStore | null>(null);
@@ -443,6 +448,16 @@ function LiveStore({
     [sqlite, onReplaced],
   );
 
+  const clearActivity = useCallback(() => {
+    sqlite.withTransactionSync(() => {
+      db.delete(transfersTable).run();
+      db.delete(movementsTable).run();
+      db.update(accountsTable).set({ openingBalanceMinor: 0, updatedAt: new Date().toISOString() }).run();
+    });
+    // Borrado masivo en transacción: hay que volver a montar las consultas en vivo.
+    onReplaced();
+  }, [db, sqlite, onReplaced]);
+
   const value = useMemo<DataStore>(
     () => ({
       accounts,
@@ -467,6 +482,7 @@ function LiveStore({
       exportBackup,
       readBackup,
       restoreBackup,
+      clearActivity,
       addCategory,
       updateCategory,
       categoryUseCount,
@@ -494,6 +510,7 @@ function LiveStore({
       exportBackup,
       readBackup,
       restoreBackup,
+      clearActivity,
       addCategory,
       updateCategory,
       categoryUseCount,

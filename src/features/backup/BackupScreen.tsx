@@ -32,7 +32,7 @@ export function BackupScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { exportBackup, readBackup, restoreBackup } = useDataStore();
+  const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers } = useDataStore();
 
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -46,6 +46,17 @@ export function BackupScreen() {
   const [opened, setOpened] = useState<BackupSummary | null>(null);
   const [restoreStatus, setRestoreStatus] = useState<Status>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [clearOpen, setClearOpen] = useState(false);
+  const [clearStatus, setClearStatus] = useState<Status>(null);
+
+  const clear = () => {
+    try {
+      clearActivity();
+      setClearStatus({ tone: 'income', text: 'Listo: LESS quedó sin movimientos. Ahora pon tus saldos reales en cada cuenta (Billetera → la cuenta → Saldo actual).' });
+    } catch {
+      setClearStatus({ tone: 'error', text: 'No se pudo borrar. Tus datos no cambiaron.' });
+    }
+  };
 
   const tooShort = password.length > 0 && password.length < MIN_PASSWORD_LENGTH;
   const mismatch = confirm.length > 0 && confirm !== password;
@@ -237,8 +248,34 @@ export function BackupScreen() {
             {restoreStatus.text}
           </Text>
         ) : null}
+
+        {/* Empezar de cero */}
+        <Text variant="title" accessibilityRole="header" style={styles.section}>
+          Empezar de cero
+        </Text>
+        <Text variant="bodyRegular" tone="muted">
+          Borra todos los movimientos y transferencias y deja los saldos en $ 0. Tus cuentas, categorías y diseños se
+          conservan. Útil para quitar las pruebas antes de empezar a usar LESS de verdad.
+        </Text>
+        <View style={styles.pick}>
+          <TextButton label="Borrar movimientos y transferencias" onPress={() => setClearOpen(true)} />
+        </View>
+        {clearStatus ? (
+          <Text variant="caption" tone={clearStatus.tone} accessibilityLiveRegion="polite">
+            {clearStatus.text}
+          </Text>
+        ) : null}
       </ScrollView>
 
+      <ConfirmSheet
+        visible={clearOpen}
+        title="¿Borrar todos los movimientos?"
+        message={`Se borran ${movements.length} movimientos y ${transfers.length} transferencias, y los saldos quedan en $ 0. Si quieres guardarlos, crea antes una copia. No se puede deshacer.`}
+        confirmLabel="Borrar y empezar de cero"
+        destructive
+        onConfirm={clear}
+        onClose={() => setClearOpen(false)}
+      />
       <ConfirmSheet
         visible={confirmOpen}
         title="¿Reemplazar tus datos?"
