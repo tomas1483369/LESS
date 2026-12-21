@@ -15,10 +15,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/design/theme';
+import { setupNotificationHandler } from '@/features/alerts/notify';
 import { DataStoreProvider } from '@/features/data/store';
 import { LockGate } from '@/features/lock/LockGate';
 
 SplashScreen.preventAutoHideAsync();
+
+// Los avisos de LESS también se muestran con la app abierta (decisión 0025).
+setupNotificationHandler();
 
 export default function RootLayout() {
   const { scheme, colors } = useTheme();
@@ -56,6 +60,7 @@ export default function RootLayout() {
           <Stack.Screen name="respaldo" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="categorias" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="metas" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="alertas" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="meta/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="meta/nueva" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="meta/editar/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

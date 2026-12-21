@@ -25,6 +25,7 @@ import { accountInks, fontFamily, radius, space, touchTarget, typeScale } from '
 import { localISODate, monthShort } from '@/domain/dates';
 import { balanceAfter } from '@/domain/ledger';
 import { formatCOP, formatCOPDigits } from '@/domain/money';
+import { useSpendingAlerts } from '@/features/alerts/useSpendingAlerts';
 import { useDataStore, type Movement } from '@/features/data/store';
 
 export type MovementType = 'expense' | 'income';
@@ -116,6 +117,8 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
   const isExpense = type === 'expense';
   const quick = QUICK.find((q) => startOfToday(q.offset).getTime() === date.getTime());
 
+  const checkAlerts = useSpendingAlerts();
+
   const save = () => {
     if (amount <= 0 || !category || !account) return;
     const data = {
@@ -131,7 +134,11 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
     };
     try {
       if (movement) updateMovement(movement.id, data);
-      else addMovement(data);
+      else {
+        // Las alertas se calculan con los datos de antes de guardar más este gasto (decisión 0025).
+        checkAlerts(data);
+        addMovement(data);
+      }
     } catch {
       setSaveError('No se pudo guardar. Revisa la cuenta y el valor e intenta de nuevo.');
       return;
