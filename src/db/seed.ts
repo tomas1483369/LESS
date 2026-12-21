@@ -21,21 +21,21 @@ export const incomeCategories: SeedCategory[] = [
 ];
 
 export const expenseCategories: SeedCategory[] = [
-  { name: 'Supermercado', icon: 'shopping-cart', tone: 'lila', favorite: true },
+  { name: 'Supermercado', icon: 'shopping-cart', tone: 'hoja', favorite: true },
   { name: 'Ropa', icon: 'tag', tone: 'fucsia' },
   { name: 'Casa', icon: 'home', tone: 'durazno' },
-  { name: 'Entretenimiento', icon: 'film', tone: 'menta' },
+  { name: 'Entretenimiento', icon: 'film', tone: 'lila' },
   { name: 'Transporte', icon: 'navigation', tone: 'cielo', favorite: true },
   { name: 'Regalos', icon: 'gift', tone: 'vino' },
-  { name: 'Viaje', icon: 'map', tone: 'indigo' },
-  { name: 'Educación', icon: 'book-open', tone: 'acero' },
+  { name: 'Viaje', icon: 'map', tone: 'petroleo' },
+  { name: 'Educación', icon: 'book-open', tone: 'indigo' },
   { name: 'Comida', icon: 'coffee', tone: 'coral', favorite: true },
   { name: 'Trabajo', icon: 'briefcase', tone: 'cafe' },
-  { name: 'Electrónica', icon: 'monitor', tone: 'petroleo' },
+  { name: 'Electrónica', icon: 'monitor', tone: 'acero' },
   { name: 'Deporte', icon: 'activity', tone: 'lima' },
   { name: 'Restaurante', icon: 'star', tone: 'arena' },
   { name: 'Salud', icon: 'heart', tone: 'rosa' },
-  { name: 'Comunicaciones', icon: 'smartphone', tone: 'hoja' },
+  { name: 'Comunicaciones', icon: 'smartphone', tone: 'menta' },
   { name: 'Otro', icon: 'more-horizontal', tone: 'pizarra' },
 ];
 
