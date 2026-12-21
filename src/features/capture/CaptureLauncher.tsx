@@ -33,7 +33,7 @@ export function CaptureLauncher({ bottom }: Props) {
       params: { categoria: categoryId },
     });
 
-  // «Últimamente»: el uso más reciente manda; empates por cantidad de usos.
+  // Favoritas primero (decisión 0011); luego el uso más reciente, y en empate, la cantidad de usos.
   const lastUsed = (id: string) =>
     movements
       .filter((m) => m.categoryId === id)
@@ -41,7 +41,12 @@ export function CaptureLauncher({ bottom }: Props) {
   const uses = (id: string) => movements.filter((m) => m.categoryId === id).length;
   const ofType = categories
     .filter((c) => c.type === listFor)
-    .sort((a, b) => lastUsed(b.id).localeCompare(lastUsed(a.id)) || uses(b.id) - uses(a.id));
+    .sort(
+      (a, b) =>
+        Number(b.isFavorite) - Number(a.isFavorite) ||
+        lastUsed(b.id).localeCompare(lastUsed(a.id)) ||
+        uses(b.id) - uses(a.id),
+    );
   const shown = showAll ? ofType : ofType.slice(0, SHORT_LIST);
   const hasMore = !showAll && ofType.length > SHORT_LIST;
 

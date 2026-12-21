@@ -50,6 +50,9 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="estadisticas" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="respaldo" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="categorias" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="categoria/nueva" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="categoria/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen
             name="registrar/gasto"
             options={{ presentation: 'modal', animation: 'slide_from_bottom' }}
