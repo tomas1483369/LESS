@@ -33,3 +33,8 @@ El autor mostró dos capturas de Budge (2026-12-21) como referencia de estilo, p
 - Un botón redondo a la derecha del título **oculta o muestra la gráfica** (queda solo la lista).
 - Hay filtros **All / Paid / Unpaid** y la lista debajo con un anillo de % por categoría.
 - Arriba, Analytics tiene una gráfica de área del saldo día a día con rangos 1M…5Y (idea para «Evolución del saldo»).
+
+## Estado (2026-12-21)
+
+- **Hecho** e integrado en develop (3fe70ea): dona giratoria con nombres afuera y % adentro, toque que hace sobresalir la porción, tarjetas por categoría, botón para ocultar la gráfica por sección, y columnas de ingresos contra gastos. El autor lo probó en el A56 («me gusta»).
+- **Pendiente:** la opción en el Inicio para ver los gastos por categoría (base para los presupuestos).
