@@ -58,11 +58,11 @@ Pedido del autor tras dejar lista la app para el 1 de enero; es la siguiente pie
   - Risk: item datos (restauración)
   - Evidencia: typecheck y tests; exportar/restaurar en LESS Dev pendiente
   - Commit: 509b923
-- [ ] **T5** — Hoja del Inicio: total presupuestado, barras pagado/pendiente, disponible o «te pasaste», editar límite.
+- [x] **T5** — Hoja del Inicio: total presupuestado, barras pagado/pendiente, disponible o «te pasaste», editar límite.
   - Aceptación: el autor la prueba en el A56.
   - Risk: none
-  - Evidencia: pendiente (prueba del autor)
-  - Commit: be0a73c
+  - Evidencia: el autor la probó en LESS Dev con datos de ejemplo («me gusta», 2026-12-21)
+  - Commit: be0a73c (+ be5dbb3: «Volver» seguro, hallado en la prueba)
 
 ## Slices / PRs
 
@@ -73,12 +73,14 @@ Pedido del autor tras dejar lista la app para el 1 de enero; es la siguiente pie
 
 ## Progreso
 
-T1–T4 hechas; T5 implementada (be0a73c), falta la prueba del autor en LESS Dev.
+Cerrada: T1–T5 hechas y verificadas; integrada en develop y publicada a la app real por EAS Update.
 
 ## Siguiente paso
 
-El autor prueba la hoja de presupuestos en LESS Dev (cargar datos de ejemplo, poner límites); luego integrar.
+Ninguno. Posibles mejoras: presupuestos en Estadísticas, aviso al registrar un gasto que pasa el límite.
 
 ## Log
+
+- 2026-12-21 — En la prueba apareció un aviso GO_BACK (volver sin historial); se corrigió en todas las pantallas con `useGoBack`.
 
 - 2026-12-21 — El autor elige: límite fijo mensual que rige desde el mes en que se cambia, pendientes aparte, total = suma automática.
