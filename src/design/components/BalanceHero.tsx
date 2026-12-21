@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatCOP, formatCOPDigits, HIDDEN_AMOUNT } from '@/domain/money';
 
@@ -6,6 +6,7 @@ import { useTheme } from '../theme';
 import { radius, space } from '../tokens';
 import { IconButton } from './Buttons';
 import { Guilloche } from './Guilloche';
+import { Icon } from './Icon';
 import { Text } from './Text';
 
 type BalanceHeroProps = {
@@ -19,6 +20,8 @@ type BalanceHeroProps = {
   onToggleHidden: () => void;
   /** Abre las estadísticas. */
   onOpenStats: () => void;
+  /** Abre el detalle de los gastos del mes por categoría. */
+  onOpenExpenses?: () => void;
 };
 
 /**
@@ -33,6 +36,7 @@ export function BalanceHero({
   hidden,
   onToggleHidden,
   onOpenStats,
+  onOpenExpenses,
 }: BalanceHeroProps) {
   const { colors } = useTheme();
   const negative = total < 0;
@@ -90,18 +94,25 @@ export function BalanceHero({
             {hidden ? HIDDEN_AMOUNT : formatCOP(monthIncome, 'always')}
           </Text>
         </View>
-        <View
+        <Pressable
           style={styles.splitCell}
-          accessible
+          onPress={onOpenExpenses}
+          disabled={!onOpenExpenses}
+          accessibilityRole={onOpenExpenses ? 'button' : undefined}
           accessibilityLabel={`Gastos ${period}: ${hidden ? 'oculto' : formatCOP(monthExpense)}`}
+          accessibilityHint={onOpenExpenses ? 'Muestra los gastos por categoría' : undefined}
+          hitSlop={8}
         >
-          <Text variant="caption" tone="muted">
-            Gastos {period}
-          </Text>
+          <View style={styles.label}>
+            <Text variant="caption" tone="muted">
+              Gastos {period}
+            </Text>
+            {onOpenExpenses ? <Icon name="chevron-right" size={14} color={colors.inkMuted} /> : null}
+          </View>
           <Text variant="body" weight="bold" tabular>
             {hidden ? HIDDEN_AMOUNT : formatCOP(-monthExpense)}
           </Text>
-        </View>
+        </Pressable>
       </View>
     </View>
   );
