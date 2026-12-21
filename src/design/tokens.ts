@@ -67,17 +67,19 @@ export const palettes: Record<ColorScheme, Palette> = {
 };
 
 /**
- * Tintas de cuenta, tomadas de los billetes colombianos. Cada cuenta tiene una
- * y solo una; ese color significa esa cuenta en toda la app y nada más.
- * Todas sostienen texto blanco con contraste ≥ 4.5:1.
+ * Tintas de cuenta (colores de Google Material, tono 700). Cada cuenta tiene una y solo una;
+ * ese color significa esa cuenta en toda la app y nada más. Todas sostienen texto blanco con
+ * contraste ≥ 4.5:1. Las claves se conservan por compatibilidad con los datos guardados.
  */
 export const accountInks = {
-  violeta: '#5E43A3',
-  naranja: '#AD501A',
-  rojo: '#AE3340',
-  ocre: '#86641F',
-  acero: '#3D6585',
-  turquesa: '#1F6B6B',
+  violeta: '#8430CE',
+  naranja: '#C26401',
+  rojo: '#C5221F',
+  /** Antes ocre; ahora verde (la clave se mantiene). */
+  ocre: '#137333',
+  /** Antes acero; ahora azul (la clave se mantiene). */
+  acero: '#1967D2',
+  turquesa: '#007B83',
 } as const;
 
 export type AccountInk = keyof typeof accountInks;

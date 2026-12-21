@@ -3,10 +3,11 @@ import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PrimaryButton, TextButton } from '@/design/components/Buttons';
-import { Icon, type IconName } from '@/design/components/Icon';
+import { CategoryBadge } from '@/design/components/CategoryBadge';
+import { type IconName } from '@/design/components/Icon';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { fontFamily, radius, space, typeScale } from '@/design/tokens';
+import { fontFamily, radius, space, typeScale, type CategoryTone } from '@/design/tokens';
 import { useKeyboardOverlap } from '@/design/useKeyboardOverlap';
 import { monthLong } from '@/domain/dates';
 import { formatCOPDigits } from '@/domain/money';
@@ -15,7 +16,7 @@ const MAX_DIGITS = 12;
 
 type Props = {
   /** Categoría a editar; null = cerrado. */
-  category: { id: string; name: string; icon: IconName; color: string; limit: number | null } | null;
+  category: { id: string; name: string; icon: IconName; tone: CategoryTone; limit: number | null } | null;
   /** Mes desde el que rige el cambio (el actual). */
   month: number;
   onSave: (categoryId: string, pesos: number | null) => void;
@@ -63,7 +64,7 @@ export function LimitEditor({ category, month, onSave, onClose }: Props) {
           >
             <View style={[styles.grabber, { backgroundColor: colors.hairline }]} />
             <View style={styles.head}>
-              <Icon name={category.icon} size={24} color={category.color} />
+              <CategoryBadge icon={category.icon} tone={category.tone} size={36} />
               <Text variant="title" accessibilityRole="header" numberOfLines={1} style={styles.flex}>
                 {category.name}
               </Text>

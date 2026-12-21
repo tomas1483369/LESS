@@ -40,7 +40,7 @@ type Props = { categoryId?: string; type?: 'expense' | 'income' };
 export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
   const goBack = useGoBack('/categorias');
   const insets = useSafeAreaInsets();
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const { categories, addCategory, updateCategory, categoryUseCount, archiveCategory } = useDataStore();
 
   const existing = categoryId ? categories.find((c) => c.id === categoryId) : undefined;
@@ -161,7 +161,7 @@ export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
           <View style={styles.grid} accessibilityRole="radiogroup">
             {CATEGORY_ICONS.map((ic) => {
               const selected = ic === icon;
-              const c = categoryTones[tone][scheme];
+              const c = categorySolid[tone];
               return (
                 <Pressable
                   key={ic}
@@ -171,7 +171,7 @@ export function CategoryForm({ categoryId, type: newType = 'expense' }: Props) {
                   accessibilityState={{ selected }}
                   style={[
                     styles.iconCell,
-                    { backgroundColor: selected ? c.bg : 'transparent', borderColor: selected ? c.fg : colors.hairline },
+                    { backgroundColor: selected ? c.bg : 'transparent', borderColor: selected ? c.bg : colors.hairline },
                   ]}
                 >
                   <Icon name={ic} size={20} color={selected ? c.fg : colors.ink} />
