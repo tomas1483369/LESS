@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -6,6 +6,7 @@ import Animated, {
   Easing,
   type SharedValue,
   useAnimatedProps,
+  useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useSharedValue,
@@ -13,6 +14,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, G, Path } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
@@ -145,12 +147,25 @@ export function DonutChart({ slices, selected, onSelect, children, accessibility
     reveal.set(withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
   }, [dataKey, rotation, reveal]);
 
+  // Copia del giro en JavaScript para saber qué porción se toca (leerlo directo desde aquí
+  // puede dar un valor viejo mientras el giro corre en el hilo de la interfaz).
+  const rotationJS = useRef(0);
+  const keepRotation = (r: number) => {
+    rotationJS.current = r;
+  };
+  useAnimatedReaction(
+    () => rotation.get(),
+    (r) => {
+      scheduleOnRN(keepRotation, r);
+    },
+  );
+
   const layout = useDerivedValue(() =>
     layoutLabels(rotation.get(), mids, named, selectedSV.get(), cx, cy, outer, inner, height),
   );
 
   const handleTap = (x: number, y: number) => {
-    const i = sliceAt(shares, x, y, cx, inner * 0.9, outer + SHIFT + 4, rotation.get());
+    const i = sliceAt(shares, x, y, cx, inner * 0.9, outer + SHIFT + 4, rotationJS.current);
     if (i !== null) onSelect(i === selected ? null : i);
     else if (Math.hypot(x - cx, y - cy) < inner) onSelect(null);
   };
