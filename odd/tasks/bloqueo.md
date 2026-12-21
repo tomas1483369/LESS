@@ -30,7 +30,8 @@ Que LESS pida la huella, el rostro o el PIN del teléfono al abrirse y al volver
     - En Más: interruptor «Bloqueo con huella»; activarlo o desactivarlo pide autenticación. Si el teléfono no tiene huella ni PIN, lo explica.
     - La sección «próximamente» de Más ahora lista lo que viene después del 1 de enero (analítica, presupuestos, metas y Pausa).
     - typecheck, lint, Jest 49/49 y doctor pasan.
-- [ ] **T4**: verificar en el A56: activar, cerrar y abrir, salir 10 s (no bloquea), salir 40 s (bloquea), y fallback al PIN.
+- [x] **T4**: verificar en el A56: activar, cerrar y abrir, salir 10 s (no bloquea), salir 40 s (bloquea), y fallback al PIN.
+  - Evidencia (2026-12-20): build `ba10bbf1` instalada (`adb install -r`: Success); la app abre sin errores en Metro. El **usuario probó** el bloqueo en su A56: «sí funciona el bloqueo».
 
 ## Progreso
 
@@ -38,7 +39,7 @@ Que LESS pida la huella, el rostro o el PIN del teléfono al abrirse y al volver
 
 ## Siguiente paso
 
-T4: instalar la build `ba10bbf1` y probar en el A56.
+Feature cerrada; se integra con el ajuste de tarjetas de la otra sesión y se sube. Siguiente: la revisión general.
 
 ## Log
 
