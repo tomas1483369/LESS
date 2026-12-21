@@ -61,6 +61,13 @@
         "projectId": "431401c2-5c1b-4ca9-b3b8-4566279e1566"
       }
     },
-    "owner": "tmontoyas-team"
+    "owner": "tmontoyas-team",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/431401c2-5c1b-4ca9-b3b8-4566279e1566",
+      "checkAutomatically": "NEVER"
+    }
   }
 }

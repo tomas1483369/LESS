@@ -50,6 +50,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0017 Formato de la copia de seguridad]]
 - [[0018 Bloqueo de la app]]
 - [[0019 Aviso de saldo negativo]]
+- [[0020 Actualizaciones a mano]]
 
 ## Relación con el código
 

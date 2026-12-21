@@ -9,6 +9,7 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { authenticate, lockAvailability } from '@/features/lock/auth';
 import { useAppLock } from '@/features/prefs/useAppLock';
+import { UpdatesRow } from '@/features/updates/UpdatesRow';
 
 // Lo que viene después de la versión del 1 de enero de 2027 (hoja de ruta).
 const upcoming: { icon: IconName; title: string; detail: string }[] = [
@@ -100,6 +101,8 @@ export default function MoreScreen() {
             {lockNote}
           </Text>
         ) : null}
+
+        <UpdatesRow />
 
         <Text variant="label" tone="muted" style={styles.caption} accessibilityRole="header">
           Llega en las próximas versiones
