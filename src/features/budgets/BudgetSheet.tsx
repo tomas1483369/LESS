@@ -8,7 +8,7 @@ import { Icon } from '@/design/components/Icon';
 import { PickerSheet } from '@/design/components/PickerSheet';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { categoryChartColors, categoryTones, radius, space } from '@/design/tokens';
+import { categoryChartColors, radius, space } from '@/design/tokens';
 import { budgetOverview, type BudgetRow } from '@/domain/budgets';
 import { currentYearMonth, monthLong, sameYearMonth, type YearMonth } from '@/domain/dates';
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
@@ -172,7 +172,7 @@ export function BudgetSheet({ visible, month, hidden, onClose, onOpenStats }: Pr
                 id: editing.id,
                 name: editing.name,
                 icon: editing.icon,
-                color: categoryTones[editing.tone][scheme].fg,
+                color: categoryChartColors[editing.tone][scheme],
                 limit: editingRow?.limit ?? null,
               }
             : null
@@ -205,7 +205,6 @@ function CategoryLine({
   const { colors } = useTheme();
   const tone = category?.tone ?? 'pizarra';
   const name = category?.name ?? 'Sin categoría';
-  const fg = categoryTones[tone][scheme].fg;
   const vivid = categoryChartColors[tone][scheme];
 
   const label =
@@ -224,7 +223,7 @@ function CategoryLine({
     >
       <View style={styles.rowTop}>
         <View style={styles.icon}>
-          <Icon name={category?.icon ?? 'circle'} size={24} color={fg} />
+          <Icon name={category?.icon ?? 'circle'} size={24} color={vivid} />
         </View>
         <View style={styles.flex}>
           <Text variant="body" weight="bold" numberOfLines={1}>
