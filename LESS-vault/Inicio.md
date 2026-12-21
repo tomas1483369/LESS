@@ -53,6 +53,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0020 Actualizaciones a mano]]
 - [[0021 Dos apps en el teléfono]]
 - [[0022 Sin iPhone por ahora]]
+- [[0023 Presupuestos]]
 
 ## Relación con el código
 
