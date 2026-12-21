@@ -52,6 +52,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0019 Aviso de saldo negativo]]
 - [[0020 Actualizaciones a mano]]
 - [[0021 Dos apps en el teléfono]]
+- [[0022 Sin iPhone por ahora]]
 
 ## Relación con el código
 
