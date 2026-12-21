@@ -45,7 +45,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   const [digits, setDigits] = useState(startBalance > 0 ? String(startBalance) : '');
   const [balanceTouched, setBalanceTouched] = useState(false);
   const rootRef = useRef<ComponentRef<typeof View>>(null);
-  const { overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
+  const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
   const [archiveNote, setArchiveNote] = useState<string | null>(null);
   // Sin elección (nulo), la tarjeta usa el diseño de su banco por el nombre (decisión 0015).
   const [cardArt, setCardArt] = useState<CardArtKey | null>(existing?.cardArt ?? null);
@@ -89,6 +89,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   };
 
   const field = { backgroundColor: colors.surface, borderColor: colors.hairline };
+  const saveButton = <PrimaryButton label={isNew ? 'Crear cuenta' : 'Guardar cambios'} onPress={save} disabled={!canSave} />;
 
   return (
     <View ref={rootRef} style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
@@ -248,7 +249,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           ))}
         </View>
 
-        <PrimaryButton label={isNew ? 'Crear cuenta' : 'Guardar cambios'} onPress={save} disabled={!canSave} />
+        {!keyboardOpen ? saveButton : null}
 
         {existing ? (
           <View style={styles.archive}>
@@ -261,6 +262,18 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           </View>
         ) : null}
       </ScrollView>
+
+      {/* Con el teclado abierto, Guardar se pega encima del teclado (como en el registro). */}
+      {keyboardOpen ? (
+        <View
+          style={[
+            styles.dock,
+            { backgroundColor: colors.ground, borderTopColor: colors.hairline, marginBottom: keyboardOverlap },
+          ]}
+        >
+          {saveButton}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -316,4 +329,5 @@ const styles = StyleSheet.create({
   },
   hint: { marginTop: space.xxs },
   archive: { alignItems: 'center', gap: space.xs, paddingTop: space.sm },
+  dock: { paddingHorizontal: space.lg, paddingVertical: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
 });
