@@ -16,6 +16,8 @@ import {
   accounts as accountsTable,
   budgets as budgetsTable,
   categories as categoriesTable,
+  goalContributions as goalContributionsTable,
+  goals as goalsTable,
   movements as movementsTable,
   transfers as transfersTable,
 } from '@/db/schema';
@@ -28,15 +30,17 @@ import {
 } from '@/db/backup';
 import { monthKey, type BudgetEntry } from '@/domain/budgets';
 import { categoryNameProblem } from '@/domain/categories';
-import { currentYearMonth } from '@/domain/dates';
+import { currentYearMonth , localISODate } from '@/domain/dates';
 import {
   accountBalance,
   openingBalanceFor,
   pesosFromMinor,
   pesosToMinor,
+  signedPesosFromMinor,
   signedPesosToMinor,
   totalBalance,
 } from '@/domain/ledger';
+
 
 import {
   movementPatch,
@@ -53,6 +57,9 @@ import type {
   AccountInput,
   Category,
   CategoryInput,
+  Goal,
+  GoalContribution,
+  GoalInput,
   Movement,
   NewMovement,
   NewTransfer,
@@ -64,6 +71,9 @@ export type {
   AccountInput,
   Category,
   CategoryInput,
+  Goal,
+  GoalContribution,
+  GoalInput,
   Movement,
   NewMovement,
   NewTransfer,
@@ -81,6 +91,16 @@ type DataStore = {
   budgets: BudgetEntry[];
   /** Fija (pesos enteros) o quita (null) el límite de una categoría desde el mes actual. */
   setBudget: (categoryId: string, pesos: number | null) => void;
+  /** Metas de ahorro activas (decisión 0026) y sus aportes, del más reciente al más antiguo. */
+  goals: Goal[];
+  goalContributions: GoalContribution[];
+  addGoal: (input: GoalInput) => Goal;
+  updateGoal: (id: string, input: GoalInput) => void;
+  /** Archiva una meta (borrado lógico); sus aportes se conservan. */
+  archiveGoal: (id: string) => void;
+  /** Aporte (pesos > 0) o retiro (pesos < 0) a una meta, con fecha de hoy. */
+  addContribution: (goalId: string, pesos: number, note?: string) => void;
+  removeContribution: (id: string) => void;
   updateTransfer: (id: string, t: NewTransfer) => void;
   /** Borrado lógico. */
   removeTransfer: (id: string) => void;
@@ -241,6 +261,17 @@ function LiveStore({
 
   const { data: budgetRows } = useLiveQuery(db.select().from(budgetsTable).where(isNull(budgetsTable.deletedAt)));
 
+  const { data: goalRows } = useLiveQuery(
+    db.select().from(goalsTable).where(isNull(goalsTable.deletedAt)).orderBy(asc(goalsTable.sortOrder), asc(goalsTable.createdAt)),
+  );
+  const { data: contributionRows } = useLiveQuery(
+    db
+      .select()
+      .from(goalContributionsTable)
+      .where(isNull(goalContributionsTable.deletedAt))
+      .orderBy(desc(goalContributionsTable.contributionDate), desc(goalContributionsTable.createdAt)),
+  );
+
   const accounts = useMemo(() => accountRows.map(rowToAccount), [accountRows]);
   const categories = useMemo(() => categoryRows.map(rowToCategory), [categoryRows]);
   const movements = useMemo(() => movementRows.map(rowToMovement), [movementRows]);
@@ -253,6 +284,98 @@ function LiveStore({
         amount: b.amountMinor === null ? null : pesosFromMinor(b.amountMinor),
       })),
     [budgetRows],
+  );
+
+  const goals = useMemo<Goal[]>(
+    () =>
+      goalRows.map((g) => ({
+        id: g.id,
+        name: g.name,
+        icon: g.icon as Goal['icon'],
+        tone: g.tone as Goal['tone'],
+        target: pesosFromMinor(g.targetMinor),
+        deadline: g.deadline,
+      })),
+    [goalRows],
+  );
+  const goalContributions = useMemo<GoalContribution[]>(
+    () =>
+      contributionRows.map((c) => ({
+        id: c.id,
+        goalId: c.goalId,
+        amount: signedPesosFromMinor(c.amountMinor),
+        date: c.contributionDate,
+        note: c.note,
+      })),
+    [contributionRows],
+  );
+
+  const addGoal = useCallback(
+    (input: GoalInput) => {
+      const now = new Date().toISOString();
+      const row = {
+        id: Crypto.randomUUID(),
+        name: input.name.trim(),
+        icon: input.icon,
+        tone: input.tone,
+        targetMinor: pesosToMinor(input.target),
+        deadline: input.deadline,
+        sortOrder: goalRows.length,
+        createdAt: now,
+        updatedAt: now,
+      };
+      db.insert(goalsTable).values(row).run();
+      return { id: row.id, ...input, name: row.name };
+    },
+    [db, goalRows.length],
+  );
+  const updateGoal = useCallback(
+    (id: string, input: GoalInput) => {
+      db.update(goalsTable)
+        .set({
+          name: input.name.trim(),
+          icon: input.icon,
+          tone: input.tone,
+          targetMinor: pesosToMinor(input.target),
+          deadline: input.deadline,
+          updatedAt: new Date().toISOString(),
+        })
+        .where(eq(goalsTable.id, id))
+        .run();
+    },
+    [db],
+  );
+  const archiveGoal = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString();
+      db.update(goalsTable).set({ deletedAt: now, updatedAt: now }).where(eq(goalsTable.id, id)).run();
+    },
+    [db],
+  );
+  const addContribution = useCallback(
+    (goalId: string, pesos: number, note = '') => {
+      if (pesos === 0) return;
+      const now = new Date().toISOString();
+      db.insert(goalContributionsTable)
+        .values({
+          id: Crypto.randomUUID(),
+          goalId,
+          amountMinor: signedPesosToMinor(pesos),
+          contributionDate: localISODate(),
+          note: note.trim().slice(0, 300),
+          createdAt: now,
+          updatedAt: now,
+        })
+        .run();
+    },
+    [db],
+  );
+  const removeContribution = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString();
+      db.update(goalContributionsTable).set({ deletedAt: now, updatedAt: now }).where(eq(goalContributionsTable.id, id)).run();
+    },
+    [db],
   );
 
   const setBudget = useCallback(
@@ -518,6 +641,13 @@ function LiveStore({
       removeTransfer,
       budgets,
       setBudget,
+      goals,
+      goalContributions,
+      addGoal,
+      updateGoal,
+      archiveGoal,
+      addContribution,
+      removeContribution,
       addMovement,
       updateMovement,
       removeMovement,
@@ -547,6 +677,13 @@ function LiveStore({
       removeTransfer,
       budgets,
       setBudget,
+      goals,
+      goalContributions,
+      addGoal,
+      updateGoal,
+      archiveGoal,
+      addContribution,
+      removeContribution,
       balanceOf,
       addMovement,
       updateMovement,

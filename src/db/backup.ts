@@ -113,7 +113,9 @@ export function restoreEncryptedBackup(sqlite: SQLiteDatabase, path: string, pas
         `SELECT (SELECT count(*) FROM main.movements WHERE amount_minor % 100 <> 0)
               + (SELECT count(*) FROM main.transfers WHERE amount_minor % 100 <> 0)
               + (SELECT count(*) FROM main.accounts WHERE opening_balance_minor % 100 <> 0)
-              + (SELECT count(*) FROM main.budgets WHERE amount_minor IS NOT NULL AND amount_minor % 100 <> 0) AS n`,
+              + (SELECT count(*) FROM main.budgets WHERE amount_minor IS NOT NULL AND amount_minor % 100 <> 0)
+              + (SELECT count(*) FROM main.goals WHERE target_minor % 100 <> 0)
+              + (SELECT count(*) FROM main.goal_contributions WHERE amount_minor % 100 <> 0) AS n`,
       );
       if ((bad?.n ?? 0) > 0) throw new BackupError('corrupt', 'La copia tiene montos que LESS no puede leer');
     });

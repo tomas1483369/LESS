@@ -128,8 +128,54 @@ export const budgets = sqliteTable(
   ],
 );
 
+/** Metas de ahorro (decisión 0026): objetivo y fecha límite opcional. Solo seguimiento, no mueven saldos. */
+export const goals = sqliteTable(
+  'goals',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    /** Nombre del ícono (como en las categorías). */
+    icon: text('icon').notNull(),
+    tone: text('tone').notNull(),
+    /** Objetivo, positivo. Unidad mínima ISO 4217 (COP: centavos). */
+    targetMinor: integer('target_minor').notNull(),
+    currencyCode: text('currency_code').notNull().default('COP'),
+    /** Fecha límite local `AAAA-MM-DD`, opcional. */
+    deadline: text('deadline'),
+    sortOrder: integer('sort_order').notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    check('goals_target_check', sql`${t.targetMinor} > 0`),
+    check('goals_name_length_check', sql`length(${t.name}) BETWEEN 1 AND 60`),
+  ],
+);
+
+/** Aportes (positivos) y retiros (negativos) a una meta. No afectan las cuentas. */
+export const goalContributions = sqliteTable(
+  'goal_contributions',
+  {
+    id: text('id').primaryKey(),
+    goalId: text('goal_id')
+      .notNull()
+      .references(() => goals.id),
+    amountMinor: integer('amount_minor').notNull(),
+    currencyCode: text('currency_code').notNull().default('COP'),
+    contributionDate: text('contribution_date').notNull(),
+    note: text('note').notNull().default(''),
+    ...timestamps,
+  },
+  (t) => [
+    check('goal_contributions_amount_check', sql`${t.amountMinor} <> 0`),
+    check('goal_contributions_note_length_check', sql`length(${t.note}) <= 300`),
+    index('goal_contributions_goal_idx').on(t.goalId, t.contributionDate),
+  ],
+);
+
 export type AccountRow = typeof accounts.$inferSelect;
 export type CategoryRow = typeof categories.$inferSelect;
 export type MovementRow = typeof movements.$inferSelect;
 export type TransferRow = typeof transfers.$inferSelect;
 export type BudgetRow = typeof budgets.$inferSelect;
+export type GoalRow = typeof goals.$inferSelect;
+export type GoalContributionRow = typeof goalContributions.$inferSelect;
