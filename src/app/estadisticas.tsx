@@ -5,13 +5,15 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { useGoBack } from '@/features/navigation/useGoBack';
 import { IconButton } from '@/design/components/Buttons';
+import { AreaChart } from '@/design/components/AreaChart';
 import { DonutChart } from '@/design/components/DonutChart';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { categoryChartColors, radius, space } from '@/design/tokens';
-import { currentYearMonth, monthLong, monthShort, yearMonthOf, type YearMonth } from '@/domain/dates';
+import { currentYearMonth, localISODate, monthLong, monthShort, yearMonthOf, type YearMonth } from '@/domain/dates';
+import { balanceSeries, seriesChange } from '@/domain/evolution';
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 import { monthlyFlow, totalsByCategory } from '@/domain/stats';
 import { useDataStore } from '@/features/data/store';
@@ -60,6 +62,7 @@ export default function StatsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + space.xxxl }]}>
+        <EvolutionSection money={money} />
         <CategorySection kind="expense" month={month} money={money} />
         <CategorySection kind="income" month={month} money={money} />
 
@@ -131,18 +134,6 @@ export default function StatsScreen() {
           />
         </View>
 
-        <Text variant="label" tone="muted" style={styles.section} accessibilityRole="header">
-          Llega después
-        </Text>
-        <View style={[styles.comingRow, { borderBottomColor: colors.hairline }]} accessible>
-          <Icon name="trending-up" size={22} color={colors.inkMuted} />
-          <View style={styles.flex}>
-            <Text variant="body">Evolución del saldo</Text>
-            <Text variant="caption" tone="muted">
-              Cómo cambia tu saldo mes a mes
-            </Text>
-          </View>
-        </View>
       </ScrollView>
     </View>
   );
@@ -266,6 +257,91 @@ function CategorySection({
   );
 }
 
+const RANGES = [
+  { key: '1M', label: '1M', months: 1 },
+  { key: '3M', label: '3M', months: 3 },
+  { key: '6M', label: '6M', months: 6 },
+  { key: '1A', label: '1A', months: 12 },
+] as const;
+
+const dayShort = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short' });
+const dayLong = new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Evolución del saldo total en el tiempo, con rangos como en Budge. */
+function EvolutionSection({ money }: { money: (v: number, sign?: 'auto' | 'always') => string }) {
+  const { colors } = useTheme();
+  const { accounts, movements } = useDataStore();
+  const [range, setRange] = useState<(typeof RANGES)[number]['key']>('3M');
+
+  const today = new Date();
+  const months = RANGES.find((r) => r.key === range)?.months ?? 3;
+  const start = new Date(today.getFullYear(), today.getMonth() - months, today.getDate() + 1);
+  const series = balanceSeries(accounts, movements, localISODate(start), localISODate(today));
+  const change = seriesChange(series);
+  const asDate = (iso: string) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(y, m - 1, d);
+  };
+  const points = series.map((p) => ({ label: dayLong.format(asDate(p.date)), value: p.balance }));
+  const mid = series[Math.floor(series.length / 2)];
+  const axis: [string, string, string] | undefined =
+    series.length > 0
+      ? [dayShort.format(asDate(series[0].date)), dayShort.format(asDate(mid.date)), dayShort.format(asDate(series[series.length - 1].date))]
+      : undefined;
+  const current = series.length > 0 ? series[series.length - 1].balance : 0;
+  const up = change.amount >= 0;
+
+  return (
+    <View style={styles.sectionBox}>
+      <View style={styles.sectionHead}>
+        <View style={styles.flex}>
+          <Text variant="title" accessibilityRole="header">
+            Evolución del saldo
+          </Text>
+          <Text variant="heading" tabular>
+            {money(current)}
+          </Text>
+          <Text variant="label" tone={change.amount === 0 ? 'muted' : up ? 'income' : 'error'} tabular>
+            {money(change.amount, 'always')}
+            {change.percent !== null ? ` (${up ? '+' : ''}${change.percent} %)` : ''} en {months === 12 ? 'un año' : months === 1 ? 'un mes' : `${months} meses`}
+          </Text>
+        </View>
+      </View>
+      <View style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.hairline }]} accessibilityRole="tablist">
+        {RANGES.map((r) => {
+          const on = r.key === range;
+          return (
+            <Pressable
+              key={r.key}
+              onPress={() => setRange(r.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              accessibilityLabel={r.months === 12 ? 'Último año' : `Últimos ${r.months} ${r.months === 1 ? 'mes' : 'meses'}`}
+              style={[styles.segmentItem, on && { backgroundColor: colors.selected }]}
+            >
+              <Text variant="label" style={{ color: on ? colors.onSelected : colors.inkMuted }}>
+                {r.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={[styles.card, styles.chartCard, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+        <AreaChart
+          points={points}
+          color={colors.action}
+          formatValue={(v) => money(v)}
+          axisLabels={axis}
+          accessibilityLabel={`Evolución del saldo: ${money(current)}, cambio de ${money(change.amount, 'always')}. Toca y arrastra para ver cada día.`}
+        />
+      </View>
+      <Text variant="caption" tone="muted">
+        Saldo total al cierre de cada día. Solo lo pagado o recibido; las transferencias entre tus cuentas no lo cambian.
+      </Text>
+    </View>
+  );
+}
+
 /** Anillo con el porcentaje en el centro. */
 function PercentRing({ share, color, track }: { share: number; color: string; track: string }) {
   const size = 52;
@@ -317,6 +393,9 @@ const styles = StyleSheet.create({
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.xs },
   totalLine: { flexDirection: 'row', alignItems: 'center', gap: space.xs, marginTop: 2 },
   chartBleed: { marginHorizontal: -space.md, marginVertical: space.xs },
+  segment: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: 4 },
+  segmentItem: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  chartCard: { padding: space.md },
   card: { borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth },
   catCard: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: 76, paddingHorizontal: space.lg },
   catCardOn: { borderWidth: 1.5 },
