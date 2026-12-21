@@ -14,11 +14,11 @@ Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de ene
 | 2 | Editar categorías (íconos, colores, crear, archivar, favoritas) | ✅ Hecha (2026-12-20) |
 | 3 | Bloqueo con huella ([[0018 Bloqueo de la app]]) | ✅ Hecho (2026-12-20) |
 | 4 | Revisión general de punta a punta (+ cambio a pnpm por seguridad) | ✅ Hecha (2026-12-20) |
-| 5 | Versión independiente (sin PC) | Pendiente |
+| 5 | Versión independiente (sin PC); probar ahí las actualizaciones a mano ([[0020 Actualizaciones a mano]]) | Pendiente (el autor la deja para más adelante) |
 | 6 | Arranque limpio: borrar los datos de prueba, saldos reales y primera copia | 31 dic o 1 ene |
 
 **En paralelo (sesión de diseño):** versiones de franja de las tarjetas para el Inicio (`00 Inbox/Versión de franja de las tarjetas.md`). El usuario las hace en la otra sesión (2026-12-20).
 
-**Opcional:** actualizaciones por internet (EAS Update).
+**Actualizaciones por internet:** ✅ configuradas (2026-12-21), a mano desde Más.
 
 **Después del 1 de enero:** analítica y gráficas, presupuestos, metas y Pausa. La importación de Budge quedó descartada.
