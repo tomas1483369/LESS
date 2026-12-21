@@ -1,6 +1,6 @@
 ---
 tipo: idea
-estado: semilla
+estado: hecha
 creado: 2026-12-21
 tags: [metas, ahorro]
 ---

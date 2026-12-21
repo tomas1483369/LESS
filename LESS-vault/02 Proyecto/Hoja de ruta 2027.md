@@ -29,4 +29,6 @@ Meta de la [[Vision]]: una versión sólida para usar a diario desde el 1 de ene
 - Colores e íconos de Google ([[0024 Colores e íconos de Google]]).
 - Evolución del saldo y secciones plegables en Estadísticas.
 
-Siguientes (elegidos por el autor): [[Metas de ahorro]], alertas de gasto ([[0025 Alertas en lugar de Pausa]]) y [[Nuevo ícono de LESS]]. Descartados: Pausa y movimientos recurrentes.
+- Metas de ahorro ([[0026 Metas de ahorro]]), alertas de gasto con notificaciones locales ([[0025 Alertas en lugar de Pausa]]) y nuevo ícono azul («menos» renovado; gris para LESS Dev). Instalados en el A56 el 2026-12-21.
+
+Descartados: Pausa y movimientos recurrentes.
