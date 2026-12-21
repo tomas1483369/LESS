@@ -19,9 +19,17 @@ Que LESS pida la huella, el rostro o el PIN del teléfono al abrirse y al volver
 
 ## Tareas
 
-- [ ] **T1**: dependencia + plugin + build de desarrollo en EAS.
-- [ ] **T2**: dominio con TDD: `shouldLock` (activado o no; al abrir; vuelta del segundo plano ≥ 30 s).
-- [ ] **T3**: preferencia + `LockGate` (pantalla de bloqueo) + interruptor en Más.
+- [x] **T1**: dependencia + plugin + build de desarrollo en EAS.
+  - Evidencia: `expo-local-authentication` ~58.0.3, plugin con `faceIDPermission`, doctor 20/20, build `ba10bbf1-395b-4dc9-8795-2195f341d2ee`.
+- [x] **T2**: dominio con TDD: `shouldLock` (activado o no; al abrir; vuelta del segundo plano ≥ 30 s).
+  - Evidencia: **RED** con «Cannot find module '../lock'» (5 pruebas) → **GREEN** con Jest 49/49. Commit `88fdf98`. Sin un tiempo conocido al volver, bloquea.
+- [x] **T3**: preferencia + `LockGate` (pantalla de bloqueo) + interruptor en Más.
+  - Evidencia (2026-12-20):
+    - `useAppLock` (MMKV `prefs.appLock`).
+    - `LockGate` envuelve la app y tapa todo con el logo, el título y «Desbloquear». Pide la huella al aparecer, e ignora los cambios de AppState mientras el diálogo o el PIN están abiertos, para que no se vuelva a bloquear en bucle.
+    - En Más: interruptor «Bloqueo con huella»; activarlo o desactivarlo pide autenticación. Si el teléfono no tiene huella ni PIN, lo explica.
+    - La sección «próximamente» de Más ahora lista lo que viene después del 1 de enero (analítica, presupuestos, metas y Pausa).
+    - typecheck, lint, Jest 49/49 y doctor pasan.
 - [ ] **T4**: verificar en el A56: activar, cerrar y abrir, salir 10 s (no bloquea), salir 40 s (bloquea), y fallback al PIN.
 
 ## Progreso
@@ -30,7 +38,7 @@ Que LESS pida la huella, el rostro o el PIN del teléfono al abrirse y al volver
 
 ## Siguiente paso
 
-T1.
+T4: instalar la build `ba10bbf1` y probar en el A56.
 
 ## Log
 

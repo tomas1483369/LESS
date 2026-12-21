@@ -15,6 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/design/theme';
 import { DataStoreProvider } from '@/features/data/store';
+import { LockGate } from '@/features/lock/LockGate';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -43,6 +44,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ground }}>
       <DataStoreProvider onReady={onDataReady}>
+        <LockGate>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack
           screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}
@@ -67,6 +69,7 @@ export default function RootLayout() {
           <Stack.Screen name="transferencia/nueva" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="transferencia/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         </Stack>
+        </LockGate>
       </DataStoreProvider>
     </GestureHandlerRootView>
   );

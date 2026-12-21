@@ -1,19 +1,42 @@
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 
 import { Icon, type IconName } from '@/design/components/Icon';
 import { ScreenHeader } from '@/design/components/ScreenHeader';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
+import { authenticate, lockAvailability } from '@/features/lock/auth';
+import { useAppLock } from '@/features/prefs/useAppLock';
 
+// Lo que viene después de la versión del 1 de enero de 2027 (hoja de ruta).
 const upcoming: { icon: IconName; title: string; detail: string }[] = [
-  { icon: 'lock', title: 'Bloqueo', detail: 'Abrir LESS con huella o rostro' },
+  { icon: 'pie-chart', title: 'Analítica', detail: 'En qué se va tu plata, mes a mes' },
+  { icon: 'target', title: 'Presupuestos', detail: 'Cuánto asignas a cada categoría y cuánto queda' },
+  { icon: 'flag', title: 'Metas de ahorro', detail: 'Ahorrar para lo que de verdad importa' },
+  { icon: 'pause-circle', title: 'Pausa', detail: 'Un momento para pensar antes de un gasto grande' },
 ];
 
 export default function MoreScreen() {
   const { colors } = useTheme();
   const router = useRouter();
+  const [lockEnabled, setLockEnabled] = useAppLock();
+  const [lockNote, setLockNote] = useState<string | null>(null);
+
+  // Activar o desactivar pide autenticarse: confirma que funciona y que es el dueño quien lo cambia.
+  const toggleLock = async (next: boolean) => {
+    setLockNote(null);
+    if (next) {
+      const available = await lockAvailability();
+      if (!available.ok) {
+        setLockNote(available.reason);
+        return;
+      }
+    }
+    if (await authenticate(next ? 'Activar el bloqueo de LESS' : 'Desactivar el bloqueo de LESS')) setLockEnabled(next);
+  };
+
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>
       <ScreenHeader title="Más" />
@@ -56,6 +79,28 @@ export default function MoreScreen() {
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
         </Pressable>
 
+        <View style={[styles.row, { borderBottomColor: colors.hairline }]}>
+          <Icon name="lock" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Bloqueo con huella</Text>
+            <Text variant="caption" tone="muted">
+              Pedir huella, rostro o PIN al abrir LESS
+            </Text>
+          </View>
+          <Switch
+            value={lockEnabled}
+            onValueChange={(v) => void toggleLock(v)}
+            accessibilityLabel="Bloqueo con huella"
+            trackColor={{ false: colors.hairline, true: colors.income }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+        {lockNote ? (
+          <Text variant="caption" tone="error" style={styles.lockNote} accessibilityLiveRegion="polite">
+            {lockNote}
+          </Text>
+        ) : null}
+
         <Text variant="label" tone="muted" style={styles.caption} accessibilityRole="header">
           Llega en las próximas versiones
         </Text>
@@ -88,6 +133,7 @@ const styles = StyleSheet.create({
   },
   noteText: { flex: 1 },
   first: { marginTop: space.lg },
+  lockNote: { paddingHorizontal: space.xs, paddingTop: space.xs },
   pressed: { opacity: 0.7 },
   caption: { marginTop: space.xxl, marginBottom: space.xs, paddingLeft: space.xs },
   row: {
