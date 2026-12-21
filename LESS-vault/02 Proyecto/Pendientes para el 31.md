@@ -30,3 +30,10 @@ Billetera con tarjetas y diseños, registro rápido con favoritas, movimientos c
 ## Fuera por ahora
 
 - iPhone ([[0022 Sin iPhone por ahora]]), importar de Budge (descartado), movimientos recurrentes y Pausa ([[0025 Alertas en lugar de Pausa]]), nube.
+
+## Elección del autor (2026-12-21)
+
+- **Sí:** 1 revisión de calidad, 2 modo oscuro, 4 resumen **mensual y anual**, 6 deslizar entre meses, 7 recordatorio de copia **cada 3 meses o más**, 8 exportar, 9 vibraciones, 10 lista de deseos.
+- **No:** 3 Inicio como dashboard («el Inicio ya está bien») y 5 sugerencias al registrar.
+- **Hoy:** la **lista de deseos**, con **foto** (cámara o galería) o **enlace** (al pegar el enlace, LESS trae la foto, el nombre y el precio), para empezar a usar la versión real antes de enero. Y limpiar caché y archivos residuales en la carpeta, el PC y el teléfono.
+- Fotos y vibraciones necesitan módulos nativos: van juntas en una compilación.
