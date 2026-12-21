@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { expensesByCategory } from '../stats';
+import { expensesByCategory, monthlyFlow } from '../stats';
 
 const m = (categoryId: string, amount: number, extra: Partial<{ type: 'expense' | 'income'; paid: boolean; date: string }> = {}) => ({
   categoryId,
@@ -33,5 +33,33 @@ describe('expensesByCategory', () => {
 
   it('sin gastos: total 0 y sin filas', () => {
     expect(expensesByCategory([], dec)).toEqual({ total: 0, rows: [] });
+  });
+});
+
+describe('monthlyFlow (ingresos contra gastos, últimos meses)', () => {
+  it('suma ingresos y gastos pagados por mes, del más antiguo al más reciente, incluyendo meses vacíos', () => {
+    const r = monthlyFlow(
+      [
+        m('salario', 1_000_000, { type: 'income', date: '2026-12-01' }),
+        m('comida', 200_000, { date: '2026-12-05' }),
+        m('comida', 50_000, { date: '2026-10-05' }),
+        m('casa', 90_000, { date: '2026-12-06', paid: false }),
+      ],
+      dec,
+      3,
+    );
+    expect(r).toEqual([
+      { month: { year: 2026, month: 9 }, income: 0, expense: 50_000, net: -50_000 },
+      { month: { year: 2026, month: 10 }, income: 0, expense: 0, net: 0 },
+      { month: { year: 2026, month: 11 }, income: 1_000_000, expense: 200_000, net: 800_000 },
+    ]);
+  });
+
+  it('cruza el cambio de año', () => {
+    const r = monthlyFlow([], { year: 2027, month: 0 }, 2);
+    expect(r.map((x) => x.month)).toEqual([
+      { year: 2026, month: 11 },
+      { year: 2027, month: 0 },
+    ]);
   });
 });

@@ -18,3 +18,24 @@ export function expensesByCategory(entries: readonly StatEntry[], month: YearMon
     .sort((a, b) => b.amount - a.amount);
   return { total, rows };
 }
+
+export type MonthFlow = { month: YearMonth; income: number; expense: number; net: number };
+
+/** Ingresos y gastos pagados de los `count` meses que terminan en `last`, del más antiguo al más reciente. */
+export function monthlyFlow(entries: readonly StatEntry[], last: YearMonth, count: number): MonthFlow[] {
+  const months: YearMonth[] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const total = last.year * 12 + last.month - i;
+    months.push({ year: Math.floor(total / 12), month: total % 12 });
+  }
+  return months.map((month) => {
+    let income = 0;
+    let expense = 0;
+    for (const e of entries) {
+      if (!e.paid || !isInYearMonth(e.date, month)) continue;
+      if (e.type === 'income') income += e.amount;
+      else expense += e.amount;
+    }
+    return { month, income, expense, net: income - expense };
+  });
+}

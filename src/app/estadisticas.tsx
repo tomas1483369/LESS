@@ -10,15 +10,14 @@ import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { categoryTones, radius, space } from '@/design/tokens';
-import { currentYearMonth, monthLong, yearMonthOf, type YearMonth } from '@/domain/dates';
+import { currentYearMonth, monthLong, monthShort, yearMonthOf, type YearMonth } from '@/domain/dates';
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
-import { expensesByCategory } from '@/domain/stats';
+import { expensesByCategory, monthlyFlow } from '@/domain/stats';
 import { useDataStore } from '@/features/data/store';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
 
 const coming: { icon: IconName; title: string; detail: string }[] = [
   { icon: 'trending-up', title: 'Evolución del saldo', detail: 'Cómo cambia tu saldo mes a mes' },
-  { icon: 'bar-chart-2', title: 'Ingresos contra gastos', detail: 'Comparación de los últimos meses' },
 ];
 
 /** Estadísticas: gastos del mes por categoría. Lo demás llega después del 1 de enero. */
@@ -40,6 +39,8 @@ export default function StatsScreen() {
   );
   const { total, rows } = expensesByCategory(movements, month);
   const money = (v: number) => (hidden ? HIDDEN_AMOUNT : formatCOP(v));
+  const flow = monthlyFlow(movements, currentYearMonth(), 6);
+  const flowMax = Math.max(1, ...flow.flatMap((f) => [f.income, f.expense]));
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground, paddingTop: insets.top + space.xs }]}>
@@ -110,6 +111,42 @@ export default function StatsScreen() {
           </>
         )}
 
+        <Text variant="heading" accessibilityRole="header" style={styles.section}>
+          Ingresos contra gastos
+        </Text>
+        <Text variant="caption" tone="muted">
+          Últimos 6 meses, solo lo pagado o recibido.
+        </Text>
+        <View style={styles.legend}>
+          <View style={[styles.legendDot, { backgroundColor: colors.income }]} />
+          <Text variant="caption" tone="muted">
+            Ingresos
+          </Text>
+          <View style={[styles.legendDot, { backgroundColor: colors.ink }]} />
+          <Text variant="caption" tone="muted">
+            Gastos
+          </Text>
+        </View>
+        {flow.map((f) => (
+          <View
+            key={`${f.month.year}-${f.month.month}`}
+            style={[styles.flowRow, { borderBottomColor: colors.hairline }]}
+            accessible
+            accessibilityLabel={`${monthLong(f.month.month)} ${f.month.year}: ingresos ${money(f.income)}, gastos ${money(f.expense)}, quedó ${money(f.net)}`}
+          >
+            <Text variant="label" style={styles.flowMonth}>
+              {monthShort(f.month.month)}
+            </Text>
+            <View style={styles.flex}>
+              <View style={[styles.flowBar, { width: `${(f.income / flowMax) * 100}%`, backgroundColor: colors.income }]} />
+              <View style={[styles.flowBar, { width: `${(f.expense / flowMax) * 100}%`, backgroundColor: colors.ink }]} />
+            </View>
+            <Text variant="label" weight="bold" tabular tone={f.net < 0 ? 'error' : f.net > 0 ? 'income' : 'muted'} style={styles.flowNet}>
+              {hidden ? HIDDEN_AMOUNT : formatCOP(f.net, 'always')}
+            </Text>
+          </View>
+        ))}
+
         <Text variant="label" tone="muted" style={styles.coming} accessibilityRole="header">
           Llega después
         </Text>
@@ -150,4 +187,11 @@ const styles = StyleSheet.create({
   fill: { height: 6, borderRadius: radius.pill },
   percent: { width: 40, textAlign: 'right' },
   coming: { marginTop: space.xl },
+  section: { marginTop: space.xl },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  legendDot: { width: 10, height: 10, borderRadius: 5, marginLeft: space.xs },
+  flowRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, borderBottomWidth: StyleSheet.hairlineWidth },
+  flowMonth: { width: 36 },
+  flowBar: { height: 8, borderRadius: radius.pill, marginVertical: 2, minWidth: 2 },
+  flowNet: { minWidth: 96, textAlign: 'right' },
 });
