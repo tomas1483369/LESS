@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { expensesByCategory, monthlyFlow } from '../stats';
+import { expensesByCategory, monthlyFlow, totalsByCategory } from '../stats';
 
 const m = (categoryId: string, amount: number, extra: Partial<{ type: 'expense' | 'income'; paid: boolean; date: string }> = {}) => ({
   categoryId,
@@ -61,5 +61,17 @@ describe('monthlyFlow (ingresos contra gastos, últimos meses)', () => {
       { year: 2026, month: 11 },
       { year: 2027, month: 0 },
     ]);
+  });
+});
+
+describe('totalsByCategory (ingresos o gastos)', () => {
+  it('suma los ingresos recibidos del mes por categoría', () => {
+    const r = totalsByCategory(
+      [m('salario', 3_000_000, { type: 'income' }), m('regalos', 100_000, { type: 'income' }), m('comida', 9_000)],
+      dec,
+      'income',
+    );
+    expect(r.total).toBe(3_100_000);
+    expect(r.rows.map((x) => x.categoryId)).toEqual(['salario', 'regalos']);
   });
 });

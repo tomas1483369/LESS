@@ -5,11 +5,15 @@ type StatEntry = { categoryId: string; amount: number; type: 'expense' | 'income
 
 export type CategoryShare = { categoryId: string; amount: number; share: number };
 
-/** Gastos pagados del mes por categoría, de mayor a menor, con su parte del total (0 a 1). */
-export function expensesByCategory(entries: readonly StatEntry[], month: YearMonth): { total: number; rows: CategoryShare[] } {
+/** Lo pagado (o recibido) del mes por categoría para un tipo, de mayor a menor, con su parte del total (0 a 1). */
+export function totalsByCategory(
+  entries: readonly StatEntry[],
+  month: YearMonth,
+  type: 'expense' | 'income',
+): { total: number; rows: CategoryShare[] } {
   const sums = new Map<string, number>();
   for (const e of entries) {
-    if (e.type !== 'expense' || !e.paid || !isInYearMonth(e.date, month)) continue;
+    if (e.type !== type || !e.paid || !isInYearMonth(e.date, month)) continue;
     sums.set(e.categoryId, (sums.get(e.categoryId) ?? 0) + e.amount);
   }
   const total = [...sums.values()].reduce((a, b) => a + b, 0);
@@ -17,6 +21,11 @@ export function expensesByCategory(entries: readonly StatEntry[], month: YearMon
     .map(([categoryId, amount]) => ({ categoryId, amount, share: total > 0 ? amount / total : 0 }))
     .sort((a, b) => b.amount - a.amount);
   return { total, rows };
+}
+
+/** Gastos pagados del mes por categoría. */
+export function expensesByCategory(entries: readonly StatEntry[], month: YearMonth): { total: number; rows: CategoryShare[] } {
+  return totalsByCategory(entries, month, 'expense');
 }
 
 export type MonthFlow = { month: YearMonth; income: number; expense: number; net: number };
