@@ -86,3 +86,21 @@ export async function scheduleBackupReminder(at: Date | null): Promise<void> {
     trigger: { type: N.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL },
   });
 }
+
+/** Avisos fijos del resumen: el día 1 de cada mes y el 1 de enero (el del año). Se reprograman igual cada vez. */
+export async function scheduleRecapReminders(): Promise<void> {
+  if (!N || !(await notificationsAllowed())) return;
+  await ensureChannel();
+  await N.cancelScheduledNotificationAsync('resumen-mensual').catch(() => undefined);
+  await N.cancelScheduledNotificationAsync('resumen-anual').catch(() => undefined);
+  await N.scheduleNotificationAsync({
+    identifier: 'resumen-mensual',
+    content: { title: 'Tu resumen del mes está listo', body: 'Mira cuánto entró, cuánto salió y en qué se te fue.' },
+    trigger: { type: N.SchedulableTriggerInputTypes.MONTHLY, day: 1, hour: 9, minute: 0, channelId: CHANNEL },
+  });
+  await N.scheduleNotificationAsync({
+    identifier: 'resumen-anual',
+    content: { title: 'Tu año en LESS', body: 'Ya está tu resumen del año: lo que ahorraste y en qué se fue.' },
+    trigger: { type: N.SchedulableTriggerInputTypes.YEARLY, month: 0, day: 1, hour: 11, minute: 0, channelId: CHANNEL },
+  });
+}
