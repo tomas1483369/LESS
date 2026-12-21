@@ -48,6 +48,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0015 Diseños de tarjeta de cuenta]]
 - [[0016 Transferencias entre cuentas]]
 - [[0017 Formato de la copia de seguridad]]
+- [[0018 Bloqueo de la app]]
 
 ## Relación con el código
 
