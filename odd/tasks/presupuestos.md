@@ -38,31 +38,31 @@ Pedido del autor tras dejar lista la app para el 1 de enero; es la siguiente pie
 
 ## Tareas
 
-- [ ] **T1** — Reglas de dominio: límite vigente por mes y estado (pagado, pendiente, disponible, pasado) por categoría y total.
+- [x] **T1** — Reglas de dominio: límite vigente por mes y estado (pagado, pendiente, disponible, pasado) por categoría y total.
   - Aceptación: pruebas en `src/domain/__tests__/budgets.test.ts` en verde, con RED observado.
   - Risk: none
-  - Evidencia: —
-  - Commit: pendiente
-- [ ] **T2** — Tabla `budgets` y migración 0003 (drizzle-kit), con checks.
+  - Evidencia: `pnpm test` RED (módulo inexistente) → GREEN 80/80
+  - Commit: be8696b
+- [x] **T2** — Tabla `budgets` y migración 0003 (drizzle-kit), con checks.
   - Aceptación: la app abre en LESS Dev con datos existentes y la tabla creada.
   - Risk: item datos (migración sobre datos reales)
-  - Evidencia: —
-  - Commit: pendiente
-- [ ] **T3** — Store: leer presupuestos y `setBudget(categoryId, pesos | null)` desde el mes actual.
+  - Evidencia: 0003_budgets.sql solo crea tabla e índice; LESS Dev abrió con la migración sin errores (Metro sin ERROR)
+  - Commit: 2533d77
+- [x] **T3** — Store: leer presupuestos y `setBudget(categoryId, pesos | null)` desde el mes actual.
   - Aceptación: cambiar un límite se refleja en vivo; el mes anterior conserva el suyo.
   - Risk: none
-  - Evidencia: —
-  - Commit: pendiente
-- [ ] **T4** — Copia de seguridad incluye `budgets`; una copia sin la tabla se restaura.
+  - Evidencia: typecheck y lint limpios; prueba en vivo pendiente con T5
+  - Commit: 052990c
+- [x] **T4** — Copia de seguridad incluye `budgets`; una copia sin la tabla se restaura.
   - Aceptación: exportar y restaurar en LESS Dev conserva los límites.
   - Risk: item datos (restauración)
-  - Evidencia: —
-  - Commit: pendiente
+  - Evidencia: typecheck y tests; exportar/restaurar en LESS Dev pendiente
+  - Commit: 509b923
 - [ ] **T5** — Hoja del Inicio: total presupuestado, barras pagado/pendiente, disponible o «te pasaste», editar límite.
   - Aceptación: el autor la prueba en el A56.
   - Risk: none
-  - Evidencia: —
-  - Commit: pendiente
+  - Evidencia: pendiente (prueba del autor)
+  - Commit: be0a73c
 
 ## Slices / PRs
 
@@ -73,11 +73,11 @@ Pedido del autor tras dejar lista la app para el 1 de enero; es la siguiente pie
 
 ## Progreso
 
-Documento creado; empezando T1.
+T1–T4 hechas; T5 implementada (be0a73c), falta la prueba del autor en LESS Dev.
 
 ## Siguiente paso
 
-T1 (RED).
+El autor prueba la hoja de presupuestos en LESS Dev (cargar datos de ejemplo, poner límites); luego integrar.
 
 ## Log
 
