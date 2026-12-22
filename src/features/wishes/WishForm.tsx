@@ -49,16 +49,16 @@ export function WishForm({ wishId }: { wishId?: string }) {
   const price = digits ? Number(digits) : null;
   const problem = !name.trim() ? 'Ponle un nombre' : null;
 
-  const choosePhoto = async (source: 'library' | 'camera') => {
+  const choosePhoto = async () => {
     setPhotoNote(null);
     try {
-      const picked = await pickPhoto(source);
+      const picked = await pickPhoto();
       if (picked) setImage(picked);
     } catch (e) {
       setPhotoNote(
         e instanceof Error && e.message === 'photo-too-big'
           ? 'Esa foto es muy pesada. Prueba recortarla más o elige otra.'
-          : 'Sin permiso de cámara. Puedes darlo en Ajustes → Aplicaciones → LESS → Permisos.',
+          : 'No se pudo abrir la galería. Inténtalo de nuevo.',
       );
     }
   };
@@ -115,8 +115,7 @@ export function WishForm({ wishId }: { wishId?: string }) {
         <View style={styles.photoActions}>
           {photosAvailable ? (
             <>
-              <TextButton label="Galería" onPress={() => void choosePhoto('library')} />
-              <TextButton label="Cámara" onPress={() => void choosePhoto('camera')} />
+              <TextButton label="Galería" onPress={() => void choosePhoto()} />
             </>
           ) : null}
           {image ? <TextButton label="Quitar foto" onPress={() => setImage(null)} /> : null}
@@ -211,7 +210,6 @@ export function WishForm({ wishId }: { wishId?: string }) {
             {existing.status === 'wanted' ? (
               <>
                 <TextButton label="Lo compré" onPress={() => decide('bought')} />
-                <TextButton label="Ya no lo quiero" onPress={() => decide('dropped')} />
               </>
             ) : (
               <TextButton label="Lo quiero otra vez" onPress={() => decide('wanted')} />

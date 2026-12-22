@@ -112,5 +112,5 @@ export const SAMPLE_WISHES: { name: string; url: string; price: number | null; n
   { name: 'AirPods Pro 3', url: 'https://www.apple.com/co/airpods-pro/', price: 1_299_000, note: 'Para el gimnasio', status: 'wanted' },
   { name: 'iPad Air', url: 'https://www.apple.com/co/ipad-air/', price: 3_199_000, note: '', status: 'wanted' },
   { name: 'Nintendo Switch 2', url: 'https://www.nintendo.com/us/gaming-systems/switch-2/', price: null, note: '¿Esperar a una oferta?', status: 'wanted' },
-  { name: 'Apple Watch', url: 'https://www.apple.com/co/apple-watch-series-11/', price: 1_899_000, note: '', status: 'dropped' },
+  { name: 'Apple Watch', url: 'https://www.apple.com/co/apple-watch-series-11/', price: 1_899_000, note: '', status: 'bought' },
 ];
