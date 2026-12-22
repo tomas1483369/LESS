@@ -42,7 +42,7 @@ Todo se guarda **solo en tu teléfono y cifrado**. Sin cuentas, sin publicidad y
 
 ## Instalar
 
-LESS no está en Play Store. Descarga el APK de la última versión en **[Releases](../../releases)** y ábrelo en tu teléfono Android: el sistema pedirá permiso para *instalar apps desconocidas*. Las actualizaciones posteriores llegan desde **Más → Actualizaciones → Buscar**.
+LESS no está en Play Store. **[Descarga el APK de la última versión](https://github.com/tomas1483369/LESS/releases/latest/download/LESS.apk)** (o mira todas en [Releases](../../releases)) y ábrelo en tu teléfono Android: el sistema pedirá permiso para *instalar apps desconocidas*. Las actualizaciones posteriores llegan desde **Más → Actualizaciones → Buscar**.
 
 ## Desarrollo
 
