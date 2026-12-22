@@ -26,3 +26,6 @@ Los diseños de [[0015 Diseños de tarjeta de cuenta]] no se parecían lo sufici
 ## Consecuencias
 - Los diseños no elegidos se retiraron; una cuenta que tuviera uno pasa al primero de su banco.
 - Código: `src/design/cardArtSvg.ts` (Billetera), `src/design/cardArtStrip.ts` (Inicio), `src/design/cardArt.tsx` (registro y valores por defecto).
+
+## Cambio (2026-12-22): un solo diseño
+Elegir aparte el de Billetera y el de Inicio era demasiado. Ahora se elige **un solo diseño** (el de la Billetera) y la pila del Inicio usa **su franja a juego** (`stripArtFor`); Bancolombia Noche va con la franja Negra y Arcoíris con Trazos. Se quitó la columna `card_strip` (nunca llegó a la app real).

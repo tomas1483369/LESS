@@ -1,5 +1,5 @@
 // Conversión entre las filas de la base (amount_minor, ISO 4217) y los modelos de las pantallas (pesos).
-import { stripArts, walletArts, type StripArtKey, type WalletArtKey } from '@/design/cardArt';
+import { walletArts, type WalletArtKey } from '@/design/cardArt';
 import type { IconName } from '@/design/components/Icon';
 import type { AccountInk, CategoryTone } from '@/design/tokens';
 import type { AccountRow, CategoryRow, MovementRow, TransferRow } from '@/db/schema';
@@ -13,10 +13,6 @@ function toWalletArt(key: string | null): WalletArtKey | null {
   return key !== null && Object.prototype.hasOwnProperty.call(walletArts, key) ? (key as WalletArtKey) : null;
 }
 
-function toStripArt(key: string | null): StripArtKey | null {
-  return key !== null && Object.prototype.hasOwnProperty.call(stripArts, key) ? (key as StripArtKey) : null;
-}
-
 export function rowToAccount(r: AccountRow): Account {
   return {
     id: r.id,
@@ -25,7 +21,6 @@ export function rowToAccount(r: AccountRow): Account {
     ink: r.ink as AccountInk,
     openingBalance: signedPesosFromMinor(r.openingBalanceMinor),
     cardArt: toWalletArt(r.cardArt),
-    cardStrip: toStripArt(r.cardStrip),
   };
 }
 

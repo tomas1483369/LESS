@@ -10,7 +10,6 @@ import m0005 from './0005_category_colors_meaning.sql';
 import m0006 from './0006_category_icons.sql';
 import m0007 from './0007_goals.sql';
 import m0008 from './0008_wishes.sql';
-import m0009 from './0009_card_strip.sql';
 
   export default {
     journal,
@@ -23,8 +22,7 @@ m0004,
 m0005,
 m0006,
 m0007,
-m0008,
-m0009
+m0008
     }
   }
   

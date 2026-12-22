@@ -65,20 +65,20 @@ describe('mapeo entre la base (amount_minor) y las pantallas (pesos)', () => {
   });
 
   it('lee el saldo inicial de una cuenta en pesos', () => {
-    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 5_000_000, cardArt: null, cardStrip: null, currencyCode: 'COP', sortOrder: 0, ...stamps });
-    expect(a).toEqual({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 50_000, cardArt: null, cardStrip: null });
+    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 5_000_000, cardArt: null, currencyCode: 'COP', sortOrder: 0, ...stamps });
+    expect(a).toEqual({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalance: 50_000, cardArt: null });
   });
 });
 
 describe('cuentas con saldo inicial negativo (decisión 0014)', () => {
   it('lee un saldo inicial negativo', () => {
-    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: -20_000_000, cardArt: null, cardStrip: null, currencyCode: 'COP', sortOrder: 0, ...stamps });
+    const a = rowToAccount({ id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: -20_000_000, cardArt: null, currencyCode: 'COP', sortOrder: 0, ...stamps });
     expect(a.openingBalance).toBe(-200_000);
   });
 });
 
 describe('diseño de tarjeta de la cuenta (decisión 0015)', () => {
-  const base = { id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 0, cardStrip: null, currencyCode: 'COP', sortOrder: 0, ...stamps };
+  const base = { id: 'n', name: 'Nequi', kind: 'Billetera digital', ink: 'violeta', openingBalanceMinor: 0, currencyCode: 'COP', sortOrder: 0, ...stamps };
 
   it('lee la clave elegida', () => {
     expect(rowToAccount({ ...base, cardArt: 'nequi-flores' }).cardArt).toBe('nequi-flores');
@@ -156,22 +156,3 @@ describe('transferencias (decisión 0016)', () => {
   });
 });
 
-describe('diseño de Inicio aparte del de la Billetera (decisión 0031)', () => {
-  const base = { id: 'n', name: 'Bancolombia', kind: 'Ahorros', ink: 'naranja', openingBalanceMinor: 0, cardArt: 'bancolombia-arcoiris', currencyCode: 'COP', sortOrder: 0, ...stamps };
-
-  it('lee cada clave en su propia lista', () => {
-    const a = rowToAccount({ ...base, cardStrip: 'bancolombia-trazos' });
-    expect(a.cardArt).toBe('bancolombia-arcoiris');
-    expect(a.cardStrip).toBe('bancolombia-trazos');
-  });
-
-  it('una clave que solo existe en la Billetera no vale para Inicio', () => {
-    expect(rowToAccount({ ...base, cardStrip: 'bancolombia-arcoiris' }).cardStrip).toBeNull();
-  });
-
-  it('los diseños retirados se leen como nulos y la tarjeta usa el de su banco', () => {
-    const a = rowToAccount({ ...base, cardArt: 'bancolombia-arcos', cardStrip: 'nu-morado' });
-    expect(a.cardArt).toBeNull();
-    expect(a.cardStrip).toBeNull();
-  });
-});

@@ -3,7 +3,7 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 
-import { defaultStripArtFor, defaultWalletArtFor, stripArts, walletArts, type StripArtKey, type WalletArtKey } from '../cardArt';
+import { defaultWalletArtFor, stripArtFor, stripArts, walletArts, type WalletArtKey } from '../cardArt';
 import { useTheme } from '../theme';
 import { radius, space, type AccountInk } from '../tokens';
 import { Text } from './Text';
@@ -21,10 +21,8 @@ type AccountCardProps = {
   size?: 'compact' | 'stacked' | 'full';
   /** Montos ocultos (el ojito). */
   hidden?: boolean;
-  /** Diseño en la Billetera (`full` y `compact`). Sin diseño: el de su banco por el nombre, o la tinta. */
+  /** Diseño de la tarjeta; en la pila del Inicio (`stacked`) se usa su franja a juego. Sin diseño: el de su banco por el nombre, o la tinta. */
   art?: WalletArtKey;
-  /** Diseño en la pila del Inicio (`stacked`), elegido aparte (decisión 0031). */
-  strip?: StripArtKey;
   style?: ViewStyle;
 };
 
@@ -37,15 +35,12 @@ export function AccountCard({
   size = 'compact',
   hidden = false,
   art,
-  strip,
   style,
 }: AccountCardProps) {
   const amount = hidden ? HIDDEN_AMOUNT : formatCOP(balance);
   const { scheme } = useTheme();
-  const design =
-    size === 'stacked'
-      ? (stripArts[strip ?? defaultStripArtFor(name)] ?? stripArts.generico)
-      : (walletArts[art ?? defaultWalletArtFor(name)] ?? walletArts.generico);
+  const chosen = art ?? defaultWalletArtFor(name);
+  const design = size === 'stacked' ? (stripArts[stripArtFor(chosen)] ?? stripArts.generico) : (walletArts[chosen] ?? walletArts.generico);
   const color = design.background(ink);
   const fg = design.fg;
   const muted = { color: design.fgMuted };

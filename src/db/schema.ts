@@ -17,10 +17,8 @@ export const accounts = sqliteTable('accounts', {
   /** Tinta de la tarjeta (`AccountInk` de src/design/tokens.ts). */
   ink: text('ink').notNull(),
   openingBalanceMinor: integer('opening_balance_minor').notNull().default(0),
-  /** Diseño de la tarjeta en la Billetera (clave de `walletArts`, decisiones 0015 y 0031). Nulo = el de su banco por el nombre. */
+  /** Diseño de la tarjeta (clave de `walletArts`, decisiones 0015 y 0031; la franja del Inicio va a juego). Nulo = el de su banco por el nombre. */
   cardArt: text('card_art'),
-  /** Diseño de la franja en la pila del Inicio (clave de `stripArts`, decisión 0031). Nulo = el de su banco por el nombre. */
-  cardStrip: text('card_strip'),
   currencyCode: text('currency_code').notNull().default('COP'),
   sortOrder: integer('sort_order').notNull().default(0),
   ...timestamps,

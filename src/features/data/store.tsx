@@ -542,7 +542,6 @@ function LiveStore({
         ink: input.ink,
         openingBalanceMinor: signedPesosToMinor(input.currentBalance),
         cardArt: input.cardArt,
-        cardStrip: input.cardStrip,
         currencyCode: 'COP',
         sortOrder,
         createdAt: now,
@@ -568,7 +567,6 @@ function LiveStore({
           ink: input.ink,
           openingBalanceMinor: signedPesosToMinor(opening),
           cardArt: input.cardArt,
-          cardStrip: input.cardStrip,
           updatedAt: new Date().toISOString(),
         })
         .where(eq(accountsTable.id, id))

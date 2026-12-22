@@ -1,5 +1,5 @@
 // Modelos que usan las pantallas. Montos en pesos enteros; la base guarda amount_minor (decisión 0007).
-import type { StripArtKey, WalletArtKey } from '@/design/cardArt';
+import type { WalletArtKey } from '@/design/cardArt';
 import type { IconName } from '@/design/components/Icon';
 import type { AccountInk, CategoryTone } from '@/design/tokens';
 
@@ -10,10 +10,8 @@ export type Account = {
   ink: AccountInk;
   /** Saldo inicial en pesos; el saldo visible suma los movimientos. */
   openingBalance: number;
-  /** Diseño elegido para la Billetera; nulo = el de su banco por el nombre (decisiones 0015 y 0031). */
+  /** Diseño elegido (la franja del Inicio va a juego); nulo = el de su banco por el nombre (decisiones 0015 y 0031). */
   cardArt: WalletArtKey | null;
-  /** Diseño elegido para la pila del Inicio; nulo = el de su banco por el nombre (decisión 0031). */
-  cardStrip: StripArtKey | null;
 };
 
 export type Category = {
@@ -55,7 +53,6 @@ export type AccountInput = {
   ink: AccountInk;
   currentBalance: number;
   cardArt: WalletArtKey | null;
-  cardStrip: StripArtKey | null;
 };
 
 /** Paso de plata entre cuentas propias (decisión 0016). Pesos enteros, positivo. */

@@ -3,16 +3,7 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 're
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useGoBack } from '@/features/navigation/useGoBack';
-import {
-  defaultStripArtFor,
-  defaultWalletArtFor,
-  stripArts,
-  stripFamilies,
-  walletArts,
-  walletFamilies,
-  type StripArtKey,
-  type WalletArtKey,
-} from '@/design/cardArt';
+import { defaultWalletArtFor, walletArts, walletFamilies, type WalletArtKey } from '@/design/cardArt';
 import { AccountCard } from '@/design/components/AccountCard';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
@@ -58,7 +49,6 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   const [archiveNote, setArchiveNote] = useState<string | null>(null);
   // Sin elección (nulo), la tarjeta usa el diseño de su banco por el nombre (decisión 0015).
   const [cardArt, setCardArt] = useState<WalletArtKey | null>(existing?.cardArt ?? null);
-  const [cardStrip, setCardStrip] = useState<StripArtKey | null>(existing?.cardStrip ?? null);
 
   const balance = Number(digits || '0');
   const canSave = name.trim().length > 0;
@@ -66,7 +56,6 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   // Un saldo negativo actual no se puede escribir con el teclado numérico; se conserva si no se toca.
   const keepsNegative = startBalance < 0 && !balanceTouched;
   const shownArt = cardArt ?? defaultWalletArtFor(name);
-  const shownStrip = cardStrip ?? defaultStripArtFor(name);
 
   if (accountId && !existing) {
     return (
@@ -79,7 +68,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
 
   const save = () => {
     if (!canSave) return;
-    const input = { name, kind, ink, cardArt, cardStrip, currentBalance: keepsNegative ? startBalance : balance };
+    const input = { name, kind, ink, cardArt, currentBalance: keepsNegative ? startBalance : balance };
     if (existing) updateAccount(existing.id, input);
     else addAccount(input);
     Keyboard.dismiss();
@@ -137,7 +126,7 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           kind={kind.trim() || 'Tipo de cuenta'}
           balance={keepsNegative ? startBalance : balance}
           ink={ink}
-          strip={shownStrip}
+          art={shownArt}
           size="stacked"
         />
 
@@ -230,20 +219,12 @@ export function AccountForm({ accountId }: { accountId?: string }) {
         ) : null}
 
         <DesignPicker
-          title="Diseño en la Billetera"
+          title="Diseño"
           groups={walletFamilies}
           selected={shownArt}
           label={(k) => walletArts[k].label}
           onSelect={setCardArt}
           render={(k) => <AccountCard name={walletArts[k].label} kind="" balance={0} hidden ink={ink} art={k} size="compact" style={styles.thumbCard} />}
-        />
-        <DesignPicker
-          title="Diseño en Inicio"
-          groups={stripFamilies}
-          selected={shownStrip}
-          label={(k) => stripArts[k].label}
-          onSelect={setCardStrip}
-          render={(k) => <AccountCard name={stripArts[k].label} kind="" balance={0} hidden ink={ink} strip={k} size="stacked" style={styles.stripThumb} />}
         />
 
         {!keyboardOpen ? saveButton : null}
@@ -326,7 +307,6 @@ function DesignPicker<K extends string>({
 }
 
 const styles = StyleSheet.create({
-  stripThumb: { width: 220 },
   screen: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', gap: space.md },
   flex: { flex: 1 },

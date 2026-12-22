@@ -1,5 +1,5 @@
-// Diseños de las tarjetas de cuenta (decisión 0031): uno para la Billetera (tarjeta completa) y otro,
-// elegido aparte, para la pila del Inicio (franja). Los ilustrados viven en `cardArtSvg.ts` y
+// Diseños de las tarjetas de cuenta (decisión 0031): se elige uno, para la Billetera (tarjeta completa),
+// y la pila del Inicio usa su franja a juego (`stripArtFor`). Los ilustrados viven en `cardArtSvg.ts` y
 // `cardArtStrip.ts`; `generico` es el diseño original de LESS: la tinta de la cuenta con guilloche.
 
 import type { ReactNode } from 'react';
@@ -91,9 +91,8 @@ function families<K extends string>(arts: Record<K, CardArt>): { family: string;
   return out;
 }
 
-/** Diseños agrupados por cuenta, para los selectores de «Editar cuenta». */
+/** Diseños agrupados por cuenta, para el selector de «Editar cuenta». */
 export const walletFamilies = families(walletArts);
-export const stripFamilies = families(stripArts);
 
 /** El banco de la cuenta según su nombre, para elegir el diseño por defecto. */
 function bankOf(accountName: string): 'nequi' | 'bancolombia' | 'davivienda' | 'nu' | 'efectivo' | null {
@@ -116,13 +115,6 @@ const DEFAULT_WALLET: Record<NonNullable<ReturnType<typeof bankOf>>, WalletArtKe
   nu: 'nu-moradita',
   efectivo: 'efectivo-cmr',
 };
-const DEFAULT_STRIP: Record<NonNullable<ReturnType<typeof bankOf>>, StripArtKey> = {
-  nequi: 'nequi-original',
-  bancolombia: 'bancolombia-negra',
-  davivienda: 'davivienda-roja',
-  nu: 'nu-moradita',
-  efectivo: 'efectivo-cmr',
-};
 
 /** Diseño de la Billetera por defecto según el nombre, mientras la cuenta no tenga uno elegido. */
 export function defaultWalletArtFor(accountName: string): WalletArtKey {
@@ -130,8 +122,14 @@ export function defaultWalletArtFor(accountName: string): WalletArtKey {
   return bank ? DEFAULT_WALLET[bank] : 'generico';
 }
 
-/** Diseño del Inicio por defecto según el nombre, mientras la cuenta no tenga uno elegido. */
-export function defaultStripArtFor(accountName: string): StripArtKey {
-  const bank = bankOf(accountName);
-  return bank ? DEFAULT_STRIP[bank] : 'generico';
+// Diseños de la Billetera sin franja propia: la más parecida de su banco.
+const STRIP_FALLBACK: Partial<Record<WalletArtKey, StripArtKey>> = {
+  'bancolombia-noche': 'bancolombia-negra',
+  'bancolombia-arcoiris': 'bancolombia-trazos',
+};
+
+/** La franja del Inicio que va a juego con un diseño de la Billetera. */
+export function stripArtFor(wallet: WalletArtKey): StripArtKey {
+  if (Object.prototype.hasOwnProperty.call(stripArts, wallet)) return wallet as StripArtKey;
+  return STRIP_FALLBACK[wallet] ?? 'generico';
 }
