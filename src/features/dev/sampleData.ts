@@ -107,7 +107,7 @@ export const SAMPLE_GOALS: { name: string; icon: 'umbrella' | 'map'; tone: 'hoja
   { name: 'Viaje a Cartagena', icon: 'map', tone: 'cielo', target: 2_500_000, monthsAhead: 5, deposits: [350_000, 250_000] },
 ];
 
-/** Deseos de ejemplo: la foto se trae del enlace; el precio lo pone uno. */
+/** Deseos de ejemplo (sin foto: las fotos se ponen a mano). */
 export const SAMPLE_WISHES: { name: string; url: string; price: number | null; note: string; status: 'wanted' | 'bought' | 'dropped' }[] = [
   { name: 'AirPods Pro 3', url: 'https://www.apple.com/co/airpods-pro/', price: 1_299_000, note: 'Para el gimnasio', status: 'wanted' },
   { name: 'iPad Air', url: 'https://www.apple.com/co/ipad-air/', price: 3_199_000, note: '', status: 'wanted' },

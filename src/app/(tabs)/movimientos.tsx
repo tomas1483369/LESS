@@ -3,7 +3,7 @@ import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/design/components/Icon';
-import { MonthSelector } from '@/design/components/MonthSelector';
+import { MonthStrip } from '@/design/components/MonthStrip';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
 import { fontFamily, radius, space, typeScale } from '@/design/tokens';
@@ -15,7 +15,6 @@ import {
   type YearMonth,
 } from '@/domain/dates';
 import { matchesSearch } from '@/domain/search';
-import { MonthSwipe } from '@/features/navigation/MonthSwipe';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDataStore } from '@/features/data/store';
 import { buildFeed, type FeedEntry } from '@/features/movements/feed';
@@ -37,6 +36,16 @@ export default function MovementsScreen() {
       return `${ym.year}-${ym.month}`;
     }),
   );
+  // El mes más lejano con datos (p. ej. un pago programado), para que la franja también llegue.
+  const latest = [...movements, ...transfers].reduce<YearMonth | undefined>((max, e) => {
+    const ym = yearMonthOf(e.date);
+    return !max || ym.year * 12 + ym.month > max.year * 12 + max.month ? ym : max;
+  }, undefined);
+  // El mes más antiguo con datos, para que la franja llegue hasta él.
+  const earliest = [...movements, ...transfers].reduce<YearMonth | undefined>((min, e) => {
+    const ym = yearMonthOf(e.date);
+    return !min || ym.year * 12 + ym.month < min.year * 12 + min.month ? ym : min;
+  }, undefined);
   const nameOf = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
   // Al buscar, se busca en todos los meses (nombre, nota, categoría, cuenta y monto).
   const inMonth = searching
@@ -70,7 +79,7 @@ export default function MovementsScreen() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Buscar por nombre, nota, categoría o valor"
+            placeholder="Buscar movimientos"
             placeholderTextColor={colors.inkMuted}
             accessibilityLabel="Buscar movimientos"
             returnKeyType="search"
@@ -82,24 +91,26 @@ export default function MovementsScreen() {
             </Pressable>
           ) : null}
         </View>
+        {searching ? null : (
+          <MonthStrip
+            value={month}
+            onChange={setMonth}
+            from={earliest}
+            to={latest}
+            hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
+          />
+        )}
         <View style={styles.filter}>
           {searching ? (
             <Text variant="label" tone="muted">
               En todos los meses
             </Text>
-          ) : (
-            <MonthSelector
-              value={month}
-              onChange={setMonth}
-              hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
-            />
-          )}
+          ) : null}
           <Text variant="label" tone="muted">
             {inMonth.length} {searching ? (inMonth.length === 1 ? 'resultado' : 'resultados') : inMonth.length === 1 ? 'movimiento' : 'movimientos'}
           </Text>
         </View>
       </View>
-      <MonthSwipe month={month} onChange={setMonth}>
       <FlatList
         data={items}
         keyExtractor={(i) => i.key}
@@ -126,7 +137,6 @@ export default function MovementsScreen() {
           return <FeedRow entry={item.entry} accounts={accounts} categories={categories} />;
         }}
       />
-      </MonthSwipe>
       <CaptureLauncher bottom={space.xl} />
     </View>
   );

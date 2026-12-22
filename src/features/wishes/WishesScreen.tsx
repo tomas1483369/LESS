@@ -29,7 +29,7 @@ function waitedLabel(days: number): string {
   return `Lo estás pensando hace ${days} días`;
 }
 
-/** Lista de deseos (decisión 0027): lo que quieres comprar, con foto, precio y enlace. */
+/** Lista de deseos (decisiones 0027 y 0028): lo que quieres comprar, con foto, precio y enlace. No afecta saldos. */
 export function WishesScreen() {
   const router = useRouter();
   const goBack = useGoBack('/mas');
@@ -88,7 +88,7 @@ export function WishesScreen() {
             </Text>
             <Text variant="bodyRegular" tone="muted" align="center">
               {tab === 'wanted'
-                ? 'Guárdalo aquí en vez de comprarlo de una: pega el enlace de la tienda (LESS trae la foto y el precio) o toma una foto. Si en unos días aún lo quieres, cómpralo tranquilo.'
+                ? 'Guárdalo aquí en vez de comprarlo de una: con una foto, el precio que viste y el enlace de la tienda. No afecta tus saldos. Si en unos días aún lo quieres, cómpralo tranquilo.'
                 : 'Cuando compres algo de tu lista o decidas que ya no lo quieres, aparece aquí.'}
             </Text>
             {tab === 'wanted' ? <PrimaryButton label="Agregar mi primer deseo" onPress={() => router.push('/deseo/nuevo')} /> : null}

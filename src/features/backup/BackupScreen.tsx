@@ -17,7 +17,6 @@ import { fileUriToPath, type BackupSummary } from '@/db/backup';
 import { BackupError, MIN_PASSWORD_LENGTH } from '@/domain/backup';
 import { localISODate } from '@/domain/dates';
 import { SAMPLE_BUDGETS, SAMPLE_GOALS, SAMPLE_NOTE, SAMPLE_WISHES, sampleMovements } from '@/features/dev/sampleData';
-import { fetchLinkPreview } from '@/features/wishes/media';
 import { useDataStore } from '@/features/data/store';
 import { markBackupDone } from './backupReminderPrefs';
 
@@ -39,7 +38,7 @@ export function BackupScreen() {
   const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers, categories, accounts, addMovement } = store;
   const [sampleStatus, setSampleStatus] = useState<string | null>(null);
   // Solo en desarrollo: llena todas las pantallas (movimientos, transferencias, presupuestos, metas y deseos).
-  const loadSample = async () => {
+  const loadSample = () => {
     const sample = sampleMovements(categories, accounts.map((a) => a.id), new Date());
     for (const m of sample) addMovement(m);
     if (accounts.length >= 2) {
@@ -58,10 +57,8 @@ export function BackupScreen() {
       const goal = store.addGoal({ name: g.name, icon: g.icon, tone: g.tone, target: g.target, deadline });
       for (const p of g.deposits) store.addContribution(goal.id, p, SAMPLE_NOTE);
     }
-    setSampleStatus(`Se cargaron ${sample.length} movimientos, transferencias, presupuestos y metas. Trayendo las fotos de los deseos…`);
-    for (const w of SAMPLE_WISHES) {
-      const image = await fetchLinkPreview(w.url).then((p) => p.image, () => null);
-      const id = store.addWish({ name: w.name, price: w.price, url: w.url, image, note: w.note });
+        for (const w of SAMPLE_WISHES) {
+      const id = store.addWish({ name: w.name, price: w.price, url: w.url, image: null, note: w.note });
       if (w.status !== 'wanted') store.setWishStatus(id, w.status);
     }
     setSampleStatus('Listo: datos de ejemplo en todas las pantallas (movimientos, presupuestos, metas y deseos).');
@@ -325,7 +322,7 @@ export function BackupScreen() {
               para ver cómo se ven las estadísticas. Se quitan con «Empezar de cero».
             </Text>
             <View style={styles.pick}>
-              <TextButton label="Cargar datos de ejemplo" onPress={() => void loadSample()} />
+              <TextButton label="Cargar datos de ejemplo" onPress={loadSample} />
             </View>
             {sampleStatus ? (
               <Text variant="caption" tone="income" accessibilityLiveRegion="polite">

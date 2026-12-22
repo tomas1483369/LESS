@@ -1,16 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHero } from '@/design/components/BalanceHero';
 import { IconButton } from '@/design/components/Buttons';
-import { Icon } from '@/design/components/Icon';
-import { MonthSelector } from '@/design/components/MonthSelector';
+import { MonthStrip } from '@/design/components/MonthStrip';
 import { Snackbar } from '@/design/components/Snackbar';
 import { Text } from '@/design/components/Text';
 import { useTheme } from '@/design/theme';
-import { radius, space } from '@/design/tokens';
+import { space } from '@/design/tokens';
 import {
   currentYearMonth,
   isInYearMonth,
@@ -22,7 +21,6 @@ import {
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
 import { BackupNudge } from '@/features/backup/BackupNudge';
-import { MonthSwipe } from '@/features/navigation/MonthSwipe';
 import { RecapNudge } from '@/features/recap/RecapNudge';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { BudgetSheet } from '@/features/budgets/BudgetSheet';
@@ -67,34 +65,30 @@ export default function HomeScreen() {
   );
 
   const justAdded = store.justAdded;
+  // El mes más lejano con datos (p. ej. un pago programado), para que la franja también llegue.
+  const latest = [...store.movements, ...store.transfers].reduce<YearMonth | undefined>((max, e) => {
+    const ym = yearMonthOf(e.date);
+    return !max || ym.year * 12 + ym.month > max.year * 12 + max.month ? ym : max;
+  }, undefined);
+  // El mes más antiguo con datos, para que la franja llegue hasta él.
+  const earliest = [...store.movements, ...store.transfers].reduce<YearMonth | undefined>((min, e) => {
+    const ym = yearMonthOf(e.date);
+    return !min || ym.year * 12 + ym.month < min.year * 12 + min.month ? ym : min;
+  }, undefined);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>
-      <MonthSwipe month={month} onChange={setMonth}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xs }]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.top}>
-          <MonthSelector
-            value={month}
-            onChange={setMonth}
-            hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
-          />
-          <Pressable
-            onPress={() => router.navigate('/mas')}
-            accessibilityRole="button"
-            accessibilityLabel="Tu perfil y ajustes"
-            hitSlop={4}
-            style={({ pressed }) => [
-              styles.avatar,
-              { backgroundColor: colors.surface, borderColor: colors.hairline },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Icon name="user" size={20} color={colors.inkMuted} />
-          </Pressable>
-        </View>
+        <MonthStrip
+          value={month}
+          onChange={setMonth}
+          from={earliest}
+          to={latest}
+          hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
+        />
 
         <BalanceHero
           total={store.total}
@@ -141,7 +135,6 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
-      </MonthSwipe>
 
       <BudgetSheet
         visible={expensesOpen}
@@ -183,23 +176,6 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: 120 },
-  top: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: space.xs,
-    marginBottom: space.sm,
-    minHeight: 40,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  pressed: { opacity: 0.6 },
   empty: { alignItems: 'center', gap: space.xs, paddingVertical: space.xxl },
   // Encabezado «Cuentas» pegado al saldo, con un aire parecido al que hay entre las tarjetas y los movimientos.
   sectionHead: {
