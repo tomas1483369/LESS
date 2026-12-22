@@ -1,0 +1,20 @@
+- [Skill ODD local](odd-skill-local.md) — la skill odd vive en .claude/skills/odd de LESS, no se sube a claude.ai
+- [Obsidian segundo cerebro](obsidian-segundo-cerebro.md) — registrar ideas/decisiones de LESS en LESS-vault
+- [Spike compatibilidad (cerrada)](odd-spike-compatibilidad.md) — cerrada e integrada en develop 2026-12-20; pendientes
+- [Feature design-system-inicio](odd-design-system-inicio.md) — integrada en develop y subida (abeb9c2); pendientes de verificación en el A56
+- [Dos sesiones: diseño y datos](dos-sesiones-diseno-datos.md) — diseño cerrado en su sesión; la sesión original hace el modelo de datos
+- [Feature modelo-datos](odd-modelo-datos.md) — cerrada e integrada (3f18e04)
+- [Feature editar-cuentas](odd-editar-cuentas.md) — cerrada e integrada (54ec01d); próximo: arte de tarjetas
+- [Feature arte-tarjetas](odd-arte-tarjetas.md) — cerrada; Davivienda/Efectivo minimalistas integrados (66334c5, local)
+- [Feature diseno-cuenta](odd-diseno-cuenta.md) — cerrada e integrada (17e232b)
+- [Feature editar-movimientos](odd-editar-movimientos.md) — cerrada e integrada (55a746e)
+- [Feature transferencias](odd-transferencias.md) — cerrada e integrada
+- [Feature respaldo](odd-respaldo.md) — cerrada e integrada (SQLCipher)
+- [Meta 2027](meta-2027.md) — versión sólida para usar desde el 1 de enero de 2027, empezando de cero
+- [Feature bloqueo](odd-bloqueo.md) — cerrada e integrada (c3376fd)
+- [Feature editar-categorias](odd-editar-categorias.md) — cerrada e integrada (0826ee8)
+- [Sin worktrees ni basura](sin-worktrees-espacio.md) — no crear worktrees; limpiar APKs, capturas y cachés (preguntar antes de npm cache)
+- [pnpm y revisión general](estado-pnpm-revision.md) — integrado en develop (230c0a7); siguiente: versión independiente
+- [Próximo paso](proximo-paso.md) — 1.0.0 en GitHub; falta Release con APK, limpieza y borrar el proyecto del PC (confirmar)
+- [Feature presupuestos](odd-presupuestos.md) — cerrada, integrada (74559c1) y publicada a la app real por EAS Update
+- [Migraciones .sql y Metro](metro-migraciones-sql.md) — reiniciar Metro con --clear tras escribir una migración

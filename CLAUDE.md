@@ -11,6 +11,11 @@ El vault de Obsidian es el segundo cerebro del proyecto: la fuente de contexto, 
 - No borres ni reescribas notas del usuario sin pedirlo; agrega o propone cambios.
 - El vault es para conocimiento; el seguimiento de implementación vive en `odd/tasks/<feature>.md`, y ambos se enlazan entre sí.
 
+## Retomar el proyecto en otro PC
+
+- **Memoria de Claude:** hay una copia en `LESS-vault/98 Memoria de Claude/`. Si la memoria local está vacía, cópiala a la carpeta `memory/` del proyecto en `~/.claude/projects/` (ver su `Leeme.md`).
+- **Skill `odd`:** no está en el repositorio. Si falta `.claude/skills/odd/`, copiarla desde la copia del autor (`Descargas\skill-odd`).
+
 ## Desarrollo
 
 - Todo trabajo de desarrollo sigue la skill `odd` (`.claude/skills/odd/SKILL.md`).
