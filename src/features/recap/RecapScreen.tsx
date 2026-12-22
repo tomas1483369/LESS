@@ -34,6 +34,7 @@ function isFuture(p: RecapPeriod): boolean {
 }
 
 const pct = (x: number) => `${Math.round(Math.abs(x) * 100)} %`;
+const upper = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** Resumen del mes o del año: cuánto entró, cuánto salió, qué te quedó y en qué se fue. */
 export function RecapScreen() {
@@ -51,7 +52,7 @@ export function RecapScreen() {
   const r = recap(store.movements, period);
   const before = shift(period, -1);
   const prevLabel = before.kind === 'year' ? String(before.year) : monthLong(before.month);
-  const label = period.kind === 'year' ? String(period.year) : `${monthLong(period.month)} ${period.year}`;
+  const label = period.kind === 'year' ? String(period.year) : `${upper(monthLong(period.month))} ${period.year}`;
   const where = period.kind === 'year' ? `En ${period.year}` : `En ${monthLong(period.month)}`;
   const category = (id: string) => store.categories.find((c) => c.id === id);
 
@@ -104,7 +105,7 @@ export function RecapScreen() {
 
         <View style={styles.periodRow}>
           <IconButton icon="chevron-left" label="Periodo anterior" onPress={() => setPeriod(shift(period, -1))} />
-          <Text variant="heading" style={styles.capital}>
+          <Text variant="heading">
             {label}
           </Text>
           {isFuture(shift(period, 1)) ? (
@@ -208,7 +209,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Line({ label, value, tone, strong }: { label: string; value: string; tone?: 'income' | 'error'; strong?: boolean }) {
   return (
     <View style={styles.line}>
-      <Text variant={strong ? 'heading' : 'body'} style={[styles.flex, styles.capital]}>
+      <Text variant={strong ? 'heading' : 'body'} style={styles.flex}>
         {label}
       </Text>
       <Text variant={strong ? 'heading' : 'body'} tone={tone} tabular>
@@ -221,7 +222,6 @@ function Line({ label, value, tone, strong }: { label: string; value: string; to
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   flex: { flex: 1 },
-  capital: { textTransform: 'capitalize' },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, minHeight: 48 },
   body: { paddingHorizontal: space.lg, paddingTop: space.sm, gap: space.lg },
   segment: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: 3 },

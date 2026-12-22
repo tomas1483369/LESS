@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BalanceHero } from '@/design/components/BalanceHero';
-import { IconButton, TextButton } from '@/design/components/Buttons';
+import { IconButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Snackbar } from '@/design/components/Snackbar';
@@ -81,8 +81,6 @@ export default function HomeScreen() {
             onChange={setMonth}
             hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
           />
-          {!isCurrent ? <TextButton label="Volver a hoy" onPress={() => setMonth(currentYearMonth())} /> : null}
-          <View style={styles.flexSpacer} />
           <Pressable
             onPress={() => router.navigate('/mas')}
             accessibilityRole="button"
@@ -183,7 +181,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  flexSpacer: { flex: 1 },
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: 120 },
   top: {

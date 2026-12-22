@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
 import { MonthSelector } from '@/design/components/MonthSelector';
 import { Text } from '@/design/components/Text';
@@ -11,7 +10,6 @@ import { fontFamily, radius, space, typeScale } from '@/design/tokens';
 import {
   currentYearMonth,
   dayLabel,
-  sameYearMonth,
   monthLong,
   yearMonthOf,
   type YearMonth,
@@ -96,9 +94,6 @@ export default function MovementsScreen() {
               hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
             />
           )}
-          {!searching && !sameYearMonth(month, currentYearMonth()) ? (
-            <TextButton label="Volver a hoy" onPress={() => setMonth(currentYearMonth())} />
-          ) : null}
           <Text variant="label" tone="muted">
             {inMonth.length} {searching ? (inMonth.length === 1 ? 'resultado' : 'resultados') : inMonth.length === 1 ? 'movimiento' : 'movimientos'}
           </Text>
