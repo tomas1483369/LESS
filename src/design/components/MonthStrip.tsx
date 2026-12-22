@@ -9,7 +9,7 @@ import { useTheme } from '../theme';
 import { space } from '../tokens';
 import { Text } from './Text';
 
-const ITEM = 76;
+const ITEM = 96;
 
 type Props = {
   value: YearMonth;
@@ -24,7 +24,7 @@ type Props = {
 
 /**
  * Franja de meses que se desliza de lado: el del centro es el elegido y los demás se ven más pequeños
- * y tenues. Va de un año atrás a un año adelante (o más, si hay datos). Tocar un mes también lo elige.
+ * y tenues, cada uno con su año al lado («Dic 26»). Va de un año atrás a un año adelante (o más, si hay datos). Tocar un mes también lo elige.
  */
 export function MonthStrip({ value, onChange, hasData, from, to }: Props) {
   const today = currentYearMonth();
@@ -91,7 +91,6 @@ export function MonthStrip({ value, onChange, hasData, from, to }: Props) {
               ym={item}
               index={index}
               scrollX={scrollX}
-              showYear={item.year !== today.year || item.month === 0}
               dot={hasData(item)}
               onPress={() => {
                 list.current?.scrollToOffset({ offset: index * ITEM, animated: true });
@@ -112,14 +111,12 @@ function MonthItem({
   ym,
   index,
   scrollX,
-  showYear,
   dot,
   onPress,
 }: {
   ym: YearMonth;
   index: number;
   scrollX: SharedValue<number>;
-  showYear: boolean;
   dot: boolean;
   onPress: () => void;
 }) {
@@ -134,11 +131,12 @@ function MonthItem({
   return (
     <Pressable onPress={onPress} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.item}>
       <Animated.View style={[styles.itemInner, look]}>
-        <Text variant="caption" tone="muted" style={!showYear && styles.hidden}>
-          {ym.year}
-        </Text>
+        {/* «Dic 26»: todos los meses al mismo nivel, con el año en dos cifras al lado. */}
         <Text variant="title" style={styles.label}>
           {monthShort(ym.month)}
+        </Text>
+        <Text variant="label" tone="muted" style={styles.year}>
+          {String(ym.year % 100).padStart(2, '0')}
         </Text>
       </Animated.View>
       <View style={[styles.dot, { backgroundColor: dot ? colors.inkMuted : 'transparent' }]} />
@@ -149,8 +147,8 @@ function MonthItem({
 const styles = StyleSheet.create({
   wrap: { height: 76, justifyContent: 'center' },
   item: { width: ITEM, alignItems: 'center', justifyContent: 'center', gap: space.xs },
-  itemInner: { alignItems: 'center' },
+  itemInner: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
   label: { textTransform: 'capitalize' },
-  hidden: { opacity: 0 },
+  year: { fontVariant: ['tabular-nums'] },
   dot: { width: 5, height: 5, borderRadius: 3 },
 });
