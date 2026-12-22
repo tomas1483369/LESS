@@ -14,6 +14,7 @@ type MovementRow = {
 type TransferRow = { fromAccountId: string; toAccountId: string; amount: number; note: string; date: string; time: string };
 type Named = { id: string; name: string };
 
+const DELETED_ACCOUNT = '(cuenta borrada)';
 const HEADER = ['Fecha', 'Hora', 'Tipo', 'Nombre', 'Categoría', 'Cuenta', 'Monto', 'Estado', 'Nota'];
 
 /** Texto seguro para una celda: entre comillas si hace falta, y sin que Excel lo tome como fórmula. */
@@ -38,7 +39,7 @@ export function movementsCsv(data: { movements: MovementRow[]; transfers: Transf
         m.type === 'expense' ? 'Gasto' : 'Ingreso',
         cell(m.name),
         cell(category.get(m.categoryId) ?? ''),
-        cell(account.get(m.accountId) ?? ''),
+        cell(account.get(m.accountId) ?? DELETED_ACCOUNT),
         String(m.type === 'expense' ? -m.amount : m.amount),
         m.paid ? 'Pagado' : 'Pendiente',
         cell(m.note),
@@ -52,7 +53,7 @@ export function movementsCsv(data: { movements: MovementRow[]; transfers: Transf
         'Transferencia',
         '',
         '',
-        cell(`${account.get(t.fromAccountId) ?? ''} → ${account.get(t.toAccountId) ?? ''}`),
+        cell(`${account.get(t.fromAccountId) ?? DELETED_ACCOUNT} → ${account.get(t.toAccountId) ?? DELETED_ACCOUNT}`),
         String(t.amount),
         'Pagado',
         cell(t.note),

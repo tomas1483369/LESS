@@ -6,6 +6,7 @@ export function useAlertPrefs() {
   const [pace, setPace] = useMMKVBoolean('alerts.pace');
   const [big, setBig] = useMMKVBoolean('alerts.big');
   const [reminder, setReminder] = useMMKVBoolean('alerts.reminder');
+  const [recap, setRecap] = useMMKVBoolean('alerts.recap');
   const [hour, setHour] = useMMKVNumber('alerts.reminder.hour');
   const [minute, setMinute] = useMMKVNumber('alerts.reminder.minute');
   return {
@@ -13,12 +14,14 @@ export function useAlertPrefs() {
     pace: pace ?? true,
     big: big ?? true,
     reminder: reminder ?? true,
+    recap: recap ?? true,
     hour: hour ?? 20,
     minute: minute ?? 0,
     setBudget,
     setPace,
     setBig,
     setReminder,
+    setRecap,
     setTime: (h: number, m: number) => {
       setHour(h);
       setMinute(m);

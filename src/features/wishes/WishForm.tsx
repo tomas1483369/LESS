@@ -37,6 +37,7 @@ export function WishForm({ wishId }: { wishId?: string }) {
   const [photoNote, setPhotoNote] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const fetchedFor = useRef<string | null>(existing?.url ?? null);
 
   // Al pegar o escribir un enlace, LESS abre esa página y trae lo que encuentre (sin pisar lo ya escrito).
@@ -48,8 +49,10 @@ export function WishForm({ wishId }: { wishId?: string }) {
       setFetching({ kind: 'busy' });
       fetchLinkPreview(normalized)
         .then((p) => {
+          // Si mientras tanto se pegó otro enlace, esta respuesta ya no vale.
+          if (fetchedFor.current !== normalized) return;
           if (p.title) setName((n) => (n.trim() ? n : p.title!.slice(0, 80)));
-          if (p.price) setDigits((d) => (d ? d : String(p.price)));
+          if (p.price) setDigits((d) => (d ? d : String(p.price).slice(0, MAX_DIGITS)));
           if (p.image) setImage((i) => i ?? p.image);
           const found = [p.image && 'la foto', p.title && 'el nombre', p.price && 'el precio'].filter(Boolean) as string[];
           setFetching(
@@ -58,7 +61,7 @@ export function WishForm({ wishId }: { wishId?: string }) {
               : { kind: 'error', text: 'Esa página no publica foto ni precio. Complétalos a mano.' },
           );
         })
-        .catch(() => setFetching({ kind: 'error', text: 'No pudimos abrir esa página. Revisa el enlace o tu conexión, o completa a mano.' }));
+        .catch(() => fetchedFor.current === normalized && setFetching({ kind: 'error', text: 'No pudimos abrir esa página. Revisa el enlace o tu conexión, o completa a mano.' }));
     }, 700);
     return () => clearTimeout(timer);
   }, [normalized]);
@@ -80,8 +83,12 @@ export function WishForm({ wishId }: { wishId?: string }) {
     try {
       const picked = await pickPhoto(source);
       if (picked) setImage(picked);
-    } catch {
-      setPhotoNote('Sin permiso de cámara. Puedes darlo en Ajustes → Aplicaciones → LESS → Permisos.');
+    } catch (e) {
+      setPhotoNote(
+        e instanceof Error && e.message === 'photo-too-big'
+          ? 'Esa foto es muy pesada. Prueba recortarla más o elige otra.'
+          : 'Sin permiso de cámara. Puedes darlo en Ajustes → Aplicaciones → LESS → Permisos.',
+      );
     }
   };
 
@@ -93,8 +100,13 @@ export function WishForm({ wishId }: { wishId?: string }) {
     setTouched(true);
     if (problem) return;
     const input = { name, price, url: normalized, image, note };
-    if (existing) updateWish(existing.id, input);
-    else addWish(input);
+    try {
+      if (existing) updateWish(existing.id, input);
+      else addWish(input);
+    } catch {
+      setSaveError('No se pudo guardar. Revisa el nombre y el precio e intenta de nuevo.');
+      return;
+    }
     hapticSuccess();
     close();
   };
@@ -225,9 +237,9 @@ export function WishForm({ wishId }: { wishId?: string }) {
           />
         </View>
 
-        {touched && problem ? (
+        {(touched && problem) || saveError ? (
           <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
-            {problem}
+            {touched && problem ? problem : saveError}
           </Text>
         ) : null}
         <PrimaryButton label={existing ? 'Guardar cambios' : 'Agregar a mi lista'} onPress={save} />

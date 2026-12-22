@@ -10,7 +10,14 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { useGoBack } from '@/features/navigation/useGoBack';
 
-import { askNotificationPermission, notificationsAllowed, notificationsAvailable, notifyNow, scheduleDailyReminder } from './notify';
+import {
+  askNotificationPermission,
+  notificationsAllowed,
+  notificationsAvailable,
+  notifyNow,
+  scheduleDailyReminder,
+  scheduleRecapReminders,
+} from './notify';
 import { useAlertPrefs } from './prefs';
 
 const HOURS = [7, 8, 12, 13, 18, 19, 20, 21, 22];
@@ -40,6 +47,12 @@ export function AlertsScreen() {
     if (allowed === null) return;
     void scheduleDailyReminder(reminder && allowed ? { hour, minute } : null);
   }, [reminder, hour, minute, allowed]);
+  // También al dar el permiso aquí, sin esperar a reabrir LESS.
+  const { recap } = prefs;
+  useEffect(() => {
+    if (allowed === null) return;
+    void scheduleRecapReminders(recap && allowed).catch(() => undefined);
+  }, [recap, allowed]);
 
   const ask = async () => {
     const ok = await askNotificationPermission();
@@ -75,6 +88,13 @@ export function AlertsScreen() {
       detail: `«¿Registraste tus gastos de hoy?» a las ${hourLabel(prefs.hour, prefs.minute)}`,
       value: prefs.reminder,
       set: prefs.setReminder,
+    },
+    {
+      icon: 'bar-chart-2',
+      title: 'Resumen del mes y del año',
+      detail: 'El día 1 de cada mes (y el 1 de enero, el del año)',
+      value: prefs.recap,
+      set: prefs.setRecap,
     },
   ];
 

@@ -12,3 +12,14 @@ export async function shareMovementsCsv(data: Parameters<typeof movementsCsv>[0]
   file.write(movementsCsv(data));
   await Sharing.shareAsync(file.uri, { mimeType: 'text/csv', dialogTitle: 'Exportar movimientos', UTI: 'public.comma-separated-values-text' });
 }
+
+/** Borra los archivos exportados que quedaron en la caché (el CSV va sin cifrar). Se llama al abrir LESS. */
+export function cleanupExports(): void {
+  try {
+    for (const item of Paths.cache.list()) {
+      if (item instanceof File && /^LESS-(movimientos-.*\.csv|respaldo-.*\.less)$/.test(item.name)) item.delete();
+    }
+  } catch {
+    // Si la caché no se puede leer, no pasa nada: Android la limpia solo.
+  }
+}
