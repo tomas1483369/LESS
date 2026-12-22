@@ -13,7 +13,7 @@ import { useDataStore, type Wish } from '@/features/data/store';
 import { useGoBack } from '@/features/navigation/useGoBack';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
 
-type Tab = 'wanted' | 'decided';
+type Tab = 'wanted' | 'bought';
 
 /** Días desde una fecha ISO hasta hoy. */
 export function daysSince(iso: string, today: Date = new Date()): number {
@@ -29,7 +29,7 @@ function waitedLabel(days: number): string {
   return `Lo estás pensando hace ${days} días`;
 }
 
-/** Lista de deseos (decisión 0027): lo que quieres comprar, con foto, precio y enlace. */
+/** Lista de deseos (decisiones 0027 y 0028): lo que quieres comprar, con foto, precio y enlace. No afecta saldos. */
 export function WishesScreen() {
   const router = useRouter();
   const goBack = useGoBack('/mas');
@@ -41,8 +41,9 @@ export function WishesScreen() {
   const money = (v: number) => (hidden ? HIDDEN_AMOUNT : formatCOP(v));
 
   const wanted = wishes.filter((w) => w.status === 'wanted');
-  const decided = wishes.filter((w) => w.status !== 'wanted');
-  const shown = tab === 'wanted' ? wanted : decided;
+  // «Ya no lo quiero» se quitó (decisión 0028): lo que no se quiere se borra.
+  const bought = wishes.filter((w) => w.status === 'bought');
+  const shown = tab === 'wanted' ? wanted : bought;
   const total = wanted.reduce((s, w) => s + (w.price ?? 0), 0);
 
   return (
@@ -56,7 +57,7 @@ export function WishesScreen() {
       </View>
 
       <View style={[styles.segment, { backgroundColor: colors.surface, borderColor: colors.hairline }]} accessibilityRole="tablist">
-        {(['wanted', 'decided'] as const).map((k) => {
+        {(['wanted', 'bought'] as const).map((k) => {
           const on = k === tab;
           return (
             <Pressable
@@ -67,7 +68,7 @@ export function WishesScreen() {
               style={[styles.segmentItem, on && { backgroundColor: colors.selected }]}
             >
               <Text variant="label" style={{ color: on ? colors.onSelected : colors.inkMuted }}>
-                {k === 'wanted' ? `Quiero (${wanted.length})` : `Decididos (${decided.length})`}
+                {k === 'wanted' ? `Quiero (${wanted.length})` : `Comprados (${bought.length})`}
               </Text>
             </Pressable>
           );
@@ -84,12 +85,12 @@ export function WishesScreen() {
         {shown.length === 0 ? (
           <View style={styles.empty}>
             <Text variant="heading" align="center">
-              {tab === 'wanted' ? '¿Qué te gustaría comprar?' : 'Aún no has decidido ninguno'}
+              {tab === 'wanted' ? '¿Qué te gustaría comprar?' : 'Aún no has comprado ninguno'}
             </Text>
             <Text variant="bodyRegular" tone="muted" align="center">
               {tab === 'wanted'
-                ? 'Guárdalo aquí en vez de comprarlo de una: pega el enlace de la tienda (LESS trae la foto y el precio) o toma una foto. Si en unos días aún lo quieres, cómpralo tranquilo.'
-                : 'Cuando compres algo de tu lista o decidas que ya no lo quieres, aparece aquí.'}
+                ? 'Guárdalo aquí en vez de comprarlo de una: con una foto, el precio que viste y el enlace de la tienda. No afecta tus saldos. Si en unos días aún lo quieres, cómpralo tranquilo.'
+                : 'Cuando compres algo de tu lista y toques «Lo compré», aparece aquí.'}
             </Text>
             {tab === 'wanted' ? <PrimaryButton label="Agregar mi primer deseo" onPress={() => router.push('/deseo/nuevo')} /> : null}
           </View>

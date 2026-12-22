@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, Keyboard, Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { useState } from 'react';
+import { Image, Keyboard, Linking, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
@@ -9,18 +9,16 @@ import { Text } from '@/design/components/Text';
 import { hapticSuccess, hapticWarning } from '@/design/haptics';
 import { useTheme } from '@/design/theme';
 import { fontFamily, radius, space, typeScale } from '@/design/tokens';
-import { normalizeUrl } from '@/domain/linkPreview';
+import { normalizeUrl } from '@/domain/links';
 import { formatCOPDigits } from '@/domain/money';
 import { useDataStore, type Wish } from '@/features/data/store';
 import { useGoBack } from '@/features/navigation/useGoBack';
 
-import { fetchLinkPreview, photosAvailable, pickPhoto } from './media';
+import { photosAvailable, pickPhoto } from './media';
 
 const MAX_DIGITS = 12;
 
-type Fetching = { kind: 'idle' } | { kind: 'busy' } | { kind: 'done'; text: string } | { kind: 'error'; text: string };
-
-/** Agregar o editar un deseo: enlace (trae foto, nombre y precio), foto, nombre, precio y nota. */
+/** Agregar o editar un deseo, todo a mano: foto, nombre, el último precio que viste, enlace y nota. No toca saldos. */
 export function WishForm({ wishId }: { wishId?: string }) {
   const goBack = useGoBack('/deseos');
   const insets = useSafeAreaInsets();
@@ -33,38 +31,11 @@ export function WishForm({ wishId }: { wishId?: string }) {
   const [digits, setDigits] = useState(existing?.price ? String(existing.price) : '');
   const [image, setImage] = useState<string | null>(existing?.image ?? null);
   const [note, setNote] = useState(existing?.note ?? '');
-  const [fetching, setFetching] = useState<Fetching>({ kind: 'idle' });
   const [photoNote, setPhotoNote] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [touched, setTouched] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const fetchedFor = useRef<string | null>(existing?.url ?? null);
-
-  // Al pegar o escribir un enlace, LESS abre esa página y trae lo que encuentre (sin pisar lo ya escrito).
   const normalized = normalizeUrl(url);
-  useEffect(() => {
-    if (!normalized || normalized === fetchedFor.current) return;
-    const timer = setTimeout(() => {
-      fetchedFor.current = normalized;
-      setFetching({ kind: 'busy' });
-      fetchLinkPreview(normalized)
-        .then((p) => {
-          // Si mientras tanto se pegó otro enlace, esta respuesta ya no vale.
-          if (fetchedFor.current !== normalized) return;
-          if (p.title) setName((n) => (n.trim() ? n : p.title!.slice(0, 80)));
-          if (p.price) setDigits((d) => (d ? d : String(p.price).slice(0, MAX_DIGITS)));
-          if (p.image) setImage((i) => i ?? p.image);
-          const found = [p.image && 'la foto', p.title && 'el nombre', p.price && 'el precio'].filter(Boolean) as string[];
-          setFetching(
-            found.length
-              ? { kind: 'done', text: `Trajimos ${found.join(', ').replace(/, ([^,]*)$/, ' y $1')} de la página.` }
-              : { kind: 'error', text: 'Esa página no publica foto ni precio. Complétalos a mano.' },
-          );
-        })
-        .catch(() => fetchedFor.current === normalized && setFetching({ kind: 'error', text: 'No pudimos abrir esa página. Revisa el enlace o tu conexión, o completa a mano.' }));
-    }, 700);
-    return () => clearTimeout(timer);
-  }, [normalized]);
 
   if (wishId && !existing) {
     return (
@@ -76,18 +47,18 @@ export function WishForm({ wishId }: { wishId?: string }) {
   }
 
   const price = digits ? Number(digits) : null;
-  const problem = !name.trim() ? 'Ponle un nombre (o pega el enlace de la tienda)' : null;
+  const problem = !name.trim() ? 'Ponle un nombre' : null;
 
-  const choosePhoto = async (source: 'library' | 'camera') => {
+  const choosePhoto = async () => {
     setPhotoNote(null);
     try {
-      const picked = await pickPhoto(source);
+      const picked = await pickPhoto();
       if (picked) setImage(picked);
     } catch (e) {
       setPhotoNote(
         e instanceof Error && e.message === 'photo-too-big'
           ? 'Esa foto es muy pesada. Prueba recortarla más o elige otra.'
-          : 'Sin permiso de cámara. Puedes darlo en Ajustes → Aplicaciones → LESS → Permisos.',
+          : 'No se pudo abrir la galería. Inténtalo de nuevo.',
       );
     }
   };
@@ -136,7 +107,7 @@ export function WishForm({ wishId }: { wishId?: string }) {
             <View style={styles.photoEmpty}>
               <Icon name="gift" size={40} color={colors.inkMuted} />
               <Text variant="caption" tone="muted" align="center">
-                {photosAvailable ? 'Pega un enlace o elige una foto' : 'Pega el enlace de la tienda para traer la foto'}
+                {photosAvailable ? 'Agrega una foto (por ejemplo, una captura de la tienda)' : 'Las fotos llegan con la próxima instalación de LESS'}
               </Text>
             </View>
           )}
@@ -144,8 +115,7 @@ export function WishForm({ wishId }: { wishId?: string }) {
         <View style={styles.photoActions}>
           {photosAvailable ? (
             <>
-              <TextButton label="Galería" onPress={() => void choosePhoto('library')} />
-              <TextButton label="Cámara" onPress={() => void choosePhoto('camera')} />
+              <TextButton label="Galería" onPress={() => void choosePhoto()} />
             </>
           ) : null}
           {image ? <TextButton label="Quitar foto" onPress={() => setImage(null)} /> : null}
@@ -156,35 +126,6 @@ export function WishForm({ wishId }: { wishId?: string }) {
           </Text>
         ) : null}
 
-        <View style={[styles.box, styles.textBox, field]}>
-          <Text variant="caption" tone="muted">
-            Enlace de la tienda (opcional)
-          </Text>
-          <View style={styles.inline}>
-            <TextInput
-              value={url}
-              onChangeText={setUrl}
-              placeholder="Pega aquí el enlace"
-              placeholderTextColor={colors.inkMuted}
-              autoCapitalize="none"
-              autoCorrect={false}
-              keyboardType="url"
-              accessibilityLabel="Enlace de la tienda"
-              style={[styles.input, styles.flex, { color: colors.ink }]}
-            />
-            {fetching.kind === 'busy' ? <ActivityIndicator color={colors.ink} /> : null}
-            {normalized ? <IconButton icon="external-link" label="Abrir el enlace" onPress={() => void Linking.openURL(normalized)} /> : null}
-          </View>
-        </View>
-        {fetching.kind === 'done' || fetching.kind === 'error' ? (
-          <Text variant="caption" tone={fetching.kind === 'error' ? 'error' : 'income'} accessibilityLiveRegion="polite">
-            {fetching.text}
-          </Text>
-        ) : fetching.kind === 'busy' ? (
-          <Text variant="caption" tone="muted">
-            Buscando la foto, el nombre y el precio…
-          </Text>
-        ) : null}
 
         <View style={[styles.box, styles.textBox, field]}>
           <Text variant="caption" tone="muted">
@@ -203,7 +144,7 @@ export function WishForm({ wishId }: { wishId?: string }) {
 
         <View style={[styles.box, styles.textBox, field]}>
           <Text variant="caption" tone="muted">
-            Precio (opcional)
+            Precio (el último que viste)
           </Text>
           <View style={styles.inline}>
             <Text variant="title" tone="muted">
@@ -218,6 +159,26 @@ export function WishForm({ wishId }: { wishId?: string }) {
               accessibilityLabel="Precio en pesos"
               style={[styles.amountInput, { color: colors.ink }]}
             />
+          </View>
+        </View>
+
+        <View style={[styles.box, styles.textBox, field]}>
+          <Text variant="caption" tone="muted">
+            Enlace de la tienda (opcional)
+          </Text>
+          <View style={styles.inline}>
+            <TextInput
+              value={url}
+              onChangeText={setUrl}
+              placeholder="Pega aquí el enlace"
+              placeholderTextColor={colors.inkMuted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              accessibilityLabel="Enlace de la tienda"
+              style={[styles.input, styles.flex, { color: colors.ink }]}
+            />
+            {normalized ? <IconButton icon="external-link" label="Abrir el enlace" onPress={() => void Linking.openURL(normalized)} /> : null}
           </View>
         </View>
 
@@ -249,7 +210,6 @@ export function WishForm({ wishId }: { wishId?: string }) {
             {existing.status === 'wanted' ? (
               <>
                 <TextButton label="Lo compré" onPress={() => decide('bought')} />
-                <TextButton label="Ya no lo quiero" onPress={() => decide('dropped')} />
               </>
             ) : (
               <TextButton label="Lo quiero otra vez" onPress={() => decide('wanted')} />

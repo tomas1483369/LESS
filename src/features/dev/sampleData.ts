@@ -92,3 +92,25 @@ export function sampleMovements(
   }
   return out;
 }
+
+/** Presupuestos de ejemplo (pesos al mes) por nombre de categoría: uno holgado, uno justo y uno que se pasa. */
+export const SAMPLE_BUDGETS: { category: string; pesos: number }[] = [
+  { category: 'Supermercado', pesos: 900_000 },
+  { category: 'Comida', pesos: 200_000 },
+  { category: 'Transporte', pesos: 150_000 },
+  { category: 'Entretenimiento', pesos: 250_000 },
+];
+
+/** Metas de ejemplo con sus aportes (pesos). */
+export const SAMPLE_GOALS: { name: string; icon: 'umbrella' | 'map'; tone: 'hoja' | 'cielo'; target: number; monthsAhead: number | null; deposits: number[] }[] = [
+  { name: 'Fondo de emergencia', icon: 'umbrella', tone: 'hoja', target: 6_000_000, monthsAhead: null, deposits: [500_000, 300_000, 400_000] },
+  { name: 'Viaje a Cartagena', icon: 'map', tone: 'cielo', target: 2_500_000, monthsAhead: 5, deposits: [350_000, 250_000] },
+];
+
+/** Deseos de ejemplo (sin foto: las fotos se ponen a mano). */
+export const SAMPLE_WISHES: { name: string; url: string; price: number | null; note: string; status: 'wanted' | 'bought' | 'dropped' }[] = [
+  { name: 'AirPods Pro 3', url: 'https://www.apple.com/co/airpods-pro/', price: 1_299_000, note: 'Para el gimnasio', status: 'wanted' },
+  { name: 'iPad Air', url: 'https://www.apple.com/co/ipad-air/', price: 3_199_000, note: '', status: 'wanted' },
+  { name: 'Nintendo Switch 2', url: 'https://www.nintendo.com/us/gaming-systems/switch-2/', price: null, note: '¿Esperar a una oferta?', status: 'wanted' },
+  { name: 'Apple Watch', url: 'https://www.apple.com/co/apple-watch-series-11/', price: 1_899_000, note: '', status: 'bought' },
+];

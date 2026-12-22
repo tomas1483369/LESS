@@ -16,7 +16,7 @@ import { fontFamily, radius, space, typeScale } from '@/design/tokens';
 import { fileUriToPath, type BackupSummary } from '@/db/backup';
 import { BackupError, MIN_PASSWORD_LENGTH } from '@/domain/backup';
 import { localISODate } from '@/domain/dates';
-import { SAMPLE_NOTE, sampleMovements } from '@/features/dev/sampleData';
+import { SAMPLE_BUDGETS, SAMPLE_GOALS, SAMPLE_NOTE, SAMPLE_WISHES, sampleMovements } from '@/features/dev/sampleData';
 import { useDataStore } from '@/features/data/store';
 import { markBackupDone } from './backupReminderPrefs';
 
@@ -34,13 +34,34 @@ export function BackupScreen() {
   const goBack = useGoBack('/mas');
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers, categories, accounts, addMovement } =
-    useDataStore();
+  const store = useDataStore();
+  const { exportBackup, readBackup, restoreBackup, clearActivity, movements, transfers, categories, accounts, addMovement } = store;
   const [sampleStatus, setSampleStatus] = useState<string | null>(null);
+  // Solo en desarrollo: llena todas las pantallas (movimientos, transferencias, presupuestos, metas y deseos).
   const loadSample = () => {
     const sample = sampleMovements(categories, accounts.map((a) => a.id), new Date());
     for (const m of sample) addMovement(m);
-    setSampleStatus(`Se cargaron ${sample.length} movimientos de ejemplo.`);
+    if (accounts.length >= 2) {
+      const today = new Date();
+      for (let back = 2; back >= 0; back--) {
+        const d = new Date(today.getFullYear(), today.getMonth() - back, Math.min(5, today.getDate()));
+        store.addTransfer({ fromAccountId: accounts[1].id, toAccountId: accounts[0].id, amount: 300_000, note: SAMPLE_NOTE, date: localISODate(d), time: '10:00' });
+      }
+    }
+    for (const b of SAMPLE_BUDGETS) {
+      const c = categories.find((x) => x.name === b.category && x.type === 'expense');
+      if (c) store.setBudget(c.id, b.pesos);
+    }
+    for (const g of SAMPLE_GOALS) {
+      const deadline = g.monthsAhead ? localISODate(new Date(new Date().getFullYear(), new Date().getMonth() + g.monthsAhead, 1)) : null;
+      const goal = store.addGoal({ name: g.name, icon: g.icon, tone: g.tone, target: g.target, deadline });
+      for (const p of g.deposits) store.addContribution(goal.id, p, SAMPLE_NOTE);
+    }
+        for (const w of SAMPLE_WISHES) {
+      const id = store.addWish({ name: w.name, price: w.price, url: w.url, image: null, note: w.note });
+      if (w.status !== 'wanted') store.setWishStatus(id, w.status);
+    }
+    setSampleStatus('Listo: datos de ejemplo en todas las pantallas (movimientos, presupuestos, metas y deseos).');
   };
 
   const [password, setPassword] = useState('');

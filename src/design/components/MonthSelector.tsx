@@ -1,17 +1,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  currentYearMonth,
-  monthLong,
-  sameYearMonth,
-  yearMonthLabel,
-  type YearMonth,
-} from '@/domain/dates';
+import { monthLong, yearMonthLabel, type YearMonth } from '@/domain/dates';
 
 import { useTheme } from '../theme';
 import { radius, space } from '../tokens';
-import { TextButton } from './Buttons';
 import { Icon } from './Icon';
 import { MonthPicker } from './MonthPicker';
 import { Text } from './Text';
@@ -23,11 +16,10 @@ type Props = {
   hasData: (ym: YearMonth) => boolean;
 };
 
-/** «dic 2026 ▾» y, si no es el mes actual, «Volver a hoy». Abre la hoja de meses. */
+/** «dic 2026 ▾»: abre la hoja de meses (en Estadísticas). */
 export function MonthSelector({ value, onChange, hasData }: Props) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
-  const isCurrent = sameYearMonth(value, currentYearMonth());
 
   return (
     <View style={styles.row}>
@@ -47,7 +39,6 @@ export function MonthSelector({ value, onChange, hasData }: Props) {
         </Text>
         <Icon name="chevron-down" size={18} />
       </Pressable>
-      {!isCurrent ? <TextButton label="Volver a hoy" onPress={() => onChange(currentYearMonth())} /> : null}
       <MonthPicker
         visible={open}
         value={value}

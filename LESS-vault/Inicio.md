@@ -24,7 +24,7 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[Vision]]
 - [[Identidad visual]]
 - [[Stack]]
-- [[Hoja de ruta 2027]] · [[Pendientes para el 31]] ← plan actual · [[Mensaje para amigos]]
+- [[Hoja de ruta 2027]] · [[Pendientes para el 31]] ← plan actual · [[Mensaje para amigos]] · [[Menos alcance, más calidad]]
 - [[Traspaso diseño a datos]] ← para la sesión del modelo de datos
 
 ## Ideas
@@ -58,6 +58,8 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0025 Alertas en lugar de Pausa]]
 - [[0026 Metas de ahorro]]
 - [[0027 Lista de deseos]]
+- [[0028 Lista de deseos manual]]
+- [[0029 Franja de meses]]
 
 ## Relación con el código
 
