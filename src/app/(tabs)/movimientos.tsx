@@ -91,6 +91,7 @@ export default function MovementsScreen() {
             onChange={setMonth}
             from={earliest}
             to={latest}
+            bleed={space.xl}
           />
         )}
         <View style={styles.filter}>

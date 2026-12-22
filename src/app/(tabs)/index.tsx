@@ -81,6 +81,7 @@ export default function HomeScreen() {
           onChange={setMonth}
           from={earliest}
           to={latest}
+          bleed={space.lg}
         />
 
         <BalanceHero

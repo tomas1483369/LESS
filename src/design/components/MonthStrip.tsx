@@ -8,8 +8,8 @@ import { hapticTap } from '../haptics';
 import { useTheme } from '../theme';
 import { fontFamily, radius } from '../tokens';
 
-/** Meses visibles a la vez. */
-const VISIBLE = 5;
+/** Meses a la vista: cuatro y medio, para que los de las puntas se vean cortados por el borde. */
+const VISIBLE = 4.6;
 const MONTHS = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
 
 type Props = {
@@ -19,14 +19,16 @@ type Props = {
   from?: YearMonth;
   /** El mes más lejano con datos (la franja llega al menos un año adelante). */
   to?: YearMonth;
+  /** Margen lateral de la pantalla que la franja «se come» para llegar al borde. */
+  bleed?: number;
 };
 
 /**
- * Franja de meses (decisión 0029), como en Budge: cinco a la vista, todos del mismo tamaño
+ * Franja de meses (decisión 0029), como en Budge: llega al borde de la pantalla, todos del mismo tamaño
  * («NOV 26 · DIC 26 · ENE 27»); el del centro es el elegido, sobre una pastilla, y los demás en gris.
  * Se desliza con el dedo o se toca un mes. Va de un año atrás a un año adelante (o más, si hay datos).
  */
-export function MonthStrip({ value, onChange, from, to }: Props) {
+export function MonthStrip({ value, onChange, from, to, bleed = 0 }: Props) {
   const { colors } = useTheme();
   const today = currentYearMonth();
   const yearAgo = shiftMonth(today, -12);
@@ -41,6 +43,7 @@ export function MonthStrip({ value, onChange, from, to }: Props) {
   const list = useRef<Animated.FlatList<YearMonth>>(null);
   const [width, setWidth] = useState(0);
   const item = width / VISIBLE;
+  const side = (width - item) / 2;
   const target = indexOf(value);
   const scrollX = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((e) => {
@@ -62,7 +65,7 @@ export function MonthStrip({ value, onChange, from, to }: Props) {
 
   return (
     <View
-      style={styles.wrap}
+      style={[styles.wrap, { marginHorizontal: -bleed }]}
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="adjustable"
       accessibilityLabel={`Mes: ${monthLong(value.month)} de ${value.year}`}
@@ -73,7 +76,7 @@ export function MonthStrip({ value, onChange, from, to }: Props) {
         <>
           <View
             pointerEvents="none"
-            style={[styles.pill, { left: item * 2 + 6, width: item - 12, backgroundColor: colors.surface, borderColor: colors.hairline }]}
+            style={[styles.pill, { left: side + 6, width: item - 12, backgroundColor: colors.surface, borderColor: colors.hairline }]}
           />
           <Animated.FlatList
             ref={list}
@@ -86,7 +89,7 @@ export function MonthStrip({ value, onChange, from, to }: Props) {
             showsHorizontalScrollIndicator={false}
             snapToInterval={item}
             decelerationRate="fast"
-            contentContainerStyle={{ paddingHorizontal: item * 2 }}
+            contentContainerStyle={{ paddingHorizontal: side }}
             onScroll={onScroll}
             scrollEventThrottle={16}
             onMomentumScrollEnd={(e) => choose(Math.round(e.nativeEvent.contentOffset.x / item))}
