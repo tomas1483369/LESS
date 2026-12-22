@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- LESS · Billetera del menos (decisión 0032) -->
+  <defs>
+    <mask id="huecos">
+      <rect width="120" height="120" fill="#fff"/>
+      <rect x="80" y="56.5" width="32" height="24.5" rx="12.25" fill="#000"/>
+      <rect x="33.5" y="63.5" width="36.5" height="10.0" rx="5.0" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0B57D0"/>
+  <path d="M24.00 37.50 L26.50 36.20 L31.00 33.40 L79.50 19.60 L81.63 19.28 L82.24 19.10 L82.88 19.01 L83.52 19.01 L84.16 19.10 L84.77 19.28 L85.36 19.54 L85.90 19.88 L86.40 20.29 L86.82 20.77 L87.18 21.30 L87.47 21.88 L94.80 36.40 L94.50 37.50 Z" fill="#fff"/>
+  <rect x="18" y="42" width="84" height="54" rx="10" fill="#fff" mask="url(#huecos)"/>
+  <circle cx="93" cy="68.75" r="6" fill="#fff"/>
+</svg>
