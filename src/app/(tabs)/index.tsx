@@ -57,12 +57,6 @@ export default function HomeScreen() {
   const monthExpense = monthlyPaid.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
   // Movimientos y transferencias del mes; en el mes actual, solo los más recientes.
   const shown = buildFeed(store.movements, store.transfers, { month, limit: isCurrent ? RECENT_COUNT : undefined });
-  const monthsWithData = new Set(
-    [...store.movements, ...store.transfers].map((e) => {
-      const ym = yearMonthOf(e.date);
-      return `${ym.year}-${ym.month}`;
-    }),
-  );
 
   const justAdded = store.justAdded;
   // El mes más lejano con datos (p. ej. un pago programado), para que la franja también llegue.
@@ -87,7 +81,6 @@ export default function HomeScreen() {
           onChange={setMonth}
           from={earliest}
           to={latest}
-          hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
         />
 
         <BalanceHero

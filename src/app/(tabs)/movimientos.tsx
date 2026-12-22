@@ -30,12 +30,6 @@ export default function MovementsScreen() {
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
 
-  const monthsWithData = new Set(
-    [...movements, ...transfers].map((m) => {
-      const ym = yearMonthOf(m.date);
-      return `${ym.year}-${ym.month}`;
-    }),
-  );
   // El mes más lejano con datos (p. ej. un pago programado), para que la franja también llegue.
   const latest = [...movements, ...transfers].reduce<YearMonth | undefined>((max, e) => {
     const ym = yearMonthOf(e.date);
@@ -97,7 +91,6 @@ export default function MovementsScreen() {
             onChange={setMonth}
             from={earliest}
             to={latest}
-            hasData={(ym) => monthsWithData.has(`${ym.year}-${ym.month}`)}
           />
         )}
         <View style={styles.filter}>
