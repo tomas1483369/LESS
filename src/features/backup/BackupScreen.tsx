@@ -16,7 +16,7 @@ import { fontFamily, radius, space, typeScale } from '@/design/tokens';
 import { fileUriToPath, type BackupSummary } from '@/db/backup';
 import { BackupError, MIN_PASSWORD_LENGTH } from '@/domain/backup';
 import { localISODate } from '@/domain/dates';
-import { SAMPLE_BUDGETS, SAMPLE_GOALS, SAMPLE_NOTE, SAMPLE_WISHES, sampleMovements } from '@/features/dev/sampleData';
+import { MORE_SAMPLE_GOALS, MORE_SAMPLE_WISHES, SAMPLE_BUDGETS, SAMPLE_GOALS, SAMPLE_NOTE, SAMPLE_WISHES, sampleMovements } from '@/features/dev/sampleData';
 import { useDataStore } from '@/features/data/store';
 import { markBackupDone } from './backupReminderPrefs';
 
@@ -62,6 +62,30 @@ export function BackupScreen() {
       if (w.status !== 'wanted') store.setWishStatus(id, w.status);
     }
     setSampleStatus('Listo: datos de ejemplo en todas las pantallas (movimientos, presupuestos, metas y deseos).');
+  };
+  // Solo en desarrollo: más metas y una lista de deseos con fotos (reemplaza los deseos actuales).
+  const loadGoalsAndWishes = async () => {
+    setSampleStatus('Agregando metas y bajando las fotos de los deseos…');
+    for (const g of MORE_SAMPLE_GOALS) {
+      if (store.goals.some((x) => x.name === g.name)) continue;
+      const deadline = g.monthsAhead ? localISODate(new Date(new Date().getFullYear(), new Date().getMonth() + g.monthsAhead, 1)) : null;
+      const goal = store.addGoal({ name: g.name, icon: g.icon, tone: g.tone, target: g.target, deadline });
+      for (const p of g.deposits) store.addContribution(goal.id, p, SAMPLE_NOTE);
+    }
+    for (const w of store.wishes) store.removeWish(w.id);
+    for (const w of MORE_SAMPLE_WISHES) {
+      let image: string | null = null;
+      try {
+        const file = await File.downloadFileAsync(w.image, new File(Paths.cache, `deseo-${w.name.replace(/\W/g, '')}.png`), { idempotent: true });
+        image = `data:image/png;base64,${await file.base64()}`;
+        file.delete();
+      } catch {
+        image = null;
+      }
+      const id = store.addWish({ name: w.name, price: w.price, url: w.url, image, note: w.note });
+      if (w.status !== 'wanted') store.setWishStatus(id, w.status);
+    }
+    setSampleStatus('Listo: metas y deseos de ejemplo.');
   };
 
   const [password, setPassword] = useState('');
@@ -323,6 +347,7 @@ export function BackupScreen() {
             </Text>
             <View style={styles.pick}>
               <TextButton label="Cargar datos de ejemplo" onPress={loadSample} />
+              <TextButton label="Metas y deseos de ejemplo" onPress={() => void loadGoalsAndWishes()} />
             </View>
             {sampleStatus ? (
               <Text variant="caption" tone="income" accessibilityLiveRegion="polite">

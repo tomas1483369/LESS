@@ -114,3 +114,21 @@ export const SAMPLE_WISHES: { name: string; url: string; price: number | null; n
   { name: 'Nintendo Switch 2', url: 'https://www.nintendo.com/us/gaming-systems/switch-2/', price: null, note: '¿Esperar a una oferta?', status: 'wanted' },
   { name: 'Apple Watch', url: 'https://www.apple.com/co/apple-watch-series-11/', price: 1_899_000, note: '', status: 'bought' },
 ];
+
+/** Más metas de ejemplo (para las capturas del README): nombre, ícono, color, meta, meses hasta la fecha y aportes. */
+export const MORE_SAMPLE_GOALS: { name: string; icon: 'truck' | 'monitor' | 'gift' | 'book-open' | 'music'; tone: 'arena' | 'cielo' | 'rosa' | 'lila' | 'coral'; target: number; monthsAhead: number | null; deposits: number[] }[] = [
+  { name: 'Moto', icon: 'truck', tone: 'arena', target: 9_000_000, monthsAhead: 10, deposits: [1_500_000, 800_000, 700_000] },
+  { name: 'Computador nuevo', icon: 'monitor', tone: 'cielo', target: 4_500_000, monthsAhead: 6, deposits: [600_000, 400_000] },
+  { name: 'Regalos de Navidad', icon: 'gift', tone: 'rosa', target: 800_000, monthsAhead: 12, deposits: [200_000, 150_000, 250_000] },
+  { name: 'Matrícula del semestre', icon: 'book-open', tone: 'lila', target: 3_200_000, monthsAhead: 4, deposits: [1_000_000, 900_000] },
+  { name: 'Concierto', icon: 'music', tone: 'coral', target: 450_000, monthsAhead: 2, deposits: [450_000] },
+];
+
+/** Deseos de ejemplo con foto (la foto se descarga una vez, solo en desarrollo). */
+export const MORE_SAMPLE_WISHES: { name: string; image: string; url: string; price: number; note: string; status: 'wanted' | 'bought' }[] = [
+  { name: 'AirPods Pro 3', image: 'https://www.apple.com/v/airpods-pro/t/images/meta/og__c0ceegchesom_overview.png', url: 'https://www.apple.com/co/airpods-pro/', price: 1_299_000, note: 'Para el gimnasio', status: 'wanted' },
+  { name: 'iPhone 17 Pro', image: 'https://www.apple.com/v/iphone/home/ck/images/meta/iphone__bh930eyjnj0i_og.png', url: 'https://www.apple.com/co/iphone-17-pro/', price: 6_299_000, note: 'Cuando el mío ya no dé más', status: 'wanted' },
+  { name: 'MacBook Air', image: 'https://www.apple.com/v/macbook-air/z/images/meta/macbook_air_mx__ez5y0k5yy7au_og.png', url: 'https://www.apple.com/co/macbook-air/', price: 5_499_000, note: '', status: 'wanted' },
+  { name: 'iPad Air', image: 'https://www.apple.com/v/ipad-air/ah/images/meta/ipad-air_overview__bc2fd15uec0y_og.png', url: 'https://www.apple.com/co/ipad-air/', price: 3_199_000, note: 'Para dibujar', status: 'wanted' },
+  { name: 'Apple Watch', image: 'https://www.apple.com/assets-www/es_CO/watch/01_og/watch_og_d41ec2727.png', url: 'https://www.apple.com/co/apple-watch-series-11/', price: 1_899_000, note: '', status: 'bought' },
+];
