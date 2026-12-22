@@ -6,14 +6,14 @@ tags: [lanzamiento, amigos]
 
 # Mensaje para compartir LESS con amigos
 
-Texto listo para pegar en WhatsApp. Cambiar `[ENLACE]` por el enlace de descarga del APK. Ver [[Pendientes para el 31]].
+Texto listo para pegar en WhatsApp. Enlace de la compilación `c0a5f5d9` (vence el 5 de enero de 2027; después, mandar el archivo `LESS.apk` o generar otro enlace). Ver [[Pendientes para el 31]].
 
 ---
 
 ¡Hola! Te comparto **LESS**, una app que hice para llevar mis gastos. Es para Android.
 
 📲 **Cómo instalarla**
-1. Abre este enlace desde el celular y descarga el archivo: [ENLACE]
+1. Abre este enlace desde el celular y descarga el archivo (pesa unos 130 MB, mejor con wifi): https://expo.dev/artifacts/eas/a13VDKIcAKwWvRjzg3uBZxWafOJAN5GUeXi9k1b_l_4.apk
 2. Ábrelo. Android te va a pedir permiso para «instalar apps desconocidas»: dale **Configuración → Permitir** y vuelve atrás.
 3. Toca **Instalar**. Si sale un aviso de Play Protect, toca **Más detalles → Instalar de todas formas** (sale porque la app no viene de Play Store).
 
