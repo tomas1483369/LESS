@@ -64,6 +64,9 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0031 Tarjetas nuevas, Billetera e Inicio aparte]]
 - [[0032 Logo Billetera del menos]]
 
+## Memoria de Claude
+- [[98 Memoria de Claude/Leeme|Memoria de Claude]] (copia de las notas de Claude Code sobre el proyecto)
+
 ## Relación con el código
 
 - El trabajo de desarrollo sigue ODD: las features grandes se registran en `odd/tasks/<feature>.md` en la raíz del repositorio.
