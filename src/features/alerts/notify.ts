@@ -88,11 +88,12 @@ export async function scheduleBackupReminder(at: Date | null): Promise<void> {
 }
 
 /** Avisos fijos del resumen: el día 1 de cada mes y el 1 de enero (el del año). Se reprograman igual cada vez. */
-export async function scheduleRecapReminders(): Promise<void> {
-  if (!N || !(await notificationsAllowed())) return;
-  await ensureChannel();
+export async function scheduleRecapReminders(enabled: boolean): Promise<void> {
+  if (!N) return;
   await N.cancelScheduledNotificationAsync('resumen-mensual').catch(() => undefined);
   await N.cancelScheduledNotificationAsync('resumen-anual').catch(() => undefined);
+  if (!enabled || !(await notificationsAllowed())) return;
+  await ensureChannel();
   await N.scheduleNotificationAsync({
     identifier: 'resumen-mensual',
     content: { title: 'Tu resumen del mes está listo', body: 'Mira cuánto entró, cuánto salió y en qué se te fue.' },

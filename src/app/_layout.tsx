@@ -18,6 +18,7 @@ import { useTheme } from '@/design/theme';
 import { setupNotificationHandler } from '@/features/alerts/notify';
 import { ReminderScheduler } from '@/features/alerts/ReminderScheduler';
 import { initBackupReminder } from '@/features/backup/backupReminderPrefs';
+import { cleanupExports } from '@/features/backup/exportCsv';
 import { applySavedTheme } from '@/features/prefs/themePreference';
 import { DataStoreProvider } from '@/features/data/store';
 import { LockGate } from '@/features/lock/LockGate';
@@ -30,6 +31,8 @@ setupNotificationHandler();
 applySavedTheme();
 // Primer día de uso y aviso de copia de seguridad cada 3 meses.
 initBackupReminder();
+// Los archivos exportados no se quedan en el teléfono.
+cleanupExports();
 
 export default function RootLayout() {
   const { scheme, colors } = useTheme();

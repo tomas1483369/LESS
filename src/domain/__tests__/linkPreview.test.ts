@@ -54,3 +54,22 @@ describe('bytesToBase64', () => {
     expect(bytesToBase64(new Uint8Array([77]))).toBe('TQ==');
   });
 });
+
+describe('casos de la revisión', () => {
+  it('descarta precios absurdos (más de 12 cifras)', () => {
+    expect(parsePrice('123456789012345678')).toBeNull();
+    expect(parsePrice('999999999999')).toBe(999999999999);
+  });
+
+  it('no toma como pesos un precio en otra moneda', () => {
+    const usd = '<meta property="product:price:amount" content="25.99"><meta property="product:price:currency" content="USD">';
+    expect(parseLinkPreview(usd, 'https://a.com/').price).toBeNull();
+    const cop = '<meta property="product:price:amount" content="89990"><meta property="product:price:currency" content="COP">';
+    expect(parseLinkPreview(cop, 'https://a.com/').price).toBe(89990);
+  });
+
+  it('respeta los apóstrofes dentro de comillas dobles y no confunde data-content', () => {
+    const html = `<meta property="og:title" data-content="malo" content="Zapatos 'Air' Max">`;
+    expect(parseLinkPreview(html, 'https://a.com/').title).toBe("Zapatos 'Air' Max");
+  });
+});

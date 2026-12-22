@@ -47,6 +47,7 @@ export function BackupScreen() {
   const [confirm, setConfirm] = useState('');
   const [exporting, setExporting] = useState(false);
   const [exportStatus, setExportStatus] = useState<Status>(null);
+  const [awaitingSave, setAwaitingSave] = useState(false);
 
   const [pickedPath, setPickedPath] = useState<string | null>(null);
   const [pickedName, setPickedName] = useState('');
@@ -86,7 +87,8 @@ export function BackupScreen() {
       await Sharing.shareAsync(out.uri, { mimeType: 'application/octet-stream', dialogTitle: 'Guardar copia de LESS' });
       setPassword('');
       setConfirm('');
-      markBackupDone();
+      // Compartir no dice si se guardó o se canceló: el recordatorio se reinicia solo cuando confirmas.
+      setAwaitingSave(true);
       setExportStatus({
         tone: 'income',
         text: `Copia lista en ${seconds} s: ${summary.counts.movements} movimientos y ${summary.counts.accounts} cuentas. Guárdala en Drive y no olvides la contraseña.`,
@@ -206,6 +208,18 @@ export function BackupScreen() {
           <Text variant="caption" tone={exportStatus.tone} accessibilityLiveRegion="polite">
             {exportStatus.text}
           </Text>
+        ) : null}
+        {awaitingSave ? (
+          <View style={styles.pick}>
+            <TextButton
+              label="Ya la guardé"
+              onPress={() => {
+                markBackupDone();
+                setAwaitingSave(false);
+                setExportStatus({ tone: 'income', text: 'Listo. Te recordaremos la próxima copia en 3 meses.' });
+              }}
+            />
+          </View>
         ) : null}
 
         {/* Restaurar */}

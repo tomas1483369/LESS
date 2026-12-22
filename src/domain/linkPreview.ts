@@ -18,12 +18,16 @@ function metaContent(html: string, keys: readonly string[]): string | null {
     for (const tag of tags) {
       const named = new RegExp(`\\b(?:property|name|itemprop|rel)\\s*=\\s*["']${key}["']`, 'i').test(tag);
       if (!named) continue;
-      const value = tag.match(/\b(?:content|href)\s*=\s*["']([^"']*)["']/i);
-      if (value && value[1].trim()) return decode(value[1]);
+      // «content» suelto (no «data-content»), entre comillas dobles o simples.
+      const value = tag.match(/(?<![-\w])(?:content|href)\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      const text = value ? (value[1] ?? value[2] ?? '') : '';
+      if (text.trim()) return decode(text);
     }
   }
   return null;
 }
+
+const MAX_PRICE = 999_999_999_999;
 
 /** Pesos enteros a partir de un texto de precio («$ 1.350.000», «89990.00», «1.299.900,50»); null si no hay número. */
 export function parsePrice(text: string): number | null {
@@ -39,7 +43,8 @@ export function parsePrice(text: string): number | null {
   } else {
     n = Number(s);
   }
-  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+  // Más de 12 cifras no es un precio real (y no cabe en el campo de precio).
+  return Number.isFinite(n) && n > 0 && n <= MAX_PRICE ? Math.round(n) : null;
 }
 
 /** Lee el nombre, la foto y el precio de la página (Open Graph, Twitter, microdatos o <title>). */
@@ -57,7 +62,10 @@ export function parseLinkPreview(html: string, pageUrl: string): LinkPreview {
     }
   }
   const rawPrice = metaContent(head, ['product:price:amount', 'og:price:amount', 'price']);
-  return { title: title || null, image, price: rawPrice ? parsePrice(rawPrice) : null };
+  // Solo se toma el precio si está en pesos colombianos (o la página no dice la moneda).
+  const currency = metaContent(head, ['product:price:currency', 'og:price:currency', 'priceCurrency'])?.toUpperCase();
+  const inPesos = !currency || currency === 'COP';
+  return { title: title || null, image, price: rawPrice && inPesos ? parsePrice(rawPrice) : null };
 }
 
 /** Enlace http(s) válido (agrega https:// si falta) o null si el texto no es un enlace. */
