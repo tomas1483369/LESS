@@ -10,3 +10,27 @@ LESS-vault/.trash/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Impeccable: consentimiento local de hooks
+.impeccable/config.local.json
+
+# --- Expo / React Native ---
+node_modules/
+.expo/
+dist/
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+.metro-health-check*
+npm-debug.*
+.env*.local
+*.tsbuildinfo
+# Carpetas nativas generadas (Continuous Native Generation)
+/ios
+/android

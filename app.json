@@ -1,0 +1,88 @@
+{
+  "expo": {
+    "name": "LESS",
+    "slug": "less",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "less",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.tmontoya.less"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B57D0",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundImage": "./assets/images/android-icon-background.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.tmontoya.less",
+      "allowBackup": false
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B57D0",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 76
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-sqlite",
+        {
+          "useSQLCipher": true
+        }
+      ],
+      "expo-sharing",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "LESS usa Face ID para proteger tus finanzas."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#0B57D0"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "LESS usa la cámara solo para tomar fotos de tu lista de deseos.",
+          "photosPermission": "LESS abre tus fotos solo para adjuntar una imagen a tu lista de deseos.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "431401c2-5c1b-4ca9-b3b8-4566279e1566"
+      }
+    },
+    "owner": "tmontoyas-team",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/431401c2-5c1b-4ca9-b3b8-4566279e1566",
+      "checkAutomatically": "NEVER"
+    }
+  }
+}
