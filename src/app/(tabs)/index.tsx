@@ -21,6 +21,9 @@ import {
 } from '@/domain/dates';
 import { formatCOP } from '@/domain/money';
 import { AccountStack } from '@/features/accounts/AccountStack';
+import { BackupNudge } from '@/features/backup/BackupNudge';
+import { MonthSwipe } from '@/features/navigation/MonthSwipe';
+import { RecapNudge } from '@/features/recap/RecapNudge';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { BudgetSheet } from '@/features/budgets/BudgetSheet';
 import { useDataStore } from '@/features/data/store';
@@ -67,6 +70,7 @@ export default function HomeScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.ground }]}>
+      <MonthSwipe month={month} onChange={setMonth}>
       <ScrollView
         contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xs }]}
         showsVerticalScrollIndicator={false}
@@ -103,6 +107,9 @@ export default function HomeScreen() {
           onOpenExpenses={() => setExpensesOpen(true)}
         />
 
+        {isCurrent ? <RecapNudge /> : null}
+        {isCurrent ? <BackupNudge /> : null}
+
         <View style={styles.sectionHead}>
           <Text variant="heading" accessibilityRole="header">
             Cuentas
@@ -134,6 +141,7 @@ export default function HomeScreen() {
           </View>
         )}
       </ScrollView>
+      </MonthSwipe>
 
       <BudgetSheet
         visible={expensesOpen}

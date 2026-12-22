@@ -9,10 +9,25 @@ import { useTheme } from '@/design/theme';
 import { radius, space } from '@/design/tokens';
 import { authenticate, lockAvailability } from '@/features/lock/auth';
 import { useAppLock } from '@/features/prefs/useAppLock';
+import { shareMovementsCsv } from '@/features/backup/exportCsv';
+import { useDataStore } from '@/features/data/store';
+import { useThemePreference } from '@/features/prefs/themePreference';
 import { UpdatesRow } from '@/features/updates/UpdatesRow';
 
 
 export default function MoreScreen() {
+  const store = useDataStore();
+  const [csvNote, setCsvNote] = useState<{ text: string; error: boolean } | null>(null);
+  const exportCsv = async () => {
+    setCsvNote(null);
+    try {
+      await shareMovementsCsv(store);
+      setCsvNote({ text: `Listo: ${store.movements.length + store.transfers.length} filas exportadas`, error: false });
+    } catch {
+      setCsvNote({ text: 'No se pudo crear el archivo. Inténtalo de nuevo.', error: true });
+    }
+  };
+  const [themePref, setThemePref] = useThemePreference();
   const { colors } = useTheme();
   const router = useRouter();
   const [lockEnabled, setLockEnabled] = useAppLock();
@@ -73,12 +88,42 @@ export default function MoreScreen() {
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
         </Pressable>
         <Pressable
+          onPress={() => router.push('/resumen')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="bar-chart-2" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Resumen del mes y del año</Text>
+            <Text variant="caption" tone="muted">
+              Cuánto entró, cuánto salió y en qué se fue
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
+          onPress={() => router.push('/deseos')}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="gift" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Lista de deseos</Text>
+            <Text variant="caption" tone="muted">
+              Lo que quieres comprar, con foto y precio, para pensarlo antes
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={18} color={colors.inkMuted} />
+        </Pressable>
+        <Pressable
           onPress={() => router.push('/alertas')}
           accessibilityRole="button"
           android_ripple={{ color: colors.hairline }}
           style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
         >
-          <Icon name="help-circle" size={20} />
+          <Icon name="bell" size={20} />
           <View style={styles.rowText}>
             <Text variant="body">Alertas de gasto</Text>
             <Text variant="caption" tone="muted">
@@ -103,6 +148,22 @@ export default function MoreScreen() {
           <Icon name="chevron-right" size={18} color={colors.inkMuted} />
         </Pressable>
 
+        <Pressable
+          onPress={() => void exportCsv()}
+          accessibilityRole="button"
+          android_ripple={{ color: colors.hairline }}
+          style={({ pressed }) => [styles.row, { borderBottomColor: colors.hairline }, pressed && styles.pressed]}
+        >
+          <Icon name="file-text" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Exportar a Excel</Text>
+            <Text variant="caption" tone={csvNote?.error ? 'error' : 'muted'}>
+              {csvNote?.text ?? 'Todos tus movimientos en un archivo CSV'}
+            </Text>
+          </View>
+          <Icon name="share-2" size={18} color={colors.inkMuted} />
+        </Pressable>
+
         <View style={[styles.row, { borderBottomColor: colors.hairline }]}>
           <Icon name="lock" size={20} />
           <View style={styles.rowText}>
@@ -125,6 +186,31 @@ export default function MoreScreen() {
           </Text>
         ) : null}
 
+        <View style={[styles.row, styles.themeRow, { borderBottomColor: colors.hairline }]}>
+          <Icon name="moon" size={20} />
+          <View style={styles.rowText}>
+            <Text variant="body">Apariencia</Text>
+            <View style={[styles.themeSegment, { backgroundColor: colors.surface, borderColor: colors.hairline }]} accessibilityRole="radiogroup">
+              {(['system', 'light', 'dark'] as const).map((p) => {
+                const on = p === themePref;
+                return (
+                  <Pressable
+                    key={p}
+                    onPress={() => setThemePref(p)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    style={[styles.themeItem, on && { backgroundColor: colors.selected }]}
+                  >
+                    <Text variant="label" style={{ color: on ? colors.onSelected : colors.inkMuted }}>
+                      {p === 'system' ? 'Sistema' : p === 'light' ? 'Claro' : 'Oscuro'}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+
         <UpdatesRow />
 
       </ScrollView>
@@ -133,6 +219,9 @@ export default function MoreScreen() {
 }
 
 const styles = StyleSheet.create({
+  themeRow: { paddingVertical: space.sm },
+  themeSegment: { flexDirection: 'row', borderRadius: radius.pill, borderWidth: StyleSheet.hairlineWidth, padding: 3, marginTop: space.xs },
+  themeItem: { flex: 1, minHeight: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1 },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxxl },
   note: {

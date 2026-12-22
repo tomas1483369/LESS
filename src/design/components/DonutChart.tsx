@@ -302,9 +302,11 @@ function PercentLabel({ index, layout, text }: { index: number; layout: SharedVa
     const s = layout.get()[index];
     return s ? { transform: [{ translateX: s.px - 24 }, { translateY: s.py - 7 }] } : { opacity: 0 };
   });
+  // En oscuro las porciones son claras: el porcentaje va en texto oscuro para que se lea.
+  const { scheme } = useTheme();
   return (
     <Animated.View style={[styles.abs, styles.percent, box]}>
-      <Text variant="caption" tone="onInk" align="center" tabular style={styles.percentText}>
+      <Text variant="caption" tone="onInk" align="center" tabular style={[styles.percentText, scheme === 'dark' && styles.percentDark]}>
         {text}
       </Text>
     </Animated.View>
@@ -317,5 +319,6 @@ const styles = StyleSheet.create({
   name: { width: LABEL_W, height: LABEL_GAP },
   nameText: { fontSize: 13, lineHeight: LABEL_GAP },
   percent: { width: 48, height: 14 },
+  percentDark: { color: '#202124' },
   percentText: { fontSize: 9.5, lineHeight: 14 },
 });

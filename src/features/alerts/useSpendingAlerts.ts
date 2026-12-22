@@ -13,17 +13,28 @@ import { useAlertPrefs } from './prefs';
 type Alert = { key?: string; title: string; body: string };
 
 /**
- * Revisa un gasto nuevo antes de guardarlo y avisa (notificación, o un aviso breve en la app si
- * no hay permiso) si cruza un presupuesto, si el mes va más rápido de lo normal o si es un gasto
- * grande. Cada aviso de presupuesto o de ritmo sale una sola vez por mes.
+ * Prepara los avisos de un gasto nuevo con los datos de antes de guardarlo: si cruza un
+ * presupuesto, si el mes va más rápido de lo normal o si es un gasto grande. Devuelve una función
+ * que los envía (notificación, o un aviso breve en la app sin permiso); hay que llamarla solo
+ * después de guardar bien el gasto. Cada aviso de presupuesto o de ritmo sale una vez por mes.
+ * Un error aquí nunca impide guardar.
  */
-export function useSpendingAlerts(): (m: NewMovement) => void {
+export function useSpendingAlerts(): (m: NewMovement) => () => void {
   const { movements, budgets, categories } = useDataStore();
   const prefs = useAlertPrefs();
   const storage = useMMKV();
 
+  const noop = () => undefined;
   return (m) => {
-    if (m.type !== 'expense') return;
+    try {
+      return prepare(m);
+    } catch {
+      return noop;
+    }
+  };
+
+  function prepare(m: NewMovement): () => void {
+    if (m.type !== 'expense') return noop;
     const name = categories.find((c) => c.id === m.categoryId)?.name ?? 'esta categoría';
     const month = yearMonthOf(m.date);
     const alerts: Alert[] = [];
@@ -79,14 +90,25 @@ export function useSpendingAlerts(): (m: NewMovement) => void {
       }
     }
 
-    for (const a of alerts) {
-      if (a.key) {
-        if (storage.getBoolean(a.key)) continue;
-        storage.set(a.key, true);
+    return () => {
+      for (const a of alerts) {
+        try {
+          if (a.key) {
+            if (storage.getBoolean(a.key)) continue;
+            storage.set(a.key, true);
+          }
+          const fallback = () => {
+            if (Platform.OS === 'android') ToastAndroid.show(`${a.title}. ${a.body}`, ToastAndroid.LONG);
+          };
+          notifyNow(a.title, a.body)
+            .then((shown) => {
+              if (!shown) fallback();
+            })
+            .catch(fallback);
+        } catch {
+          // Un aviso que falla no debe afectar lo demás.
+        }
       }
-      void notifyNow(a.title, a.body).then((shown) => {
-        if (!shown && Platform.OS === 'android') ToastAndroid.show(`${a.title}. ${a.body}`, ToastAndroid.LONG);
-      });
-    }
-  };
+    };
+  }
 }

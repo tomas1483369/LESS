@@ -98,3 +98,19 @@ export type GoalContribution = {
   date: string;
   note: string;
 };
+
+/** Deseo de la lista (decisión 0027). Pesos enteros; `image` es una data URI JPEG o null. */
+export type Wish = {
+  id: string;
+  name: string;
+  price: number | null;
+  url: string | null;
+  image: string | null;
+  note: string;
+  status: 'wanted' | 'bought' | 'dropped';
+  /** Cuándo se agregó (ISO) y cuándo se decidió (comprado o descartado). */
+  createdAt: string;
+  decidedAt: string | null;
+};
+
+export type WishInput = Pick<Wish, 'name' | 'price' | 'url' | 'image' | 'note'>;

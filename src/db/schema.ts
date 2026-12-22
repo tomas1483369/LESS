@@ -172,6 +172,32 @@ export const goalContributions = sqliteTable(
   ],
 );
 
+/** Lista de deseos (decisión 0027). La foto va dentro de la base cifrada como data URI JPEG. */
+export const wishes = sqliteTable(
+  'wishes',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    /** Precio opcional. Unidad mínima ISO 4217 (COP: centavos). */
+    priceMinor: integer('price_minor'),
+    currencyCode: text('currency_code').notNull().default('COP'),
+    url: text('url'),
+    /** `data:image/jpeg;base64,…` o null. */
+    image: text('image'),
+    note: text('note').notNull().default(''),
+    status: text('status', { enum: ['wanted', 'bought', 'dropped'] }).notNull().default('wanted'),
+    /** Cuándo se marcó como comprado o descartado. */
+    decidedAt: text('decided_at'),
+    ...timestamps,
+  },
+  (t) => [
+    check('wishes_name_length_check', sql`length(${t.name}) BETWEEN 1 AND 80`),
+    check('wishes_price_check', sql`${t.priceMinor} IS NULL OR ${t.priceMinor} >= 0`),
+    check('wishes_status_check', sql`${t.status} in ('wanted', 'bought', 'dropped')`),
+    check('wishes_note_length_check', sql`length(${t.note}) <= 300`),
+  ],
+);
+
 export type AccountRow = typeof accounts.$inferSelect;
 export type CategoryRow = typeof categories.$inferSelect;
 export type MovementRow = typeof movements.$inferSelect;
@@ -179,3 +205,4 @@ export type TransferRow = typeof transfers.$inferSelect;
 export type BudgetRow = typeof budgets.$inferSelect;
 export type GoalRow = typeof goals.$inferSelect;
 export type GoalContributionRow = typeof goalContributions.$inferSelect;
+export type WishRow = typeof wishes.$inferSelect;

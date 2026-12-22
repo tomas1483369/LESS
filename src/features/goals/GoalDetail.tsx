@@ -17,6 +17,7 @@ import { formatCOP, HIDDEN_AMOUNT } from '@/domain/money';
 import { useDataStore, type GoalContribution } from '@/features/data/store';
 import { useGoBack } from '@/features/navigation/useGoBack';
 import { useHideBalances } from '@/features/prefs/useHideBalances';
+import { hapticSuccess } from '@/design/haptics';
 
 import { AmountSheet } from './AmountSheet';
 import { formatDeadline, goalStatusLine } from './status';
@@ -31,6 +32,7 @@ export function GoalDetail({ goalId }: { goalId: string }) {
   const [hidden] = useHideBalances();
   const [sheet, setSheet] = useState<'add' | 'withdraw' | null>(null);
   const [toRemove, setToRemove] = useState<GoalContribution | null>(null);
+  const [removeNote, setRemoveNote] = useState<string | null>(null);
   const money = (v: number, sign: 'auto' | 'always' = 'auto') => (hidden ? HIDDEN_AMOUNT : formatCOP(v, sign));
 
   const goal = goals.find((g) => g.id === goalId);
@@ -123,7 +125,11 @@ export function GoalDetail({ goalId }: { goalId: string }) {
             </Pressable>
           ))
         )}
-        {history.length > 0 ? (
+        {removeNote ? (
+          <Text variant="caption" tone="error" accessibilityLiveRegion="polite">
+            {removeNote}
+          </Text>
+        ) : history.length > 0 ? (
           <Text variant="caption" tone="muted">
             Mantén presionado un movimiento para borrarlo.
           </Text>
@@ -135,7 +141,10 @@ export function GoalDetail({ goalId }: { goalId: string }) {
         title="Agregar ahorro"
         hint={p.perMonth ? `Para llegar a tiempo: ${money(p.perMonth)} al mes.` : undefined}
         actionLabel="Agregar"
-        onSave={(pesos, note) => addContribution(goal.id, pesos, note)}
+        onSave={(pesos, note) => {
+          addContribution(goal.id, pesos, note);
+          hapticSuccess();
+        }}
         onClose={() => setSheet(null)}
       />
       <AmountSheet
@@ -154,7 +163,16 @@ export function GoalDetail({ goalId }: { goalId: string }) {
         confirmLabel="Borrar"
         destructive
         onConfirm={() => {
-          if (toRemove) removeContribution(toRemove.id);
+          if (toRemove) {
+            // Si sin este movimiento los retiros superan a los aportes, la meta quedaría en negativo.
+            const rest = history.filter((c) => c.id !== toRemove.id).reduce((s, c) => s + c.amount, 0);
+            if (rest < 0) {
+              setRemoveNote('No se puede borrar este aporte: quedarían más retiros que aportes. Borra antes el retiro.');
+            } else {
+              removeContribution(toRemove.id);
+              setRemoveNote(null);
+            }
+          }
           setToRemove(null);
         }}
         onClose={() => setToRemove(null)}

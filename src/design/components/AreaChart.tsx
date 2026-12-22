@@ -48,7 +48,7 @@ export function AreaChart({ points, color, height = 180, formatValue, axisLabels
     setActive(i);
   };
 
-  const shown = active !== null ? points[active] : null;
+  const shown = active !== null ? (points[active] ?? null) : null;
   const bubbleLeft = active !== null ? Math.min(Math.max(x(active) - 70, 0), Math.max(width - 140, 0)) : 0;
 
   return (
@@ -75,7 +75,7 @@ export function AreaChart({ points, color, height = 180, formatValue, axisLabels
             ) : null}
             <Path d={area} fill="url(#area-fill)" />
             <Path d={line} stroke={color} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
-            {active !== null ? (
+            {active !== null && points[active] ? (
               <>
                 <Line x1={x(active)} x2={x(active)} y1={0} y2={height} stroke={colors.inkMuted} strokeWidth={1} />
                 <Circle cx={x(active)} cy={y(points[active].value)} r={6} fill={colors.surface} stroke={color} strokeWidth={3} />

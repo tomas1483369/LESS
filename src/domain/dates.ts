@@ -98,3 +98,9 @@ export function localISODate(d: Date = new Date()): string {
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
 }
+
+/** El mes `delta` meses después (o antes, si es negativo) de `ym`. */
+export function shiftMonth(ym: YearMonth, delta: number): YearMonth {
+  const total = ym.year * 12 + ym.month + delta;
+  return { year: Math.floor(total / 12), month: ((total % 12) + 12) % 12 };
+}

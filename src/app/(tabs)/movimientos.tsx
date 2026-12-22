@@ -15,6 +15,7 @@ import {
   type YearMonth,
 } from '@/domain/dates';
 import { matchesSearch } from '@/domain/search';
+import { MonthSwipe } from '@/features/navigation/MonthSwipe';
 import { CaptureLauncher } from '@/features/capture/CaptureLauncher';
 import { useDataStore } from '@/features/data/store';
 import { buildFeed, type FeedEntry } from '@/features/movements/feed';
@@ -98,6 +99,7 @@ export default function MovementsScreen() {
           </Text>
         </View>
       </View>
+      <MonthSwipe month={month} onChange={setMonth}>
       <FlatList
         data={items}
         keyExtractor={(i) => i.key}
@@ -124,6 +126,7 @@ export default function MovementsScreen() {
           return <FeedRow entry={item.entry} accounts={accounts} categories={categories} />;
         }}
       />
+      </MonthSwipe>
       <CaptureLauncher bottom={space.xl} />
     </View>
   );

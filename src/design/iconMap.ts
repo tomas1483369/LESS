@@ -46,6 +46,13 @@ export const MATERIAL_EQUIVALENT: Record<string, MaterialIconName> = {
   'maximize-2': 'open-in-full',
   'minimize-2': 'close-fullscreen',
   flag: 'flag',
+  link: 'link',
+  'share-2': 'share',
+  'file-text': 'description',
+  bell: 'notifications',
+  moon: 'dark-mode',
+  'external-link': 'open-in-new',
+  image: 'image',
   circle: 'circle',
   // Categorías (las iniciales y las del selector)
   'shopping-cart': 'shopping-cart',

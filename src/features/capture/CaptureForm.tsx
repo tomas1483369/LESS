@@ -27,6 +27,7 @@ import { balanceAfter } from '@/domain/ledger';
 import { formatCOP, formatCOPDigits } from '@/domain/money';
 import { useSpendingAlerts } from '@/features/alerts/useSpendingAlerts';
 import { useDataStore, type Movement } from '@/features/data/store';
+import { hapticSuccess, hapticWarning } from '@/design/haptics';
 
 export type MovementType = 'expense' | 'income';
 
@@ -135,20 +136,24 @@ export function CaptureForm({ type, movement }: { type: MovementType; movement?:
     try {
       if (movement) updateMovement(movement.id, data);
       else {
-        // Las alertas se calculan con los datos de antes de guardar más este gasto (decisión 0025).
-        checkAlerts(data);
+        // Las alertas se calculan con los datos de antes de guardar más este gasto (decisión 0025)
+        // y se envían solo si el gasto se guardó bien.
+        const sendAlerts = checkAlerts(data);
         addMovement(data);
+        sendAlerts();
       }
     } catch {
       setSaveError('No se pudo guardar. Revisa la cuenta y el valor e intenta de nuevo.');
       return;
     }
+    hapticSuccess();
     Keyboard.dismiss();
     goBack();
   };
 
   const remove = () => {
     if (movement) removeMovement(movement.id);
+    hapticWarning();
     Keyboard.dismiss();
     goBack();
   };

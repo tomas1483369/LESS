@@ -16,6 +16,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/design/theme';
 import { setupNotificationHandler } from '@/features/alerts/notify';
+import { ReminderScheduler } from '@/features/alerts/ReminderScheduler';
+import { initBackupReminder } from '@/features/backup/backupReminderPrefs';
+import { applySavedTheme } from '@/features/prefs/themePreference';
 import { DataStoreProvider } from '@/features/data/store';
 import { LockGate } from '@/features/lock/LockGate';
 
@@ -23,6 +26,10 @@ SplashScreen.preventAutoHideAsync();
 
 // Los avisos de LESS también se muestran con la app abierta (decisión 0025).
 setupNotificationHandler();
+// La apariencia elegida en Más (Sistema, Claro u Oscuro).
+applySavedTheme();
+// Primer día de uso y aviso de copia de seguridad cada 3 meses.
+initBackupReminder();
 
 export default function RootLayout() {
   const { scheme, colors } = useTheme();
@@ -50,6 +57,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ground }}>
       <LockGate>
+        <ReminderScheduler />
         <DataStoreProvider onReady={onDataReady}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack
@@ -61,6 +69,10 @@ export default function RootLayout() {
           <Stack.Screen name="categorias" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="metas" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="alertas" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="deseos" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="resumen" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="deseo/nuevo" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="deseo/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="meta/[id]" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="meta/nueva" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
           <Stack.Screen name="meta/editar/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />

@@ -18,6 +18,7 @@ import {
   categories as categoriesTable,
   goalContributions as goalContributionsTable,
   goals as goalsTable,
+  wishes as wishesTable,
   movements as movementsTable,
   transfers as transfersTable,
 } from '@/db/schema';
@@ -64,6 +65,8 @@ import type {
   NewMovement,
   NewTransfer,
   Transfer,
+  Wish,
+  WishInput,
 } from './types';
 
 export type {
@@ -78,6 +81,8 @@ export type {
   NewMovement,
   NewTransfer,
   Transfer,
+  Wish,
+  WishInput,
 } from './types';
 
 type DataStore = {
@@ -101,6 +106,13 @@ type DataStore = {
   /** Aporte (pesos > 0) o retiro (pesos < 0) a una meta, con fecha de hoy. */
   addContribution: (goalId: string, pesos: number, note?: string) => void;
   removeContribution: (id: string) => void;
+  /** Lista de deseos (decisión 0027), la más reciente primero. */
+  wishes: Wish[];
+  addWish: (input: WishInput) => void;
+  updateWish: (id: string, input: WishInput) => void;
+  /** Cambia el estado: 'bought' (lo compré), 'dropped' (ya no lo quiero) o 'wanted' (lo quiero otra vez). */
+  setWishStatus: (id: string, status: Wish['status']) => void;
+  removeWish: (id: string) => void;
   updateTransfer: (id: string, t: NewTransfer) => void;
   /** Borrado lógico. */
   removeTransfer: (id: string) => void;
@@ -272,18 +284,25 @@ function LiveStore({
       .orderBy(desc(goalContributionsTable.contributionDate), desc(goalContributionsTable.createdAt)),
   );
 
+  const { data: wishRows } = useLiveQuery(
+    db.select().from(wishesTable).where(isNull(wishesTable.deletedAt)).orderBy(desc(wishesTable.createdAt)),
+  );
+
   const accounts = useMemo(() => accountRows.map(rowToAccount), [accountRows]);
   const categories = useMemo(() => categoryRows.map(rowToCategory), [categoryRows]);
   const movements = useMemo(() => movementRows.map(rowToMovement), [movementRows]);
   const transfers = useMemo(() => transferRows.map(rowToTransfer), [transferRows]);
   const budgets = useMemo<BudgetEntry[]>(
     () =>
-      budgetRows.map((b) => ({
+      budgetRows
+        // Solo los de categorías activas (por si quedó alguno de una categoría archivada antes de esta corrección).
+        .filter((b) => categoryRows.some((c) => c.id === b.categoryId && c.deletedAt === null))
+        .map((b) => ({
         categoryId: b.categoryId,
         fromMonth: b.fromMonth,
         amount: b.amountMinor === null ? null : pesosFromMinor(b.amountMinor),
       })),
-    [budgetRows],
+    [budgetRows, categoryRows],
   );
 
   const goals = useMemo<Goal[]>(
@@ -374,6 +393,61 @@ function LiveStore({
     (id: string) => {
       const now = new Date().toISOString();
       db.update(goalContributionsTable).set({ deletedAt: now, updatedAt: now }).where(eq(goalContributionsTable.id, id)).run();
+    },
+    [db],
+  );
+
+  const wishes = useMemo<Wish[]>(
+    () =>
+      wishRows.map((w) => ({
+        id: w.id,
+        name: w.name,
+        price: w.priceMinor === null ? null : pesosFromMinor(w.priceMinor),
+        url: w.url,
+        image: w.image,
+        note: w.note,
+        status: w.status,
+        createdAt: w.createdAt,
+        decidedAt: w.decidedAt,
+      })),
+    [wishRows],
+  );
+  const wishRow = (input: WishInput) => ({
+    name: input.name.trim().slice(0, 80),
+    priceMinor: input.price === null ? null : pesosToMinor(input.price),
+    url: input.url,
+    image: input.image,
+    note: input.note.trim().slice(0, 300),
+  });
+  const addWish = useCallback(
+    (input: WishInput) => {
+      const now = new Date().toISOString();
+      db.insert(wishesTable).values({ id: Crypto.randomUUID(), ...wishRow(input), createdAt: now, updatedAt: now }).run();
+    },
+     
+    [db],
+  );
+  const updateWish = useCallback(
+    (id: string, input: WishInput) => {
+      db.update(wishesTable).set({ ...wishRow(input), updatedAt: new Date().toISOString() }).where(eq(wishesTable.id, id)).run();
+    },
+     
+    [db],
+  );
+  const setWishStatus = useCallback(
+    (id: string, status: Wish['status']) => {
+      const now = new Date().toISOString();
+      db.update(wishesTable)
+        .set({ status, decidedAt: status === 'wanted' ? null : now, updatedAt: now })
+        .where(eq(wishesTable.id, id))
+        .run();
+    },
+    [db],
+  );
+  const removeWish = useCallback(
+    (id: string) => {
+      const now = new Date().toISOString();
+      db.update(wishesTable).set({ deletedAt: now, updatedAt: now, image: null }).where(eq(wishesTable.id, id)).run();
     },
     [db],
   );
@@ -596,10 +670,14 @@ function LiveStore({
     (id: string) => {
       if (categoryUseCount(id) > 0) return false;
       const now = new Date().toISOString();
-      db.update(categoriesTable).set({ deletedAt: now, updatedAt: now }).where(eq(categoriesTable.id, id)).run();
+      sqlite.withTransactionSync(() => {
+        db.update(categoriesTable).set({ deletedAt: now, updatedAt: now }).where(eq(categoriesTable.id, id)).run();
+        // Sin categoría no hay presupuesto: si no, seguiría sumando al total sin poder editarse.
+        db.update(budgetsTable).set({ deletedAt: now, updatedAt: now }).where(eq(budgetsTable.categoryId, id)).run();
+      });
       return true;
     },
-    [db, categoryUseCount],
+    [db, sqlite, categoryUseCount],
   );
 
   const exportBackup = useCallback(
@@ -648,6 +726,11 @@ function LiveStore({
       archiveGoal,
       addContribution,
       removeContribution,
+      wishes,
+      addWish,
+      updateWish,
+      setWishStatus,
+      removeWish,
       addMovement,
       updateMovement,
       removeMovement,
@@ -684,6 +767,11 @@ function LiveStore({
       archiveGoal,
       addContribution,
       removeContribution,
+      wishes,
+      addWish,
+      updateWish,
+      setWishStatus,
+      removeWish,
       balanceOf,
       addMovement,
       updateMovement,
