@@ -160,6 +160,7 @@ function StackCard({
             balance={balance}
             ink={account.ink}
             art={account.cardArt ?? undefined}
+            strip={account.cardStrip ?? undefined}
             hidden={hidden}
             size={size === 'full' ? 'full' : 'stacked'}
           />
