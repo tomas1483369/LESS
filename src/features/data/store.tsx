@@ -108,7 +108,8 @@ type DataStore = {
   removeContribution: (id: string) => void;
   /** Lista de deseos (decisión 0027), la más reciente primero. */
   wishes: Wish[];
-  addWish: (input: WishInput) => void;
+  /** Devuelve el id del deseo nuevo. */
+  addWish: (input: WishInput) => string;
   updateWish: (id: string, input: WishInput) => void;
   /** Cambia el estado: 'bought' (lo compré), 'dropped' (ya no lo quiero) o 'wanted' (lo quiero otra vez). */
   setWishStatus: (id: string, status: Wish['status']) => void;
@@ -422,7 +423,9 @@ function LiveStore({
   const addWish = useCallback(
     (input: WishInput) => {
       const now = new Date().toISOString();
-      db.insert(wishesTable).values({ id: Crypto.randomUUID(), ...wishRow(input), createdAt: now, updatedAt: now }).run();
+      const id = Crypto.randomUUID();
+      db.insert(wishesTable).values({ id, ...wishRow(input), createdAt: now, updatedAt: now }).run();
+      return id;
     },
      
     [db],
