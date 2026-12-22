@@ -1,5 +1,5 @@
 // Conversión entre las filas de la base (amount_minor, ISO 4217) y los modelos de las pantallas (pesos).
-import { cardArts, type CardArtKey } from '@/design/cardArt';
+import { walletArts, type WalletArtKey } from '@/design/cardArt';
 import type { IconName } from '@/design/components/Icon';
 import type { AccountInk, CategoryTone } from '@/design/tokens';
 import type { AccountRow, CategoryRow, MovementRow, TransferRow } from '@/db/schema';
@@ -8,8 +8,9 @@ import { pesosFromMinor, pesosToMinor, signedPesosFromMinor, transferProblem } f
 import type { Account, Category, Movement, NewMovement, NewTransfer, Transfer } from './types';
 
 /** Una clave guardada que ya no existe (diseño retirado) se trata como «sin elección». */
-function toCardArt(key: string | null): CardArtKey | null {
-  return key !== null && Object.prototype.hasOwnProperty.call(cardArts, key) ? (key as CardArtKey) : null;
+// Una clave que ya no existe (diseño retirado) se lee como nula: la tarjeta usa el de su banco.
+function toWalletArt(key: string | null): WalletArtKey | null {
+  return key !== null && Object.prototype.hasOwnProperty.call(walletArts, key) ? (key as WalletArtKey) : null;
 }
 
 export function rowToAccount(r: AccountRow): Account {
@@ -19,7 +20,7 @@ export function rowToAccount(r: AccountRow): Account {
     kind: r.kind,
     ink: r.ink as AccountInk,
     openingBalance: signedPesosFromMinor(r.openingBalanceMinor),
-    cardArt: toCardArt(r.cardArt),
+    cardArt: toWalletArt(r.cardArt),
   };
 }
 

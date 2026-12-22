@@ -61,6 +61,8 @@ Vault del proyecto LESS: aquí registramos toda la información e ideas del proy
 - [[0028 Lista de deseos manual]]
 - [[0029 Franja de meses]]
 - [[0030 Sin foto propia de la tarjeta]]
+- [[0031 Tarjetas nuevas, Billetera e Inicio aparte]]
+- [[0032 Logo Billetera del menos]]
 
 ## Relación con el código
 

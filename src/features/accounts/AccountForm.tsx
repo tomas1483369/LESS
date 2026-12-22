@@ -1,9 +1,9 @@
-import { useRef, useState, type ComponentRef } from 'react';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useGoBack } from '@/features/navigation/useGoBack';
-import { cardArtFamilies, cardArts, defaultArtFor, type CardArtKey } from '@/design/cardArt';
+import { defaultWalletArtFor, walletArts, walletFamilies, type WalletArtKey } from '@/design/cardArt';
 import { AccountCard } from '@/design/components/AccountCard';
 import { IconButton, PrimaryButton, TextButton } from '@/design/components/Buttons';
 import { Icon } from '@/design/components/Icon';
@@ -48,14 +48,14 @@ export function AccountForm({ accountId }: { accountId?: string }) {
   const { visible: keyboardOpen, overlap: keyboardOverlap } = useKeyboardOverlap(rootRef);
   const [archiveNote, setArchiveNote] = useState<string | null>(null);
   // Sin elección (nulo), la tarjeta usa el diseño de su banco por el nombre (decisión 0015).
-  const [cardArt, setCardArt] = useState<CardArtKey | null>(existing?.cardArt ?? null);
+  const [cardArt, setCardArt] = useState<WalletArtKey | null>(existing?.cardArt ?? null);
 
   const balance = Number(digits || '0');
   const canSave = name.trim().length > 0;
   const movementCount = existing ? movementCountOf(existing.id) : 0;
   // Un saldo negativo actual no se puede escribir con el teclado numérico; se conserva si no se toca.
   const keepsNegative = startBalance < 0 && !balanceTouched;
-  const shownArt = cardArt ?? defaultArtFor(name);
+  const shownArt = cardArt ?? defaultWalletArtFor(name);
 
   if (accountId && !existing) {
     return (
@@ -113,6 +113,14 @@ export function AccountForm({ accountId }: { accountId?: string }) {
         contentContainerStyle={[styles.body, { paddingBottom: space.xxxl + keyboardOverlap }]}
         keyboardShouldPersistTaps="handled"
       >
+        <AccountCard
+          name={name.trim() || 'Nombre de la cuenta'}
+          kind={kind.trim() || 'Tipo de cuenta'}
+          balance={keepsNegative ? startBalance : balance}
+          ink={ink}
+          art={shownArt}
+          size="full"
+        />
         <AccountCard
           name={name.trim() || 'Nombre de la cuenta'}
           kind={kind.trim() || 'Tipo de cuenta'}
@@ -210,44 +218,14 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           </View>
         ) : null}
 
-        <View style={[styles.box, styles.designBox, field]}>
-          <Text variant="caption" tone="muted" style={styles.designTitle}>
-            Diseño · {cardArts[shownArt].label}
-          </Text>
-          {cardArtFamilies.map(({ family, keys }) => (
-            <View key={family} style={styles.family}>
-              <Text variant="label" style={styles.designTitle}>
-                {family}
-              </Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.designRow}>
-                {keys.map((key) => {
-                  const selected = key === shownArt;
-                  return (
-                    <Pressable
-                      key={key}
-                      onPress={() => setCardArt(key)}
-                      accessibilityRole="radio"
-                      accessibilityLabel={`${family}: ${cardArts[key].label}`}
-                      accessibilityState={{ selected }}
-                      style={[styles.thumb, { borderColor: selected ? colors.ink : 'transparent' }]}
-                    >
-                      <AccountCard
-                        name={cardArts[key].label}
-                        kind={family}
-                        balance={0}
-                        hidden
-                        ink={ink}
-                        art={key}
-                        size="compact"
-                        style={styles.thumbCard}
-                      />
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          ))}
-        </View>
+        <DesignPicker
+          title="Diseño"
+          groups={walletFamilies}
+          selected={shownArt}
+          label={(k) => walletArts[k].label}
+          onSelect={setCardArt}
+          render={(k) => <AccountCard name={walletArts[k].label} kind="" balance={0} hidden ink={ink} art={k} size="compact" style={styles.thumbCard} />}
+        />
 
         {!keyboardOpen ? saveButton : null}
 
@@ -274,6 +252,56 @@ export function AccountForm({ accountId }: { accountId?: string }) {
           {saveButton}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** Selector de diseños agrupados por cuenta (Billetera o Inicio). */
+function DesignPicker<K extends string>({
+  title,
+  groups,
+  selected,
+  label,
+  onSelect,
+  render,
+}: {
+  title: string;
+  groups: { family: string; keys: K[] }[];
+  selected: K;
+  label: (k: K) => string;
+  onSelect: (k: K) => void;
+  render: (k: K) => ReactNode;
+}) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.box, styles.designBox, { backgroundColor: colors.surface, borderColor: colors.hairline }]}>
+      <Text variant="caption" tone="muted" style={styles.designTitle}>
+        {title} · {label(selected)}
+      </Text>
+      {groups.map(({ family, keys }) => (
+        <View key={family} style={styles.family}>
+          <Text variant="label" style={styles.designTitle}>
+            {family}
+          </Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.designRow}>
+            {keys.map((key) => {
+              const on = key === selected;
+              return (
+                <Pressable
+                  key={key}
+                  onPress={() => onSelect(key)}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${title}, ${family}: ${label(key)}`}
+                  accessibilityState={{ selected: on }}
+                  style={[styles.thumb, { borderColor: on ? colors.ink : 'transparent' }]}
+                >
+                  {render(key)}
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      ))}
     </View>
   );
 }

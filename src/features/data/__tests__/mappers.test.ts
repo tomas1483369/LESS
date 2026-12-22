@@ -155,3 +155,4 @@ describe('transferencias (decisión 0016)', () => {
     expect(() => transferPatch({ ...t, amount: 0 }, 'now')).toThrow(/mayor que cero/);
   });
 });
+

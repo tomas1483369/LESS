@@ -1,50 +1,106 @@
-# Genera los íconos de LESS («Sello del menos») a partir de la geometría en unidades de 120.
-# Uso: python assets/brand/generar-iconos.py <carpeta-de-salida>  (luego copiar los PNG a assets/images/)
+# Genera los íconos de LESS («Billetera del menos», decisión 0032) a partir de la geometría en unidades de 120
+# (el cuadrado del ícono mide 120 × 120). También escribe el logo en vector (logo.svg).
+# Uso: python assets/brand/generar-iconos.py <carpeta-de-salida>   (luego copiar los PNG a assets/images/)
+import math, os, sys
 from PIL import Image, ImageDraw
-import sys, os
-OUT = sys.argv[1]
-VIOLET = (94, 67, 163, 255)
-WHITE = (255, 255, 255, 255)
-SS = 4  # supersampling
 
-def draw(size, unit_px, center, *, bg=None, rings=0, ring_alpha=56, seal=True, bar_color=VIOLET, seal_color=WHITE, rounded=0):
-    S = size * SS; u = unit_px * SS; cx = cy = center * SS
-    im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
+OUT = sys.argv[1]
+BLUE = (11, 87, 208, 255)      # #0B57D0, azul de la paleta de LESS
+GREY = (95, 99, 104, 255)      # #5F6368, para LESS Dev
+WHITE = (255, 255, 255, 255)
+CLEAR = (0, 0, 0, 0)
+SS = 4  # sobremuestreo para bordes suaves
+
+# ---------------- geometría (unidades de 120) ----------------
+BODY = (18, 42, 102, 96, 10)                 # billetera: x0, y0, x1, y1, radio
+NOTCH = (80, 56.5, 112, 81, 12.25)           # broche: muesca redondeada en el borde derecho
+CLASP = (93, 68.75, 6)                       # botón del broche (círculo)
+MINUS = (33.5, 63.5, 70, 73.5)               # signo menos
+CARD_GAP_Y = 37.5                            # la tarjeta asoma por encima de esta línea
+
+def card_points():
+    # Tarjeta inclinada que asoma detrás de la billetera; esquina superior derecha redondeada.
+    pts = [(24, CARD_GAP_Y), (26.5, 36.2), (31, 33.4), (79.5, 19.6)]
+    cx, cy, r = 83.2, 23.6, 4.6
+    for a in range(-110, -20, 8):
+        pts.append((cx + r * math.cos(math.radians(a)), cy + r * math.sin(math.radians(a))))
+    pts += [(94.8, 36.4), (94.5, CARD_GAP_Y)]
+    return pts
+
+def glyph(size, unit, ox, oy, fg=WHITE, hole=CLEAR, bg=None):
+    """Billetera de color `fg` con el menos, la muesca y la separación en `hole`. Origen (ox, oy) en px."""
+    S = size * SS
+    u = unit * SS
+    im = Image.new('RGBA', (S, S), bg or CLEAR)
     d = ImageDraw.Draw(im)
-    if bg:
-        if rounded: d.rounded_rectangle([0, 0, S - 1, S - 1], radius=rounded * SS, fill=bg)
-        else: d.rectangle([0, 0, S, S], fill=bg)
-    if rings:
-        ring = Image.new('RGBA', (S, S), (0, 0, 0, 0)); rd = ImageDraw.Draw(ring)
-        for i in range(rings):
-            r = 6 * (i + 1) * u
-            rd.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(255, 255, 255, ring_alpha), width=max(1, round(1.2 * u)))
-        if rounded:
-            mask = Image.new('L', (S, S), 0); ImageDraw.Draw(mask).rounded_rectangle([0, 0, S - 1, S - 1], radius=rounded * SS, fill=255)
-            ring.putalpha(Image.composite(ring.getchannel('A'), Image.new('L', (S, S), 0), mask))
-        im = Image.alpha_composite(im, ring); d = ImageDraw.Draw(im)
-    if seal:
-        r = 26 * u
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=seal_color)
-        bw, bh = 30 * u, 9 * u
-        d.rounded_rectangle([cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2], radius=bh / 2, fill=bar_color)
+    P = lambda x, y: (ox * SS + x * u, oy * SS + y * u)
+    # tarjeta
+    d.polygon([P(x, y) for x, y in card_points()], fill=fg)
+    # cuerpo
+    x0, y0, x1, y1, r = BODY
+    d.rounded_rectangle([*P(x0, y0), *P(x1, y1)], radius=r * u, fill=fg)
+    # huecos: muesca del broche y el menos
+    nx0, ny0, nx1, ny1, nr = NOTCH
+    d.rounded_rectangle([*P(nx0, ny0), *P(nx1, ny1)], radius=nr * u, fill=hole)
+    mx0, my0, mx1, my1 = MINUS
+    d.rounded_rectangle([*P(mx0, my0), *P(mx1, my1)], radius=(my1 - my0) / 2 * u, fill=hole)
+    # el cuerpo no pasa del borde derecho de la billetera
+    d.rectangle([*P(x1, ny0 - 1), *P(112, ny1 + 1)], fill=bg or CLEAR)
+    # botón del broche
+    cx, cy, cr = CLASP
+    d.ellipse([*P(cx - cr, cy - cr), *P(cx + cr, cy + cr)], fill=fg)
     return im.resize((size, size), Image.LANCZOS)
 
-def save(im, name, flatten=None):
-    if flatten:
-        base = Image.new('RGBA', im.size, flatten); base.alpha_composite(im); im = base.convert('RGB')
-    im.save(os.path.join(OUT, name)); print(name, im.size)
+def flat(im, color):
+    base = Image.new('RGBA', im.size, color)
+    base.alpha_composite(im)
+    return base.convert('RGB')
 
-# Ícono general / iOS: cuadrado sin transparencia (iOS aplica su máscara).
-save(draw(1024, 1024 / 120, 512, bg=VIOLET, rings=9), 'icon.png', flatten=VIOLET)
-# Android adaptativo: 108 dp de lienzo = 180 unidades; se ven ~72 dp = 120 unidades.
-A = 432; ua = A / 180
-save(draw(A, ua, A / 2, bg=VIOLET, rings=15, seal=False), 'android-icon-background.png', flatten=VIOLET)
-save(draw(A, ua, A / 2), 'android-icon-foreground.png')
-# Monocromo (Android 13+ íconos temáticos): sello blanco con el menos calado.
-mono = draw(A, ua, A / 2, bar_color=(0, 0, 0, 0))
-save(mono, 'android-icon-monochrome.png')
-# Splash: sello blanco sobre fondo violeta (el color va en app.json).
-save(draw(512, 512 / 60, 256), 'splash-icon.png')
-# Vista previa con esquinas redondeadas, para revisar.
-save(draw(256, 256 / 120, 128, bg=VIOLET, rings=9, rounded=60), 'preview-rounded.png')
+def save(im, name):
+    im.save(os.path.join(OUT, name))
+    print(name, im.size)
+
+# Ícono general (iOS y tiendas): cuadrado completo, la plataforma aplica su máscara.
+for color, name in [(BLUE, 'icon.png'), (GREY, 'icon-dev.png')]:
+    save(flat(glyph(1024, 1024 / 120, 0, 0, hole=color, bg=color), color), name)
+
+# Android adaptativo: 108 dp de lienzo = 180 unidades; se ven ~72 dp = 120 unidades (30 de margen).
+A = 1024 / 180
+fg = glyph(1024, A, 30 * A, 30 * A)  # billetera blanca con huecos transparentes
+save(fg, 'android-icon-foreground.png')
+save(fg, 'android-icon-foreground-dev.png')
+save(fg, 'android-icon-monochrome.png')
+for color, name in [(BLUE, 'android-icon-background.png'), (GREY, 'android-icon-background-dev.png')]:
+    save(Image.new('RGB', (1024, 1024), color[:3]), name)
+
+# Pantalla de carga: billetera blanca sobre el fondo azul de app.json (imageWidth la escala).
+save(glyph(1024, 1024 / 120, 0, 0), 'splash-icon.png')
+
+# Notificación (Android): silueta blanca, se ve pequeña en la barra.
+save(glyph(96, 96 / 120, 0, 0), 'notification-icon.png')
+
+# Logo en vector.
+def svg_path_card():
+    pts = card_points()
+    return 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts) + ' Z'
+x0, y0, x1, y1, r = BODY
+nx0, ny0, nx1, ny1, nr = NOTCH
+mx0, my0, mx1, my1 = MINUS
+cx, cy, cr = CLASP
+svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- LESS · Billetera del menos (decisión 0032) -->
+  <defs>
+    <mask id="huecos">
+      <rect width="120" height="120" fill="#fff"/>
+      <rect x="{nx0}" y="{ny0}" width="{nx1-nx0}" height="{ny1-ny0}" rx="{nr}" fill="#000"/>
+      <rect x="{mx0}" y="{my0}" width="{mx1-mx0}" height="{my1-my0}" rx="{(my1-my0)/2}" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="#0B57D0"/>
+  <path d="{svg_path_card()}" fill="#fff"/>
+  <rect x="{x0}" y="{y0}" width="{x1-x0}" height="{y1-y0}" rx="{r}" fill="#fff" mask="url(#huecos)"/>
+  <circle cx="{cx}" cy="{cy}" r="{cr}" fill="#fff"/>
+</svg>
+'''
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'logo.svg'), 'w', encoding='utf-8').write(svg)
+print('logo.svg')
